@@ -24,3 +24,17 @@ tar -xzf "$TMP" -C "$FW/02-vendorroot"
 mv "$FW/02-vendorroot/vendorroot" "$OUT"
 rm -f "$TMP"
 echo "=== vendorroot 就绪: $OUT ($(find "$OUT" -type f | wc -l) files) ==="
+
+# 可选：底座未含 mtd-utils 时补充 UBI 工具（新底座 seed 已含 CONFIG_PACKAGE_mtd-utils=y）
+UBI_ID=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+    -H "Accept: application/vnd.github+json" \
+    "https://api.github.com/repos/${GH_REPO}/releases/tags/${BASE_VERSION}" \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((a["id"] for a in d["assets"] if a["name"]=="ubi-tools-xg040.tar.gz"), ""))')
+if [ -n "$UBI_ID" ]; then
+    curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+        -H "Accept: application/octet-stream" -o "$TMP" \
+        "https://api.github.com/repos/${GH_REPO}/releases/assets/${UBI_ID}"
+    tar -xzf "$TMP" -C "$FW/image/base-artifact/rootfs"
+    rm -f "$TMP"
+    echo "=== UBI 工具已补齐 ==="
+fi
