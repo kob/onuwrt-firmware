@@ -57,7 +57,10 @@ jobs:
           KBUILD_RELEASE_OVERRIDE: ${{ github.event.inputs.kbuild_version || '' }}
 
       - name: Pull vendorroot blob from base release
-        run: bash scripts/pull-vendorroot.sh
+        run: |
+          bash scripts/pull-vendorroot.sh
+          # L2 同步需在 prepare 门禁之前完成（ensure-root-symlinks --check-only 依赖 /vendorroot）
+          cp -a 02-vendorroot/files/. image/base-artifact/rootfs/vendorroot/
         env:
           GH_TOKEN: ${{ secrets.BASE_REPO_TOKEN || secrets.GITHUB_TOKEN }}
           BASE_VERSION_OVERRIDE: ${{ github.event.inputs.base_version || '' }}
