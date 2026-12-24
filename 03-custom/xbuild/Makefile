@@ -71,6 +71,11 @@ ifeq ($(CONFIG_L3_ROOT_SYMLINKS),y)
 else
 	@echo "  L3: root symlinks disabled"
 endif
+	@for p in $(foreach v,$(filter CONFIG_PACKAGE_%,$(.VARIABLES)),$(if $(filter y,$($(v))),$(patsubst CONFIG_PACKAGE_%,%,$(v)))); do \
+	    [ -d "$(SDK)/03-custom/packages/$$p/files" ] || continue; \
+	    echo "  L3: install package $$p files -> $(R)"; \
+	    cp -a "$(SDK)/03-custom/packages/$$p/files/." "$(R)/"; \
+	done
 	@for t in ubiattach ubiformat ubimkvol; do \
 	    [ -x "$(R)/usr/sbin/$$t" ] || { echo "ERROR: UBI tool missing: $$t"; exit 1; }; \
 	done
