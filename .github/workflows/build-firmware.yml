@@ -51,7 +51,10 @@ jobs:
         with:
           name: onuwrt-firmware
           path: |
+            image/base-artifact/*.sqfs
+            image/base-artifact/*.bin
             image/*.sqfs
             image/*.img
             dist/
+          if-no-files-found: error
           retention-days: 90
