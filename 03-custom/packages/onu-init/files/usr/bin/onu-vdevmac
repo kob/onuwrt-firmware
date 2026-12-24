@@ -1,0 +1,32 @@
+#!/bin/sh
+# onu-vdevmac —— 把 onu.v_* 里持久化的 MAC 重新套到 veip0.<vid> 设备上。
+#
+#   背景：内核 802.1q 子接口默认继承父口 MAC；本板父口 pon 的 MAC 是
+#         00:aa:bb:01:23:40（硬件/OAM 用），原厂给各业务口分配的是
+#         本机身份 MAC 段（父口 5 字节前缀 + e1..e5）。沿用父口 MAC 会导致 OLT 侧 MAC 冲突
+#         （实测 PPPoE 拨号 CONNECT_FAILED）。
+#   vlanif_restore 只负责建口，MAC 由本脚本在开机/重建后补上。
+#   只处理带 `option mac` 的 onu.v_* 节，不动其它接口。
+
+_changed=0
+for _s in $(uci -q show onu 2>/dev/null | sed -n 's/^onu\.\([^.]*\)=.*/\1/p'); do
+	_d=$(uci -q get "onu.$_s.dev" 2>/dev/null)
+	_m=$(uci -q get "onu.$_s.mac" 2>/dev/null)
+	[ -n "$_d" ] && [ -n "$_m" ] || continue
+	[ -d "/sys/class/net/$_d" ] || continue
+	_cur=$(cat "/sys/class/net/$_d/address" 2>/dev/null)
+	[ "$_cur" = "$_m" ] && continue
+	ip link set dev "$_d" address "$_m" 2>/dev/null
+	if [ "$(cat "/sys/class/net/$_d/address" 2>/dev/null)" != "$_m" ]; then
+		# 厂商虚口（smuxctl）up 后改 MAC 报 Resource busy → 先 down 再设、再恢复 up
+		ip link set dev "$_d" down 2>/dev/null
+		ip link set dev "$_d" address "$_m" 2>/dev/null
+		ip link set dev "$_d" up 2>/dev/null
+		[ "$(cat "/sys/class/net/$_d/address" 2>/dev/null)" = "$_m" ] || continue
+	fi
+	logger -t onu-vdevmac "$_d MAC: ${_cur:-?} -> $_m"
+	_changed=$((_changed + 1))
+done
+
+[ "$1" = "-v" ] && echo "onu-vdevmac: 已更新 $_changed 个设备 MAC"
+exit 0

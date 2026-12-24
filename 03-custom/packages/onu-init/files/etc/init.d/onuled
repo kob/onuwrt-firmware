@@ -1,0 +1,32 @@
+#!/bin/sh /etc/rc.common
+# 开机恢复 LED 开关: uci onumgmt.main.led -> ubus dev_mgm_led run_led（带重试，覆盖驱动/adaptmgr 初始化竞态）
+START=96
+
+apply() {
+	(
+		i=0
+		while [ "$i" -lt 60 ]; do
+			ubus list dev_mgm_led >/dev/null 2>&1 && break
+			sleep 1; i=$((i+1))
+		done
+		[ -d /sys/class/gpio ] && [ ! -d /sys/class/gpio/gpio0 ] && echo 0 > /sys/class/gpio/export 2>/dev/null
+		v=$(uci -q get onumgmt.main.led 2>/dev/null)
+		case "$v" in 0|1) ;; *) v=1 ;; esac
+		has=0
+		[ -r /sys/class/gpio/gpio0/value ] && has=1
+		j=0
+		while [ "$j" -lt 15 ]; do
+			if [ "$has" = 1 ]; then
+				hw=$(cat /sys/class/gpio/gpio0/value 2>/dev/null)
+				[ "$hw" = "$v" ] && break
+			fi
+			ubus call dev_mgm_led run_led "{\"status\":$v,\"delaytime\":0}" >/dev/null 2>&1
+			[ "$has" = 1 ] || break
+			sleep 2
+			j=$((j+1))
+		done
+	) &
+}
+
+start() { apply; }
+boot() { apply; }

@@ -1,0 +1,206 @@
+#! /bin/sh
+
+echo "----------start rcS----------"
+#export LD_LIBRARY_PATH=/lib:/lib/hisilicon/so:/lib/hisilicon/sdk:/usr/lib
+export PATH=/fhrom/fhshell:/userfs/bin:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin
+export LD_LIBRARY_PATH=/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0:$LD_LIBRARY_PATH
+
+chmod 777 /var/log
+touch /var/log/.systrace
+chmod 666 /var/log/.systrace
+mkdir -p /var/lock/
+chmod 777 /var/lock/
+chmod 777 /var/run
+chmod 444 /proc/net/nf_conntrack
+
+dir_property=`stat /fhdata | grep Access | grep Uid | awk '{print $2}'`
+if [ "$dir_property" != "(0777/drwxrwxrwx)" ]; then
+    mount -o remount,rw /fhdata
+    chmod 777 /fhdata
+    mount -o remount,ro /fhdata
+fi
+
+
+export TZ=CST-8
+echo "CST-8" > /tmp/TZ
+
+echo "80M" > /sys/block/zram0/disksize
+mkswap /dev/zram0
+swapon /dev/zram0
+
+#ebpf mount 
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t bpf bpf /sys/fs/bpf
+mount -t tracefs nodev /sys/kernel/tracing
+
+#install ko
+insmod /lib/modules/`uname -r`/kernel/net/sched/act_bpf.ko
+
+#配置分区配置文件检查
+/fhrom/fhshell/fhconf_init.sh
+
+#sdk ko加载
+/etc/rc.d/ko_install.sh
+#lan-lan isolate
+
+#secfunc
+insmod /fhrom/lib/securityfunc.ko
+
+#产测分区初始化
+/fhrom/fhshell/fhdata_init.sh
+
+#if pon_info not exit,set onu_type
+if [ ! -f /fhconf/poninfo ]; then
+        touch /fhconf/poninfo
+        PON_MODE=`uci -c /fhdata get factory_conf.pon_mode.value`
+        if [ ! -n "$PON_MODE" ]; then
+            PON_MODE=1
+        fi
+        uci -c /fhconf set poninfo.pon_mode=key
+        uci -c /fhconf set poninfo.pon_mode.value=$PON_MODE
+        uci -c /fhconf set poninfo.pon_mode.encryflag=0
+        uci -c /fhconf commit poninfo
+        if [ 4 == $PON_MODE ]; then
+            sys onumode xgpon
+        elif [ 2 == $PON_MODE ]; then
+            sys onumode xepon_asy
+        else
+            echo "get the wrong pon_mode"
+        fi
+fi
+
+#chang powerled gpio13 to gpio mode, not in pwm flash/blink mode
+echo 13 MTK_LED_FLASH_OFF > /proc/gpio_wrapper/gpio_mtk_test
+
+#common driver
+/etc/rc.d/fhdrv_common_init.sh
+# 040 (hw 0480): GPIO38 = bosa/en7572 TX-disable, force out=0 to enable TX
+if [ ! -d /sys/class/gpio/gpio38 ]; then
+    echo 38 > /sys/class/gpio/export 2>/dev/null
+fi
+echo out > /sys/class/gpio/gpio38/direction 2>/dev/null
+echo 0 > /sys/class/gpio/gpio38/value 2>/dev/null
+
+
+#reset 2.5G phy
+kdrv_debug gpio write 34 1
+usleep 100000
+kdrv_debug gpio write 34 0
+usleep 100000
+kdrv_debug gpio write 34 1
+
+#operation MDIO after 750ms
+sleep 1
+
+#config the 2.5G_PHY
+tce set_workaround_addr 7
+sys memwl 1fa2020c f00
+tce emiiw 7 1e 8 25fa
+insmod /lib/modules/hsgmii_lan.ko 
+echo change mode 5 >/proc/tc3162/hsgmii_eth_mac_dbg
+tce emiiw 7 1e 1 0x03F0
+
+#close gpy211 low power
+tce emiiw 7 7 3c 0x0000
+tce emiiw 7 7 3e 0x0000
+
+hwcfg=`cat /proc/driver/fh_hw_cfg | cut -d ' ' -f3`
+#DDR4 SSC
+#2133 -2%
+if [ "x$hwcfg" == "x0xA6" ] || [ "x$hwcfg" == "x0xC3" ]; then
+	sys memwl 1fcac004 245E8c
+	sys memwl 1fcac008 318
+	sys memwl 1fcac00c 1E
+	sys memwl 1fcac014 1
+	sys memwl 1fcac01c 1
+	sys memwl 1fcac000 1
+	echo "DDR spread spectrum"
+fi
+#wifi driver
+/fhrom/fhshell/fhdrv_wifi_init.sh &
+
+#insmod voip ko
+sh /userfs/script/voip_init.sh &
+
+#sysmgr init，硬件配置字初始化;配置分区使用情况检查
+/fhrom/bin/sysmgr -init
+#lan-lan isolate
+/fhrom/fhshell/lan_address_isolate.sh
+
+#合一bosa ponmode初始化
+/etc/rc.d/fh_ponmode_init.sh
+
+#creat soft version
+/fhrom/fhshell/creat_fhsys_info.sh
+
+AREA_CODE=`uci -c /fhdata get sysinfo_conf.area_code.value`
+mkdir -p /var/time/
+version=`uci -c /etc get SoftwareTimeTable_conf.$AREA_CODE.value`
+if [ -n "$version" ] && [ "$version" != "0" ]; then
+        echo -n $version > /var/time/kernel
+        cp -rf /etc/release_$AREA_CODE /var/time/release
+else
+        cp -rf /etc/release_bak /var/time/release
+fi
+
+if [ "xJiangsu" != "x$AREA_CODE" ]; then
+	SW_VERSION=`uci -c /var/ get fhsys_info.SoftwareVersion.value`
+	start=${SW_VERSION:: -1}
+	end=${SW_VERSION: -1}
+	end=`expr $end + 1`
+	SW_VERSION=$start$end
+	uci -c /var set fhsys_info.SoftwareVersion.value=$SW_VERSION
+	uci -c /var/ commit fhsys_info
+else
+	SW_VERSION=`uci -c /var/ get fhsys_info.SoftwareVersion.value`
+	DEVICE_TYPE=`echo $SW_VERSION | cut -d '_' -f 1`
+	TRUE_SW_VERSION=`echo $SW_VERSION | cut -d '_' -f 2`
+	DATE=`echo $SW_VERSION | cut -d '_' -f 4`
+	
+	start=${TRUE_SW_VERSION:: -1}
+	end=${TRUE_SW_VERSION: -1}
+	end=`expr $end + 1`
+	TRUE_SW_VERSION=$start$end
+	SW_VERSION=${DEVICE_TYPE}_${TRUE_SW_VERSION}_JS_${DATE}
+	uci -c /var set fhsys_info.SoftwareVersion.value=$SW_VERSION
+	uci -c /var/ commit fhsys_info
+fi
+
+#create hwcurability
+if [ ! -f /var/hwcurability ];then
+	touch /var/hwcurability
+	soc_type=`cat /proc/driver/fhdrv_kdrv/cpuid`
+	flash_type=`sed -n "2p" /proc/driver/spi_nand_debug | awk -F '[=|,|_]' '{print $2}'`
+	
+	uci -c /var set hwcurability.soc_type=key
+	uci -c /var set hwcurability.soc_type.value=$soc_type
+	uci -c /var set hwcurability.soc_type.encryflag=0
+	uci -c /var set hwcurability.flash_type=key
+	uci -c /var set hwcurability.flash_type.value=$flash_type
+	uci -c /var set hwcurability.flash_type.encryflag=0
+	uci commit -c /var hwcurability
+fi
+
+ifconfig lo up
+
+#pon driver
+#eth driver
+/fhrom/fhshell/fhdrv_pon_init.sh
+
+#wlan driver
+
+#net driver
+/fhrom/fhshell/fhdrv_net_init.sh
+
+#PPPOE_USE_IP_LEN: PPPE2 can use real layer 3 length parse from IP header, to calculate 'length' field in new PPPoE header 
+#when pkt type is 3/7 when this file set to 1. Otherwise use pse layer 3 length(include padding data).
+sys modifybit 0x1fb51e00 22 1
+
+
+/fhrom/fhshell/customization_init.sh
+
+/fhrom/fhshell/sysproxy_init.sh
+
+# init fiberhome app
+sysmgr &
+

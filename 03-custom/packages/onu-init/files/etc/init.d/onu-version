@@ -1,0 +1,8 @@
+#!/bin/sh /etc/rc.common
+# 开机把固件版本打到 kernel log，串口/console 首屏即可见
+START=94
+boot() {
+	. /etc/xg040-build 2>/dev/null
+	[ -n "$STRING" ] || return 0
+	echo "$STRING" > /dev/kmsg 2>/dev/null
+}

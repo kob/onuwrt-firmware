@@ -1,0 +1,12 @@
+
+config iptv 'main'
+	option manual_vlan '1'
+	option mcast_vlan '50'
+	option mcast_parent 'veip0'
+	option br 'br-iptv'
+	option br_addr '10.255.255.1/24'
+	option br_with_ip '1'
+	option lan_if 'eth0'
+
+config cfg 'poncfg'
+	option mode 'xepon'

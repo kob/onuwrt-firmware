@@ -1,0 +1,25 @@
+# 业务口 MAC 策略 —— 显式覆盖表
+#
+# 未在此列出的设备，走 /etc/init.d/onu-mac-policy 内置默认表：
+#   br-lan                    -> brmac
+#   pon / oam / omci / x_eapol-> ponmac（驱动锁定，写入无效时只记 LOCKED）
+#   veip0.* / pon.*           -> internetmac
+#   wan_int2_if               -> internetmac
+#   wan_int3_if               -> tr069mac
+#   wan_int4_if               -> voipmac
+#   lan_int2_if/3/4_if        -> priprotocolmac
+#
+# src 取值（全部来自 /fhdata/factory_conf）：
+#   brmac / ponmac / base_mac / internetmac / tr069mac / voipmac / priprotocolmac
+#
+# 策略只写“占位 MAC”（00:aa:bb:01:23:40 或 00:00:00:00:00:00）的设备，
+# 已有非占位 MAC 不会被覆盖。
+#
+# 示例：
+#config mac
+#	option dev 'veip0.46'
+#	option src 'internetmac'
+#
+#config mac
+#	option dev 'veip0.43'
+#	option src 'tr069mac'

@@ -1,0 +1,15 @@
+#!/bin/sh /etc/rc.common
+# [onu] PON LLID MAC 持久化服务。START=21：在 S19 onu-vendor-boot(加载 ko) 之后、
+# S22 onu-pon-chain(起 fhoam) 之前先做一次预置，随后常驻监听 fhoam 重启。
+START=21
+STOP=09
+USE_PROCD=1
+
+start_service() {
+	procd_open_instance
+	procd_set_param command /bin/sh /usr/libexec/onu-pon-mac-watch
+	procd_set_param respawn 3600 5 0
+	procd_set_param stdout 0
+	procd_set_param stderr 0
+	procd_close_instance
+}

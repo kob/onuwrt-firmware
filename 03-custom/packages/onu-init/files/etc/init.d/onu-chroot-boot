@@ -1,0 +1,50 @@
+#!/bin/sh /etc/rc.common
+# [onu] chroot 原厂启动链：bind mount + 运行 /usr/etc/init.d/rcS_bsp
+#       （rcS_bsp = 原厂 BSP 入口：lan_init/wan_init/pon_init + 最后 source /etc/rc.d/rcS）
+# 宿主 ubusd 已由 procd 启动；原厂 ubusd 已禁用（单 ubusd 策略）。
+START=19
+STOP=90
+
+VR=/vendorroot
+
+start() {
+    [ -d "$VR" ] || { logger -t onu-chroot "vendorroot missing"; return 1; }
+    if [ ! -x "$VR/usr/etc/init.d/rcS_bsp" ]; then
+        logger -t onu-chroot "rcS_bsp missing"; return 1
+    fi
+
+    # 单 ubusd：禁用 chroot 内原厂 ubusd
+    [ -x "$VR/fhrom/bin/ubusd" ] && mv "$VR/fhrom/bin/ubusd" "$VR/fhrom/bin/ubusd.disabled" 2>/dev/null
+
+    # 原厂 libfhubus 连 /var/run/ubus.sock；宿主 ubusd 在 /var/run/ubus/ubus.sock
+    mkdir -p /var/run/ubus 2>/dev/null
+    ln -sfn /var/run/ubus/ubus.sock /var/run/ubus.sock 2>/dev/null
+
+    # ubusd 只加载 root:root 且组/其他无写位的 ACL 文件。
+    # 旧镜像打包属主错误（uid 1000=ctuser）时 ACL 被忽略，ctuser 进程调 ubus
+    # 会被拒（ubus list: Operation not permitted）。开机自愈属主后 HUP 重载。
+    for f in /usr/share/acl.d/*.json; do
+        [ -f "$f" ] || continue
+        chown 0:0 "$f" 2>/dev/null
+        chmod 644 "$f" 2>/dev/null
+    done
+    kill -HUP $(pidof ubusd) 2>/dev/null
+
+    # 运行时目录 bind（/fhconf /fhdata /fhbak 由 chroot 内 UBI/tmpfs 挂载，不 bind 宿主）
+    for d in /proc /sys /dev /var /tmp; do
+        mkdir -p "$VR$d" 2>/dev/null
+        [ -e "$d" ] && mount --bind "$d" "$VR$d" 2>/dev/null
+    done
+
+    logger -t onu-chroot "starting factory rcS_bsp in chroot (background)"
+    ( chroot "$VR" /usr/etc/init.d/rcS_bsp >/tmp/onu-chroot-rcS.log 2>&1; \
+      echo "rcS_bsp exit=$?" >>/tmp/onu-chroot-rcS.log ) &
+    logger -t onu-chroot "rcS_bsp launched, log=/tmp/onu-chroot-rcS.log"
+    return 0
+}
+
+stop() {
+    for d in /proc /sys /dev /var /tmp; do
+        umount "$VR$d" 2>/dev/null || true
+    done
+}

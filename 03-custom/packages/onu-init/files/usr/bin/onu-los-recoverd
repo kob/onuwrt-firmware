@@ -1,0 +1,144 @@
+#!/bin/sh
+# [onu] 丢光 / 注册卡死 / WAN 卡死 自动恢复守护 (daemon 循环)
+#
+# 背景: fhoam 原厂二进制内有两处 TODO (CtcOamDiscoverySuccess / processLosLedStatus),
+#       丢光物理层由 PON MAC 自愈, 但"物理有光但注册态卡死"和"pppd 退出后不再重拨"
+#       原厂状态机不管 (本固件 pppd maxfail=1 且无 persist, LCP 失败后不自动重拨)。
+# 本守护用外部脚本补等价逻辑:
+#   TODO① CtcOamDiscoverySuccess -> 注册态异常时主动 auth_reregister 收口重注册
+#   TODO② processLosLedStatus   -> LOS 状态切换记 logger 告警 + 状态文件 (无 sysfs LED 接口, 降级为可见日志)
+#   WAN 联动                    -> 注册正常但 WAN down 时 wan_redial
+#
+# 安全边界 (2026-11-29 定论, 务必遵守):
+#   - 绝不执行 tce / tcci / sys onumode 等驱动命令 (曾触发 eth_ephy 忙等 -> RCU stall 硬挂死)
+#   - 主判据用 dmesg 实时注册行 + ifstatus wan; los_status 仅作辅助记录/加速, 不作唯一触发
+#   - 正常态 (WAN up) 每轮只跑一次 ifstatus, 不调用 onu-ctl status / cfgcli 等重命令
+#   - 所有恢复动作复用现成函数: auth_reregister (自带 /tmp/onu_rereg.lock 重入锁) / wan_redial
+#   - 连续 N 次异常才动作 (防抖), 动作后有冷却 (防反复), 全程 logger 可追溯
+
+LOG_TAG=onu-los-recover
+STATE=/tmp/onu_los_recover.state
+LOG=/tmp/onu_los_recover.log
+INTERVAL=20          # 轮询周期 (秒)
+FAIL_TRIGGER=3       # 连续 N 次 WAN down 才触发恢复 (约 60s 防抖)
+RETRY_COOLDOWN=180   # 两次恢复动作最小间隔 (秒)
+
+log() {
+    logger -t "$LOG_TAG" "$*"
+    echo "$(date '+%m-%d %H:%M:%S') $*" >> "$LOG" 2>/dev/null
+}
+
+# 注册态: 0=已注册, 1=未注册, 2=未知(不动作)
+# [xg040 2026-11-30 修复 O2<->O5 自激] 弃用 dmesg 末行单判据：
+#   chain_restart 杀 vendor 进程使末行停在 reg_status:NO，但物理层(PON MAC+xpon_daemon)
+#   实际在 O5<->O2 正常反复测距；末行 NO 误判"注册卡死" -> auth_reregister -> 再
+#   chain_restart -> 又制造 O5->O2 掉线 -> 自激(实测每3分钟一轮)。
+#   新判据：本次开机 dmesg 出现过 reg_status:YES / ponTime:O5 / MPCP_INSERVICE =>
+#   物理层能注册 => 返回0(WAN down 走 wan_redial，绝不 chain_restart)。
+#   从未 YES 只有 NO 才算真没注册上。
+reg_state() {
+    _o5=$(dmesg 2>/dev/null | grep -cE 'reg_status:YES|ponTime:O5|MPCP_INSERVICE')
+    [ "$_o5" -gt 0 ] && return 0
+    _no=$(dmesg 2>/dev/null | grep -cE 'reg_status:NO|MPCP_WAITE_REGISTER|MPCP_DISCOVER')
+    [ "$_no" -gt 0 ] && return 1
+    return 2
+}
+
+# WAN 态: 0=up, 1=down
+wan_state() {
+    ifstatus wan 2>/dev/null | grep -q '"up"[[:space:]]*:[[:space:]]*true' && return 0
+    return 1
+}
+
+# LOS 态: 1=有光(正常), 0=丢光; 读不到返回空
+los_state() {
+    cat /proc/tc3162/los_status 2>/dev/null | tr -d '\r\n\t '
+}
+
+write_state() {
+    # $1=los $2=fail_count $3=last_action_desc
+    echo "los=$1" > "$STATE" 2>/dev/null
+    echo "fail_count=$2" >> "$STATE" 2>/dev/null
+    [ -n "$3" ] && echo "last_action=$3" >> "$STATE" 2>/dev/null
+}
+
+last_action_ts() {
+    cat /tmp/onu_los_recover.lastact 2>/dev/null
+}
+
+cooldown_ok() {
+    _last=$(last_action_ts)
+    [ -z "$_last" ] && return 0
+    _now=$(date +%s)
+    [ $((_now - _last)) -ge "$RETRY_COOLDOWN" ] && return 0
+    return 1
+}
+
+mark_action() {
+    date +%s > /tmp/onu_los_recover.lastact
+}
+
+log "守护启动 (INTERVAL=${INTERVAL}s FAIL_TRIGGER=${FAIL_TRIGGER} COOLDOWN=${RETRY_COOLDOWN}s)"
+
+fail=0
+prev_los=""
+while true; do
+    los=$(los_state)
+
+    # ---- TODO② 等价: LOS 状态切换记录 (LED 无 sysfs 接口, 降级为 logger 告警) ----
+    if [ -n "$los" ] && [ -n "$prev_los" ] && [ "$los" != "$prev_los" ]; then
+        if [ "$los" = "0" ]; then
+            log "LOS 告警: 检测到丢光 (los_status=0) [补原厂 processLosLedStatus TODO]"
+        else
+            log "LOS 恢复: 光信号恢复 (los_status=1) [补原厂 processLosLedStatus TODO]"
+        fi
+    fi
+    [ -n "$los" ] && prev_los="$los"
+
+    # ---- 正常态: WAN up -> 只更新状态, 不碰注册链 ----
+    if wan_state; then
+        if [ "$fail" -gt 0 ]; then
+            log "WAN 已恢复在线, 清零失败计数 (之前连续 $fail 次 down)"
+        fi
+        fail=0
+        write_state "$los" "$fail" ""
+        sleep "$INTERVAL"
+        continue
+    fi
+
+    # ---- 异常态: WAN down -> 防抖计数 ----
+    fail=$((fail + 1))
+    write_state "$los" "$fail" ""
+    if [ "$fail" -lt "$FAIL_TRIGGER" ]; then
+        sleep "$INTERVAL"
+        continue
+    fi
+    if ! cooldown_ok; then
+        sleep "$INTERVAL"
+        continue
+    fi
+
+    # 连续 FAIL_TRIGGER 次 WAN down, 深查注册态决定恢复动作
+    reg_state; _rs=$?
+    case "$_rs" in
+        0)
+            # 注册 OK 但 WAN down: pppd 多半已退出 (maxfail=1 不自重拨) -> 单点重拨
+            log "WAN down 但注册正常, 触发 wan_redial (补拨号侧自动重连)"
+            mark_action
+            /usr/bin/onu-ctl wan_redial >> "$LOG" 2>&1
+            log "wan_redial 已执行, 等待下一轮确认"
+            ;;
+        1)
+            # 注册态异常: TODO① 等价, 主动重注册收口 (auth_reregister 内部已含 WAN 重拨)
+            log "WAN down 且注册态异常, 触发 auth_reregister (补原厂 CtcOamDiscoverySuccess TODO)"
+            mark_action
+            /usr/bin/onu-ctl auth_reregister >> "$LOG" 2>&1
+            log "auth_reregister 已执行, 等待下一轮确认"
+            ;;
+        2)
+            log "WAN down 但注册态未知 (dmesg 无明确判据), 本轮不动作"
+            ;;
+    esac
+    fail=0
+    sleep "$INTERVAL"
+done

@@ -1,0 +1,128 @@
+#!/bin/sh /etc/rc.common
+# [onu] bosa 合一的 PON 模式初始化 —— 逐字对齐 5855F 原版 /etc/rc.d/fh_ponmode_init.sh
+# 原版在 rc.d 但无 S 软链、开机不执行，是混合固件 deviceinfo.pon_mode 卡 6、
+# start_pon_process 误走 fhomci 分支的根因。这里做成 rc.common 服务，S21 在
+# onu-vendor-apps(sysmgr -init 写模板 6)之后执行，把 pon_mode 覆盖成实际值(=2)。
+# 原版语义：deviceinfo.bosa_mode.value = 模板 PON_MODE(6)；
+#           模板为 6 时 deviceinfo.pon_mode.value = poninfo/factory 的真实模式(2)。
+START=21
+STOP=10
+
+start() {
+    # ---- no factory modeflag（原版逻辑）----
+    if [ ! -f /fhdata/factorymodeflag ]; then
+        if [ ! -f /fhconf/apt_status ]; then
+            if [ -f /fhrom/fhconf/apt_status ]; then
+                cp -f /fhrom/fhconf/apt_status /fhconf/
+            else
+                touch /fhconf/apt_status
+                uci -c /fhconf set apt_status.status=key
+                uci -c /fhconf set apt_status.status.value="0"
+                uci -c /fhconf set apt_status.status.encryflag=0
+                uci -c /fhconf set apt_status.times=key
+                uci -c /fhconf set apt_status.times.value="0"
+                uci -c /fhconf set apt_status.times.encryflag=0
+                uci -c /fhconf commit apt_status
+            fi
+        else
+            APT_STATUS=$(uci -c /fhconf get apt_status.status.value)
+            APT_TIMES=$(uci -c /fhconf get apt_status.times.value)
+            APT_TIMES_IS_NUM=0
+            if [ "$APT_TIMES" -ge 0 ] 2>/dev/null; then APT_TIMES_IS_NUM=1; fi
+            if { [ "$APT_STATUS" -ne 0 ] && [ "$APT_STATUS" -ne 1 ]; } || [ "$APT_TIMES_IS_NUM" -eq 0 ]; then
+                if [ -f /fhrom/fhconf/apt_status ]; then
+                    cp -f /fhrom/fhconf/apt_status /fhconf/
+                else
+                    rm -f /fhconf/apt_status
+                    touch /fhconf/apt_status
+                    uci -c /fhconf set apt_status.status=key
+                    uci -c /fhconf set apt_status.status.value="0"
+                    uci -c /fhconf set apt_status.status.encryflag=0
+                    uci -c /fhconf set apt_status.times=key
+                    uci -c /fhconf set apt_status.times.value="0"
+                    uci -c /fhconf set apt_status.times.encryflag=0
+                    uci -c /fhconf commit apt_status
+                fi
+            fi
+            APT_STATUS=$(uci -c /fhconf get apt_status.status.value)
+            if [ "$APT_STATUS" -eq 1 ]; then touch /var/noapt; fi
+            APT_TIMES=$(uci -c /fhconf get apt_status.times.value)
+            if [ "$APT_TIMES" -ge 50 ]; then touch /var/noapt; fi
+        fi
+    fi
+
+    # ---- bosa 合一功能（原版逐字）----
+    PON_MODE=$(uci -c /var get deviceinfo.pon_mode.value)
+    uci -c /var set deviceinfo.bosa_mode=key
+    uci -c /var set deviceinfo.bosa_mode.value=$PON_MODE
+    uci -c /var set deviceinfo.bosa_mode.encryflag=0
+    uci -c /var commit deviceinfo
+
+    if [ "$PON_MODE" -eq 6 ]; then
+        BOSA_MODE=$(uci -q -c /fhconf get poninfo.pon_mode.value)
+        if [ -z "$BOSA_MODE" ]; then
+            BOSA_MODE=$(uci -q -c /fhdata get factory_conf.pon_mode.value)
+            if [ -z "$BOSA_MODE" ]; then
+                CPU_TYPE=$(uci -c /var get deviceinfo.cpu_type.value)
+                if [ "$CPU_TYPE" = "Hi5682T" ] || [ "$CPU_TYPE" = "BCM68560" ]; then
+                    BOSA_MODE=4
+                else
+                    BOSA_MODE=1
+                fi
+            fi
+        else
+            PON_MODE_DEFAULT=$(uci -q -c /fhdata get factory_conf.pon_mode.value)
+            if [ -n "$PON_MODE_DEFAULT" ]; then
+                if [ "$PON_MODE_DEFAULT" -le 1 ]; then
+                    if [ "$BOSA_MODE" -ne 1 ] && [ "$BOSA_MODE" -ne 0 ]; then BOSA_MODE=1; fi
+                else
+                    if [ "$BOSA_MODE" -ne 2 ] && [ "$BOSA_MODE" -ne 4 ]; then BOSA_MODE=4; fi
+                fi
+            fi
+        fi
+        uci -c /var set deviceinfo.pon_mode.value=$BOSA_MODE
+        uci -c /var commit deviceinfo
+    fi
+
+    # ---- [2026-11-24] web/UCI 配置优先（onu.cfg.mode 持久在 overlay）----
+    # 放在原厂 bosa 逻辑之后做最终覆盖: bosa_mode 保持模板语义，
+    # pon_mode 最终值由 web 配置决定，驱动 start_pon_process 选 fhoam/fhomci。
+    CFG_MODE=$(uci -q get onu.poncfg.mode 2>/dev/null)
+    [ -n "$CFG_MODE" ] || CFG_MODE=$(uci -q get onu.cfg.mode 2>/dev/null)
+    case "$CFG_MODE" in
+        xepon)
+            uci -c /var set deviceinfo.pon_mode.value=2
+            uci -c /var commit deviceinfo
+            logger -t onu-pon-mode "UCI mode=xepon -> pon_mode=2 (web 配置优先, fhoam)"
+            ;;
+        xgpon)
+            uci -c /var set deviceinfo.pon_mode.value=4
+            uci -c /var commit deviceinfo
+            logger -t onu-pon-mode "UCI mode=xgpon -> pon_mode=4 (web 配置优先, fhomci)"
+            ;;
+        auto|"")
+            # [2026-11-28] 兜底：uci 配置读不到（历史重名 section 导致 Parse error）时
+            #   按厂线 poninfo 注入，避免 deviceinfo.pon_mode 停在模板 6 -> onu-pon-chain 判非法 -> fhoam 永不启动。
+            _fpm=$(uci -q -c /fhconf get poninfo.pon_mode.value 2>/dev/null)
+            [ -n "$_fpm" ] || _fpm=$(awk -F"'" '/option value/ {print $2; exit}' /fhconf/poninfo 2>/dev/null)
+            case "$_fpm" in
+                1|2|3)
+                    uci -c /var set deviceinfo.pon_mode.value=2
+                    uci -c /var commit deviceinfo
+                    logger -t onu-pon-mode "fallback poninfo=$_fpm -> pon_mode=2 (fhoam)" ;;
+                4|5|6)
+                    uci -c /var set deviceinfo.pon_mode.value=4
+                    uci -c /var commit deviceinfo
+                    logger -t onu-pon-mode "fallback poninfo=$_fpm -> pon_mode=4 (fhomci)" ;;
+                *)
+                    logger -t onu-pon-mode "UCI mode=auto -> 采用原厂线路判定 result=$(uci -c /var get deviceinfo.pon_mode.value 2>/dev/null)" ;;
+            esac
+            ;;
+    esac
+
+    # [v50] working_mode 由原厂 vendor rcS (rcS_p1 对应位置, ko 装载前) 单点设置，
+    # 此处不再重复调 onumode，注册链与 5855F 原厂保持一致。
+    logger -t onu-pon-mode "template=$PON_MODE effective=$(uci -c /var get deviceinfo.pon_mode.value 2>/dev/null) bosa=$(uci -c /var get deviceinfo.bosa_mode.value 2>/dev/null)"
+}
+
+stop() { return 0; }

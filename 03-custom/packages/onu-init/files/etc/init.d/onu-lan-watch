@@ -1,0 +1,11 @@
+#!/bin/sh /etc/rc.common
+DISABLED=1
+START=22
+STOP=88
+USE_PROCD=1
+start_service() {
+  # br-lan 现由 netifd 自建并管理（config device + list ports eth0-3）。
+  # 本守护唯一动作是 onu-lanctl apply 补桥，会和 netifd 抢桥，故禁用：
+  # 不创建任何 procd 实例，开机 S22 软链即使存在也不会运行 onu-lanctl。
+  return 0
+}

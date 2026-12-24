@@ -1,0 +1,88 @@
+#!/bin/sh
+# onudns - feed vendor-managed WAN DNS servers into OpenWrt dnsmasq, and
+# repair the vendor pppd->wancc notification race after boot.
+# WAN is managed by the vendor stack (wancc/pppd/udhcpc), so netifd's
+# resolv.conf.auto is empty. Parse /var/wanconf/veip0_*_wan_conf and write
+# "server=" lines into /etc/dnsmasq.d/onudns.conf (confdir of dnsmasq).
+CONF=/etc/dnsmasq.d/onudns.conf
+DEF_DNS="202.103.24.68 202.103.44.150"
+
+get_dns() {
+	for f in /var/wanconf/veip0_*_wan_conf; do
+		[ -f "$f" ] || continue
+		sl=$(grep -A2 "config key 'servicelist'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		case "$sl" in
+			*INTERNET*) ;;
+			*) continue ;;
+		esac
+		d1=$(grep -A2 "config key 'dns1'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		d2=$(grep -A2 "config key 'dns2'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		[ -n "$d1" ] && [ "$d1" != "0.0.0.0" ] || continue
+		echo "$d1 $d2"
+		return 0
+	done
+	echo "$DEF_DNS"
+}
+
+apply() {
+	dns=$(get_dns)
+	new=""
+	for d in $dns; do
+		[ -n "$d" ] && [ "$d" != "0.0.0.0" ] && new="${new}server=$d
+"
+	done
+	tmp="/tmp/onudns.conf.$$"
+	printf '%s' "$new" > "$tmp"
+	if [ -f "$CONF" ] && cmp -s "$tmp" "$CONF"; then
+		rm -f "$tmp"
+		return 0
+	fi
+	mkdir -p /etc/dnsmasq.d
+	cp -f "$tmp" "$CONF"
+	rm -f "$tmp"
+	logger -t onudns "dnsmasq upstream updated: $dns"
+	if ps | grep -q '[d]nsmasq-owrt'; then
+		/etc/init.d/dnsmasq restart >/dev/null 2>&1
+	fi
+}
+
+# At boot ppp0 can come up before wancc has registered its "pppoe" ubus
+# object, so the vendor ip-up script's "ubus call pppoe notify" is lost and
+# the main-table default route never gets added.  Detect that and replay the
+# notification with the current values from the vendor wanconf.
+ensure_ppp_default() {
+	ip -4 addr show ppp0 2>/dev/null | grep -q 'inet ' || return 0
+	ip route show table main 2>/dev/null | grep -q '^default ' && return 0
+	for f in /var/wanconf/veip0_*_wan_conf; do
+		[ -f "$f" ] || continue
+		sl=$(grep -A2 "config key 'service_list'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		case "$sl" in
+			*INTERNET*) ;;
+			*) continue ;;
+		esac
+		dev=$(grep -A2 "config key 'dev_name'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		intf=$(grep -A2 "config key 'intf'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		ip4=$(grep -A2 "config key 'ip'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		gw=$(grep -A2 "config key 'gateway'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		d1=$(grep -A2 "config key 'dns1'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		d2=$(grep -A2 "config key 'dns2'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		snid=$(grep -A2 "config key 'snid_v4'" "$f" | sed -n "s/.*option value '\([^']*\)'.*/\1/p" | head -1)
+		break
+	done
+	[ -n "$intf" ] && [ -n "$dev" ] && [ -n "$ip4" ] && [ -n "$gw" ] || return 0
+	logger -t onudns "ppp main default route missing; replay pppoe notify ($intf $dev $ip4 gw $gw)"
+	ubus call pppoe notify "{\"interface\":\"$intf\",\"tty_device\":\"$dev\",\"ip\":\"$ip4\",\"route\":\"$gw\",\"dns1\":\"$d1\",\"dns2\":\"$d2\",\"snid\":\"$snid\"}" >/dev/null 2>&1
+}
+
+case "$1" in
+	daemon)
+		while :; do
+			apply
+			ensure_ppp_default
+			sleep 20
+		done
+		;;
+	*)
+		apply
+		;;
+esac

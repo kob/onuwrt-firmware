@@ -1,0 +1,78 @@
+#!/bin/sh /etc/rc.common
+# onu-accel —— 开机应用 NPU 加速开关（组播硬件加速 / GRO）
+# START=99：必须在厂商 PON 链（vendor-xpon / sdk_moudles.sh）之后跑，
+#   否则 hw_nat.ko 还没加载，hw_nat -V 会失败。
+#
+# 状态存 /etc/config/airoha_npu：
+#   config accel 'accel'
+#       option multicast '1'      -> hw_nat -V 1（组播硬件加速，厂商默认 1）
+#       option gro '1'            -> ethtool -K <dev> gro on
+#
+# ⚠ hw_nat 引擎**没有读取口**，无法回读当前值，所以只能开机重放 uci 里的期望值。
+# ⚠ hw_nat 位置因固件而异（本机 /sbin/hw_nat），动态探测，不依赖软链。
+
+START=99
+STOP=10
+
+. /lib/functions.sh
+
+# ethtool 位置因固件而异（本机由 pon-min 提供 /usr/sbin/ethtool）。
+# 动态探测，不依赖软链 —— 与 hw_nat 同手法。
+ETHTOOL_BIN=""
+for _c in /usr/sbin/ethtool /sbin/ethtool /usr/bin/ethtool; do
+	[ -x "$_c" ] && { ETHTOOL_BIN="$_c"; break; }
+done
+
+_hw_nat_bin() {
+	local c
+	for c in /sbin/hw_nat /usr/bin/hw_nat /usr/sbin/hw_nat; do
+		[ -x "$c" ] && { echo "$c"; return 0; }
+	done
+	return 1
+}
+
+_gro_devs() {
+	# LAN 物理口 + 路由型 pon 口（pon_<VID>_<idx>_<mode>，末位 0=bridge / 1=route）。
+	# 纯动态发现，不硬编码 VID —— 换线路后上网 VLAN 变了也不用改脚本。
+	# 排除末位 0 的桥接口（IPTV 桥），避免对桥接口误开 GRO。
+	local d devs="eth0 eth1 eth2 eth3"
+	for d in $(ls /sys/class/net 2>/dev/null); do
+		case "$d" in pon_[0-9]*_[0-9]*_1) devs="$devs $d" ;; esac
+	done
+	echo "$devs"
+}
+
+start() {
+	local mc gro gw dev hw
+
+	mc=$(uci -q get airoha_npu.accel.multicast 2>/dev/null)
+	case "$mc" in 0|1) ;; *) mc=1 ;; esac
+
+	if hw=$(_hw_nat_bin); then
+		if "$hw" -V "$mc" >/dev/null 2>&1; then
+			logger -t onu-accel "multicast accel = $mc (hw_nat -V $mc)"
+		else
+			logger -t onu-accel "!! hw_nat -V $mc rejected (multicast accel NOT applied)"
+		fi
+	else
+		logger -t onu-accel "!! hw_nat not found, multicast accel NOT applied"
+	fi
+
+	gro=$(uci -q get airoha_npu.accel.gro 2>/dev/null)
+	case "$gro" in 0|1) ;; *) gro=1 ;; esac
+	gw=off; [ "$gro" = "1" ] && gw=on
+
+	if [ -x "$ETHTOOL_BIN" ]; then
+		for dev in $(_gro_devs); do
+			[ -e "/sys/class/net/$dev" ] || continue
+			"$ETHTOOL_BIN" -K "$dev" gro "$gw" >/dev/null 2>&1
+		done
+		logger -t onu-accel "gro = $gw"
+	else
+		logger -t onu-accel "!! ethtool not found, gro NOT applied"
+	fi
+}
+
+stop() { :; }
+restart() { start; }
+reload() { start; }

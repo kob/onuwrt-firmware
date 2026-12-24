@@ -1,0 +1,8 @@
+image/base-artifact/rootfs/
+image/base-artifact/*.sqfs
+image/*.sqfs
+image/*.img
+dist/
+02-vendorroot/
+tmp/
+*.log

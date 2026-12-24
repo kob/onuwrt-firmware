@@ -1,0 +1,37 @@
+#!/bin/sh /etc/rc.common
+# [onu 2026-11-28] br-lan 保命兜底
+#
+# 目的：netifd 建桥失败时不让整机失联（历史教训：netifd 若在内核
+#   CONFIG_BRIDGE_VLAN_FILTERING=n 的环境下仍下发 IFLA_BR_VLAN_FILTERING，
+#   建桥返回 -10，br-lan 不存在 -> lan 无 IP -> 只能上串口救砖）。
+# 做法：等 netifd 20s，若 br-lan 仍不存在，则自己用 ip/brctl 建桥、纳 4 个
+#   LAN 口、配 192.168.1.1/24。后台执行，不阻塞 rcS。
+
+START=21
+
+ensure_brlan() {
+	i=0
+	while [ $i -lt 20 ]; do
+		[ -e /sys/class/net/br-lan ] && return 0
+		sleep 1
+		i=$((i+1))
+	done
+	[ -e /sys/class/net/br-lan ] && return 0
+
+	logger -t onu-lan-fb "br-lan 缺失，自行创建（netifd 建桥失败）"
+	ip link add name br-lan type bridge 2>/dev/null
+	[ -e /sys/class/net/br-lan ] || brctl addbr br-lan 2>/dev/null
+	[ -e /sys/class/net/br-lan ] || { logger -t onu-lan-fb "建桥彻底失败"; return 1; }
+
+	for p in eth0 eth1 eth2 eth3; do
+		[ -e "/sys/class/net/$p" ] || continue
+		brctl addif br-lan "$p" 2>/dev/null || ip link set "$p" master br-lan 2>/dev/null
+	done
+	ip link set br-lan up 2>/dev/null
+	ip addr add 192.168.1.1/24 dev br-lan 2>/dev/null
+	logger -t onu-lan-fb "br-lan 已接管 192.168.1.1/24"
+}
+
+start() {
+	ensure_brlan &
+}

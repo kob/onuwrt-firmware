@@ -1,0 +1,11 @@
+config key 'IPInterfaceIPAddress'
+        option value '0'
+		option encryflag '0'
+		
+config key 'IPInterfaceSubnetMask'
+        option value '0'
+		option encryflag '0'
+
+
+
+

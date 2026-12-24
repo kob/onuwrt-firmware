@@ -1,0 +1,134 @@
+#!/bin/sh /etc/rc.common
+# [onu] PON 守护链：按 5855F 原版 process_start_list 的依赖语义启动 fhoam/fhomci
+# 原版由 sysmgr 在 cfgmgr/logmgr/eventmgr ready 后调用 start_pon_process.sh；
+# 这里用 rc.common 顺序 + 显式就绪等待复刻同一门控。
+# 注意 1：厂商进程经 glibc-run 拉起后 comm=ld-linux，pidof 不可用；
+#         且 `grep -l pattern /proc/*/cmdline` 会匹配 grep 自身，故改为逐进程读取对比。
+# 注意 2：fhoam/fhomci 常驻前台，必须交给 procd 托管；在 start_service 里用 `&`
+#         拉起的后台子进程会在 start() 返回时被 procd 清理（此前 fhoam 消失的根因）。
+# 注意 3：本 busybox 的 sleep 不支持小数。
+# LOID/密码由 fhoam 自己从 cfgmgr 读取，这里不做 oamcfgCmd 注入。
+START=22
+STOP=10
+USE_PROCD=1
+
+# 在 shell 内遍历 /proc，避免 grep 自匹配；$1 为匹配串（如 bin/fhoam）
+find_pids() {
+    for f in /proc/[0-9]*/cmdline; do
+        pid=${f#/proc/}
+        pid=${pid%/cmdline}
+        [ "$pid" = "$$" ] && continue
+        case "$(tr '\0' ' ' <"$f" 2>/dev/null)" in
+            *"$1"*) echo "$pid" ;;
+        esac
+    done
+}
+
+start_service() {
+    export PATH=/fhrom/fhshell:/userfs/bin:/fhrom/bin:/usr/bin:/bin:/sbin
+
+    # 1. 等配置服务就绪：cfgmgr 完成标志（对应原版 depends[cfgmgr,logmgr,eventmgr]）
+    #    [2026-11-24] 最长等 60s；即使超时，下面的 procd 命令也会继续等 flag，fhoam 绝不早于 cfgmgr 启动
+    #    pon_mode 可能尚未写入 /var（重启时实测为空），故每轮都按 /var -> /fhconf 的顺序解析，
+    #    静态 /fhconf/poninfo 保证 _mode 非空；就绪与否只看 cfgmgr 标志。
+    _pmode() {
+        _m=$(uci -q -c /var get deviceinfo.pon_mode.value 2>/dev/null)
+        [ -n "$_m" ] || _m=$(uci -q -c /fhconf get poninfo.pon_mode.value 2>/dev/null)
+        [ -n "$_m" ] || _m=$(awk -F"'" '/option value/ {print $2; exit}' /fhconf/poninfo 2>/dev/null)
+        echo "$_m"
+    }
+    _ready=0
+    i=0
+    while [ $i -lt 60 ]; do
+        _mode=$(_pmode)
+        if [ -f /var/cfgmgr_finish_flag ]; then _ready=1; break; fi
+        sleep 1
+        i=$((i+1))
+    done
+    [ -n "$_mode" ] || _mode=$(_pmode)
+
+    # 2. 目标进程（与原版 start_pon_process.sh 的分支一致）
+    case "$_mode" in
+        0|2|3) want=fhoam;  other=fhomci ;;
+        1|4|5) want=fhomci; other=fhoam ;;
+        7)
+            _up=$(uci -q -c /var get deviceinfo.uplink_mode.value 2>/dev/null)
+            case "$_up" in
+                0|2|3) want=fhoam;  other=fhomci ;;
+                1|4|5) want=fhomci; other=fhoam ;;
+                *) logger -t onu-pon-chain "pon_mode=7 uplink_mode=$_up 不启 fhoam/fhomci"; want=""; other="" ;;
+            esac ;;
+        -1) logger -t onu-pon-chain "pon_mode=-1 LAN 模式，不启 fhoam/fhomci"; want=""; other="" ;;
+        *)  logger -t onu-pon-chain "pon_mode=$_mode 非法，不启 fhoam/fhomci"; want=""; other="" ;;
+    esac
+
+    _flag=0; [ -f /var/cfgmgr_finish_flag ] && _flag=1
+    logger -t onu-pon-chain "pon_mode=$_mode want=$want cfgmgr_flag=$_flag ready=$_ready"
+
+    # [2026-11-25] EPON 先按工厂 ponmac 下发 LLID MAC，保证随后 fhoam 注册即用业务 MAC
+    if [ "$want" = "fhoam" ] && [ -x /usr/libexec/onu-pon-mac-watch ]; then
+        logger -t onu-pon-chain "llidMac pre-apply (once)"
+        /bin/sh /usr/libexec/onu-pon-mac-watch --once
+    fi
+
+    # 3. 清掉两种残留，保证同一时刻只跑一个 PON 管理进程
+    for pid in $(find_pids "bin/fhoam") $(find_pids "bin/fhomci"); do
+        logger -t onu-pon-chain "kill stray pid=$pid"
+        kill "$pid" 2>/dev/null
+    done
+    sleep 1
+    for pid in $(find_pids "bin/fhoam") $(find_pids "bin/fhomci"); do kill -9 "$pid" 2>/dev/null; done
+
+    # 4a. [2026-11-28] fhoam 启动前把持久 LOID 灌进 OAM 驱动
+    #   实测依据：fhoam 的 getLoidAndPasswd 走 libapi_oam_lib 的
+    #   oam_lib_get_loidauth_loid0()，即读 OAM 驱动的 loid0，**不读 /var/loid_info**。
+    #   reserve 种子的 register_config_ok 是全 0 占位，若 fhoam 起来时驱动里还是
+    #   厂商默认(mtk1111)或空，OLT 侧 LOID 认证不过 -> 不下发业务 VLAN -> 没有 pon_*。
+    #   真值源 = cfgmgr 持久层 legal_loid / legal_password。
+    if [ "$want" = "fhoam" ] && [ -x /fhrom/bin/cfg_cmd ]; then
+        _cl=$(/fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+        _cp=$(/fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+        [ "$_cl" = "UCI_NULL" ] && _cl=""
+        [ "$_cp" = "UCI_NULL" ] && _cp=""
+        if [ -n "$_cl" ] && echo "$_cl" | grep -q '[^0]'; then
+            _i=0
+            while [ ! -x /userfs/bin/oamcfgCmd ] && [ $_i -lt 30 ]; do sleep 1; _i=$((_i+1)); done
+            if [ -x /userfs/bin/oamcfgCmd ]; then
+                _cur=$(/userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
+                if [ "$_cur" != "$_cl" ]; then
+                    /userfs/bin/oamcfgCmd set loid0 "$_cl" >/dev/null 2>&1
+                    [ -n "$_cp" ] && echo "$_cp" | grep -q '[^0]' && /userfs/bin/oamcfgCmd set loidPasswd0 "$_cp" >/dev/null 2>&1
+                    _now=$(/userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
+                    logger -t onu-pon-chain "LOID 预置 OAM 驱动: $_cur -> $_now (期望 $_cl)"
+                fi
+            fi
+            # 兼容原厂遗留读源（本版 fhoam 不读，保留无害）
+            _rc=$(sed -n "s/.*option value '\([^']*\)'.*/\1/p" /fhconf/register_config_ok 2>/dev/null | head -1)
+            if [ "$_rc" != "$_cl" ]; then
+                printf "config register 'logic_id'\n\toption value '%s'\n" "$_cl" > /fhconf/register_config_ok 2>/dev/null
+            fi
+            sync
+        fi
+    fi
+
+
+    # 4. 原版 start_pon_process.sh 的这一步：注册成功后才有该文件
+    [ -f /fhconf/register_config_ok ] && cp /fhconf/register_config_ok /var/loid_info
+
+    # 5. 交由 procd 托管（前台常驻；崩溃自动拉起）
+    if [ -n "$want" ]; then
+        procd_open_instance "$want"
+        procd_set_param command /bin/sh -c "export PATH=/fhrom/fhshell:/userfs/bin:/fhrom/bin:/usr/bin:/bin:/sbin; _i=0; while [ ! -f /var/cfgmgr_finish_flag ] && [ \$_i -lt 150 ]; do sleep 2; _i=\$((_i+1)); done; if [ ! -f /var/cfgmgr_finish_flag ]; then logger -t onu-pon-chain 'cfgmgr flag missing: abort $want'; exit 1; fi; _j=0; if [ "$want" = fhoam ]; then while [ \$(dmesg | grep -c pon_type:2,) -lt 1 ] && [ \$_j -lt 60 ]; do sleep 1; _j=\$((_j+1)); done; fi; logger -t onu-pon-chain pon_type_wait=\$_j; exec /usr/bin/glibc-run /fhrom/bin/$want"
+
+        procd_set_param respawn 3600 5 0
+        procd_close_instance
+        logger -t onu-pon-chain "procd instance $want started"
+    fi
+
+    # 6. ponmgr_cfg 也交给 procd 托管（实测前台常驻），
+    #    避免 start()/stop() 卡在后台子进程上（旧 keepalive 的 sleep 60 无法回收）。
+    procd_open_instance ponmgr
+    procd_set_param command /bin/sh -c "export PATH=/fhrom/fhshell:/userfs/bin:/fhrom/bin:/usr/bin:/bin:/sbin; exec /usr/bin/glibc-run /userfs/bin/ponmgr_cfg"
+    procd_set_param respawn 3600 5 0
+    procd_close_instance
+}

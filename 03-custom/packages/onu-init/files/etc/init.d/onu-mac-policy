@@ -1,0 +1,123 @@
+#!/bin/sh /etc/rc.common
+# [onu 2026-11-28] 业务口 MAC 策略（唯一真源 /fhdata/factory_conf）
+#
+# 背景：驱动/厂商栈在 fw env 无 ethaddr 时会用 libecnt_env 的硬编码默认值
+#   00:aa:bb:01:23:40 填到 PON 侧设备；vendor 每次按 OLT 的 SetVlan 重建
+#   veip0.<vid> 时 MAC 又会退回默认值。所以 MAC 必须由统一策略下发，且在设备
+#   重建后能自动补回。
+#
+# 策略表（src 取值 = factory_conf 里的键名）
+#   brmac/ponmac  基础 MAC      -> br-lan, pon, oam, omci, x_eapol
+#   internetmac   上网业务      -> veip0.* / pon.*（默认）, wan_int2_if
+#   tr069mac      远程管理      -> wan_int3_if
+#   voipmac       语音          -> wan_int4_if
+#   priprotocolmac 其余业务     -> lan_int2_if / lan_int3_if / lan_int4_if
+# 单设备覆盖：/etc/config/onu_mac 里
+#   config mac
+#       option dev 'veip0.46'
+#       option src 'tr069mac'
+#
+# 写入原则（策略核心）：
+#   1) 只写“占位值”（00:aa:bb:01:23:40 或 00:00:00:00:00:00）的设备；
+#      已有非占位 MAC 一律不动，避免覆盖用户/上层显式配置。
+#   2) 驱动锁定的设备（实测 pon 的 ndo_set_mac_address 静默忽略）写入无效时
+#      只记一条 LOCKED 日志，不重试刷屏。
+#   3) 后台每 15s 巡检一次：厂商重建 veip0.<vid> 后 MAC 会退回占位值，
+#      巡检会自动补回；开机时首轮立即执行，不阻塞 rcS。
+
+START=92
+
+FAC=/fhdata/factory_conf
+CFG=/etc/config/onu_mac
+PIDF=/var/run/onu-mac-policy.pid
+PLACEHOLDER_1="00:aa:bb:01:23:40"
+PLACEHOLDER_2="00:00:00:00:00:00"
+
+fac() {
+	awk -F"'" "/key '$1'/{f=1;next} f&&/option value/{print \$2;exit}" "$FAC" 2>/dev/null
+}
+
+src_mac() {
+	case "$1" in
+		brmac)         fac brmac ;;
+		ponmac)        fac ponmac ;;
+		base_mac)      fac base_mac ;;
+		internetmac)   fac internetmac ;;
+		tr069mac)      fac tr069mac ;;
+		voipmac)       fac voipmac ;;
+		priprotocolmac) fac priprotocolmac ;;
+		*)             echo "" ;;
+	esac
+}
+
+# /etc/config/onu_mac 里的显式覆盖
+override_src() {
+	_d="$1"
+	for _s in $(uci -q show onu_mac 2>/dev/null | sed -n 's/^onu_mac\.\([^.=]*\)\.dev=.*/\1/p'); do
+		[ "$(uci -q get "onu_mac.$_s.dev")" = "$_d" ] || continue
+		uci -q get "onu_mac.$_s.src"
+		return 0
+	done
+	return 0
+}
+
+default_src() {
+	case "$1" in
+		br-lan)                    echo brmac ;;
+		pon|oam|omci|x_eapol)      echo ponmac ;;
+		veip0.*|pon.*)             echo internetmac ;;
+		wan_int2_if)               echo internetmac ;;
+		wan_int3_if)               echo tr069mac ;;
+		wan_int4_if)               echo voipmac ;;
+		lan_int2_if|lan_int3_if|lan_int4_if) echo priprotocolmac ;;
+		*)                         echo "" ;;
+	esac
+}
+
+apply_dev() {
+	_d="$1"; _src="$2"
+	[ -n "$_src" ] || return 0
+	_mac=$(src_mac "$_src")
+	[ -n "$_mac" ] || return 0
+	[ -e "/sys/class/net/$_d" ] || return 0
+	_cur=$(cat "/sys/class/net/$_d/address" 2>/dev/null)
+	[ "$_cur" = "$_mac" ] && return 0
+	case "$_cur" in
+		"$PLACEHOLDER_1"|"$PLACEHOLDER_2"|"") ;;
+		*) return 0 ;;   # 已有非占位 MAC，按策略不覆盖
+	esac
+	ip link set dev "$_d" address "$_mac" 2>/dev/null
+	_now=$(cat "/sys/class/net/$_d/address" 2>/dev/null)
+	if [ "$_now" = "$_mac" ]; then
+		logger -t onu-mac "OK $_d -> $_mac ($_src)"
+	else
+		logger -t onu-mac "LOCKED $_d 驱动未接受($_cur)，当前 $_now"
+	fi
+}
+
+apply_all() {
+	[ -f "$FAC" ] || return 0
+	for _d in $(ls /sys/class/net 2>/dev/null); do
+		_src=$(override_src "$_d")
+		[ -n "$_src" ] || _src=$(default_src "$_d")
+		apply_dev "$_d" "$_src"
+	done
+}
+
+onu_mac_loop() {
+	while true; do
+		apply_all
+		sleep 15
+	done
+}
+
+start() {
+	[ -f "$FAC" ] || { logger -t onu-mac "无 $FAC，跳过"; return 0; }
+	onu_mac_loop &
+	echo $! > "$PIDF"
+}
+
+stop() {
+	[ -f "$PIDF" ] && kill "$(cat "$PIDF")" 2>/dev/null
+	rm -f "$PIDF"
+}

@@ -1,0 +1,31 @@
+#! /bin/sh
+# [v53] XG-040 six-partition mount entry.
+# Old mtd6/mtd9/mtd7 mounts are removed: the active DTB only defines
+# mtd0..mtd5, with rootfs_data on mtd4 and factory on mtd5.
+
+export PATH=/fhrom/fhshell:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin
+export LD_LIBRARY_PATH=/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0:$LD_LIBRARY_PATH
+
+echo "mount file system"
+
+mount -t cgroup none /sys/fs/cgroup 2>/dev/null
+mount -t tmpfs tmpfs /mnt 2>/dev/null
+
+mkdir -p /tmp/log /tmp/mnt /var/run /var/log /var/lock /var/spool/cron
+
+[ -e /dev/ubi_ctrl ] || mknod /dev/ubi_ctrl c 10 127 2>/dev/null
+
+echo "fh_boot start"
+if [ -x /etc/rc.d/onu_mount_rw.sh ]; then
+    /etc/rc.d/onu_mount_rw.sh
+else
+    logger -t onu-66 "fh_mount_fs: /etc/rc.d/onu_mount_rw.sh missing"
+fi
+
+# No standalone frameworka/frameworkb partitions exist in the six-partition
+# layout. Keep the directory for components that expect it, but do not try to
+# mount the removed mtdblock7.
+mkdir -p /opt/upt/framework
+logger -t onu-66 "fh_mount_fs: six-partition UBI map active (framework mtd7 mount skipped)"
+
+[ -x /etc/rc.d/ubifs_detect.sh ] && /etc/rc.d/ubifs_detect.sh &

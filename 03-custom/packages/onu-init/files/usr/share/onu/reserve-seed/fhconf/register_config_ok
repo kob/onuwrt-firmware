@@ -1,0 +1,2 @@
+config register 'logic_id'
+	option value '000000000000'

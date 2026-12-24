@@ -1,0 +1,19 @@
+#!/bin/sh /etc/rc.common
+# [onu] 一次性触发厂商 sysmgr 下发 PON 类型；不再常驻，避免其损坏的 init 链反复拆建 LAN。
+# 详见 /usr/bin/onu-sysmgr-oneshot
+START=21
+STOP=05
+
+start() {
+	[ -x /usr/bin/onu-sysmgr-oneshot ] || return 0
+	/usr/bin/onu-sysmgr-oneshot >/dev/null 2>&1 &
+}
+
+stop() {
+	for f in /proc/[0-9]*/cmdline; do
+		case "$(tr '\0' ' ' <"$f" 2>/dev/null)" in
+			*bin/sysmgr*) kill -9 "${f#/proc/}" 2>/dev/null ;;
+		esac
+	done
+}
+

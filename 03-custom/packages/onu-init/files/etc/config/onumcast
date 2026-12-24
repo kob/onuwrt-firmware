@@ -1,0 +1,18 @@
+# /etc/config/onumcast ? xg040 multicast control (onumcast, 6.6.23)
+# Empty/omitted options fall back to the vendor data model, then built-in defaults.
+
+config onumcast 'main'
+	# OLT multicast service VLAN (1..4094). Unset = from selected WAN X_CT-COM_MulticastVlan, else 50.
+	#option mcast_vlan '50'
+	# Hardware + bridge IGMP snooping: 1 = forward by member table, 0 = flood.
+	option snooping '1'
+	# mtk_xpon_multicast filter mode 0..4.
+	option filter_mode '0'
+	# X_CT-COM_LanInterface passed to igmpvlanMgr (empty = model value, then dev.eth.2).
+	#option lan_iface 'dev.eth.2'
+	# Allow multicast without an authorized STB (NoStbEnable).
+	option no_stb '1'
+	# STB MAC allow list (semicolon separated). Empty = model STBMAC.
+	#option stbmac ''
+	# WAN selection: auto (first OTHER WAN) or "<device>:<WANPPPConnection|WANIPConnection>".
+	option wan_selector 'auto'

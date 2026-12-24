@@ -1,0 +1,184 @@
+#!/bin/sh /etc/rc.common
+# onu-rps —— 开机开启 RPS/RFS，把网卡收包软中断从单核打散到多核 (2026-10-07)
+#
+# 为什么要有它（实测证据，见下）：
+#   EN7581 = 4× Cortex-A53。硬件中断亲和性已经是 4 核
+#   (/proc/irq/131/smp_affinity = f, 对应 xpon_isr)，所以**物理收包本来就在并行**。
+#   但所有网卡 rx-0 的 rps_cpus 均为 0（RPS 全关）
+#   ⇒ NET_RX 软中断只在 CPU0 上跑，用户态 Go 程序(Xray 等)的加解密
+#     正是跟着 goroutine 一起挤在同一个核上打转。
+#
+# 为什么这个值得做：
+#   xpon_isr / NET_RX 是纯 CPU 负载（无任何硬件卸载接口可用，见 onu-accel 注释
+#   里"hw_nat 引擎无读取口"）。同机 crypto 实测 4 核完全线性
+#   (单核 6.8 MB/s → 4 核 26.5 MB/s, 3.9x)
+#   ⇒ 把软中断打散 ≈ 把 CPU 负载分给 4 核，是当前唯一能真正吃满 4 核的手段。
+#
+# ⚠ 别高估它：Xray 的加解密跑在用户态 Go runtime 的 goroutine 里，
+#   不是内核软中断上下文。RPS 的作用是**减少 CPU0 上网络栈的占用**，
+#   给同核的 goroutine 留出时间，**不是**直接加速加密。它与"GOMAXPROCS=4"
+#   是互补的：后者保证 Go 自己会用 4 核，前者保证内核不把单核塞满。
+#
+# 与 onu-accel 的分工（两者不重叠、都要留着）：
+#   onu-accel (S99) : 厂商硬件卸载开关（hw_nat 组播 / ethtool GRO）
+#   onu-rps    (S95) : 本脚本，内核 RPS/RFS 软中断打散
+#
+# [★553 2026-11-04 补注] RPS 与 sdk_moudles.sh 的 ring 放开同为 **CPU 加速场景
+#   的保留项**：offload 未覆盖时（WAN 骑 bridge 型 VOPI / punt 态），punt 吞吐
+#   由"数据环限速 + 软中断是否打散"共同决定；routed VOPI 满速态
+#   （RXHWF:RXCPU ≈ 1040:1）两者都不构成瓶颈，但固件要兼容两类场景，均保留。
+#   用户 2026-11-04 确认："ring 系列可能还是有用，在 CPU 加速的场景还是需要的"。
+#
+# uci 配置 /etc/config/onu-rps：
+#   config rps 'main'
+#       option enabled   '1'     # 总开关，0=关闭（默认开）
+#       option rps_cpus  '0000000f'   # 目标 CPU 掩码，留空则按 nproc 自动生成
+#       option rps_flow_cnt '16384'   # 每核软中断配额
+#
+# 设计原则：
+#   * 网卡名**动态发现**，不硬编码（换线路 / pon VID 变化不用改脚本）。
+#   * 只碰有 rx-0 队列的**以太网/PON** 口；跳过 lo / tunnel / 桥接层 / VLAN 子口
+#     （桥接口或 VLAN 子口上开 RPS 会与父口抢包，重复处理）。
+#   * ⚠ 掩码必须是**固定 32 位十六进制**：实测 '0000000f' 有效、'ffff' 被内核拒绝；
+#     且值是 2^n-1 而不是 n（4 核要 0000000f，不是 00000004）。
+#   * 不重启网络、不改路由，只写 sysfs；失败只 logger 警告，不阻断开机。
+
+START=95
+STOP=15
+
+. /lib/functions.sh
+
+# 生成 RPS CPU 掩码 = (2^n - 1), n = CPU 数。
+# ⚠ 两个实测坑(都踩过):
+#   1) 内核 sysfs 要求**固定 32 位十六进制**: '0000000f' OK, 'ffff' FAIL。
+#      => 必须 printf %08x。
+#   2) 掩码值是 2^n-1 而不是 n! n=4 要的是 0x0f(全 4 核), 不是 0x04。
+_mask() {
+	local n="${1:-0}" m=0 i=0
+	[ "$n" -ge 1 ] 2>/dev/null || n=1
+	while [ "$i" -lt "$n" ] 2>/dev/null; do
+		m=$((m * 2 + 1))   # 每多一核就多一位 1: 1,3,7,15
+		i=$((i + 1))
+	done
+	printf '%08x' "$m"
+}
+
+# 要处理的口: 物理 eth* + 路由型 pon_* + veip 父口, 排除桥/隧道/lo/VLAN 子口。
+_rps_devs() {
+	local d out=""
+	for d in $(ls /sys/class/net 2>/dev/null); do
+		case "$d" in
+			lo|ifb*|sit*|gre*|gretap*|erspan*|ip6gre*|tun*|teql*|bond*) continue ;;
+			ip6tnl*|ip_vti*|br-*|oam|omci|lan_int*|wan_int*) continue ;;
+			eth[0-9]*|pon_*|veip*|pppoe*)
+				# 排除 VLAN 子口(eth1.0 / veip0.1025): 与父口抢包会重复处理
+				case "$d" in *.*) continue ;; esac
+				[ -d "/sys/class/net/$d/queues/rx-0" ] || continue
+				out="$out $d" ;;
+		esac
+	done
+	echo "$out"
+}
+
+_apply() {
+	local mask flow dev ok=0 bad=0 ncpu cm
+	ncpu=$(grep -c ^processor /proc/cpuinfo 2>/dev/null)
+	[ "$ncpu" -ge 1 ] 2>/dev/null || ncpu=1
+	mask=$(_mask "$ncpu")
+
+	# uci 允许覆盖 mask（留空则按 ncpu 生成）
+	cm=$(uci -q get onu-rps.main.rps_cpus 2>/dev/null)
+	[ -n "$cm" ] && mask="$cm"
+
+	flow=$(uci -q get onu-rps.main.rps_flow_cnt 2>/dev/null)
+	case "$flow" in ''|*[!0-9]*) flow=16384 ;; esac
+	[ "$flow" -ge 64 ] 2>/dev/null || flow=16384
+
+	for dev in $(_rps_devs); do
+		if echo "$mask" > "/sys/class/net/$dev/queues/rx-0/rps_cpus" 2>/dev/null \
+		   && echo "$flow" > "/sys/class/net/$dev/queues/rx-0/rps_flow_cnt" 2>/dev/null; then
+			ok=$((ok + 1))
+		else
+			bad=$((bad + 1))
+			logger -t onu-rps "!! $dev RPS write failed (cpus=$mask flow=$flow)"
+		fi
+	done
+	logger -t onu-rps "RPS enabled on $ok dev(s), mask=$mask flow=$flow (nproc=$ncpu), failed=$bad"
+
+	# tc3162 侧总开关（V120 原厂配方：/proc/tc3162/rps_enable = 1）。
+	# 只写 sysfs 的 rps_cpus 不够——厂商驱动还要这个 proc 位才走 RPS 分发。
+	echo 1 > /proc/tc3162/rps_enable 2>/dev/null || \
+		logger -t onu-rps "!! /proc/tc3162/rps_enable not writable (RPS may not dispatch)"
+	return 0
+}
+
+# PPPoE 口拨号成功后才出现，开机时往往还没有 rx-0 队列。
+# V120 原厂配方对 pppoe-wan 单独设 rps_cpus=f，所以这里后台等它出现再补一次。
+# 最多等 240s（120×2s），不阻塞开机；真机禁用 timeout 命令，只用 sleep 计数。
+_pppoe_late() {
+	local n=0 mask flow ncpu cm
+	ncpu=$(grep -c ^processor /proc/cpuinfo 2>/dev/null)
+	[ "$ncpu" -ge 1 ] 2>/dev/null || ncpu=1
+	mask=$(_mask "$ncpu")
+	cm=$(uci -q get onu-rps.main.rps_cpus 2>/dev/null)
+	[ -n "$cm" ] && mask="$cm"
+	flow=$(uci -q get onu-rps.main.rps_flow_cnt 2>/dev/null)
+	case "$flow" in ''|*[!0-9]*) flow=16384 ;; esac
+
+	while [ "$n" -lt 120 ]; do
+		if [ -d /sys/class/net/pppoe-wan/queues/rx-0 ]; then
+			echo "$mask" > /sys/class/net/pppoe-wan/queues/rx-0/rps_cpus 2>/dev/null
+			echo "$flow" > /sys/class/net/pppoe-wan/queues/rx-0/rps_flow_cnt 2>/dev/null
+			logger -t onu-rps "pppoe-wan RPS enabled (mask=$mask flow=$flow) after $((n * 2))s"
+			return 0
+		fi
+		sleep 2
+		n=$((n + 1))
+	done
+	logger -t onu-rps "pppoe-wan absent after 240s, PPPoE RPS skipped"
+}
+
+_rps_status() {
+	local dev
+	printf '%-14s %-10s %-8s\n' DEV RPS_CPUS FLOW_CNT
+	for dev in $(_rps_devs); do
+		printf '%-14s %-10s %-8s\n' "$dev" \
+			"$(cat /sys/class/net/$dev/queues/rx-0/rps_cpus 2>/dev/null)" \
+			"$(cat /sys/class/net/$dev/queues/rx-0/rps_flow_cnt 2>/dev/null)"
+	done
+	echo ""
+	echo "=== NET_RX 软中断在 4 核上的分布(RPS 生效则不应只有 CPU0 高) ==="
+	grep -iE "NET_RX|RX-0" /proc/softirqs 2>/dev/null | head -4
+	echo ""
+	echo "=== 硬件收包中断(归 CPU0 属正常, RPS 不改物理中断) ==="
+	grep -iE "xpon_isr|eth_sgmii" /proc/interrupts 2>/dev/null
+}
+
+start() {
+	local en
+	en=$(uci -q get onu-rps.main.enabled 2>/dev/null)
+	case "$en" in 0|off|no|false) logger -t onu-rps "disabled by uci, skip"; return 0 ;; esac
+	_apply
+	_pppoe_late &
+}
+
+stop() {
+	# 还原为不抢占（rps_cpus=0），保持与厂商默认一致。
+	local dev
+	for dev in $(_rps_devs); do
+		echo 0 > "/sys/class/net/$dev/queues/rx-0/rps_cpus" 2>/dev/null
+		echo 0 > "/sys/class/net/$dev/queues/rx-0/rps_flow_cnt" 2>/dev/null
+	done
+	logger -t onu-rps "RPS cleared (rps_cpus=0)"
+}
+
+# ⚠ rc.common 自带 status_service 会覆盖同名 status(), 所以本脚本的
+#   详细输出注册为独立的 show 子命令, 避免与框架的 status 打架。
+show() { _rps_status; }
+
+restart() { stop; start; }
+reload() { start; }
+
+EXTRA_COMMANDS="show"
+EXTRA_HELP="
+	show	显示每个网卡的 RPS 取值 + NET_RX 软中断在 4 核上的分布"

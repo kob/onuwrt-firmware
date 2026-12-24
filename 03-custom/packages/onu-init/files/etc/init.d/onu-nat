@@ -1,0 +1,39 @@
+#!/bin/sh /etc/rc.common
+#
+# onu-nat —— 出口 NAT + MSS 钳制（替代 fw3 的 masq / mtu_fix）
+#
+# [z71 2026-10-21] 停用 fw3（firewall3）的动机：
+#   本机转发大头已由 FOE 硬件直转，但 punt 回 CPU 的那部分每包要走
+#   PREROUTING / FORWARD / POSTROUTING 三张表里的 fw3 链。fw3 在 stock
+#   /etc/config/firewall 下生成 filter 52 条 + nat 22 条 + ip6tables 68 条
+#   （★09-19 真机实测）。而 v120（实测 800M）的 filter 表**根本没加载**
+#   （`Table does not exist`），一条 fw3 规则都没有 —— 这是 md版/z70 与 v120
+#   在数据面上唯一的结构性差异。
+#   本服务只保留转发必需的两条：出口 MASQUERADE + PPPoE MSS 钳制，
+#   [z84b] 规则本体已迁到 /usr/bin/onu-fwrules，由 /usr/bin/onu-nat-apply 拉起。
+#
+# ⚠ 已知副作用（可接受，与 v120 同形态）：
+#   - 无状态防火墙：filter 表 0 条规则、policy ACCEPT ⇒ WAN 侧可直连路由器自身服务。
+#     要收紧得先补 libxt_conntrack.so / libxt_state.so（本 build 的
+#     /usr/lib/iptables 只有 14 个扩展，没有 conntrack/state），做不了 stateful INPUT，
+#     所以暂不加固。
+#   - LuCI 防火墙页会显示空规则（/sbin/fw3 仍在，只是不启用）。
+#   - 想回到 fw3：/etc/init.d/firewall enable && /etc/init.d/firewall restart
+#     （firewall.user 用 -C 守卫，不会与 fw3 叠加出重复规则）。
+
+# [z84b 2026-11-06] 引擎切换（门控统一放在 /usr/bin/onu-nat-apply 内部）：
+#   onu-net.fw.engine=xg  → S21 重放 XG 自研链
+#   onu-net.fw.engine=fw3 → S21 只清厂商劫持链，fw3 由 S19firewall 负责
+# ⇒ 不在本文件重复门控，避免多处口径不一致。
+
+START=21
+STOP=90
+
+start() {
+	# 两种引擎下都要跑一次：厂商劫持链清理在 nat-apply 里无条件执行。
+	/usr/bin/onu-nat-apply
+}
+
+stop() {
+	:
+}

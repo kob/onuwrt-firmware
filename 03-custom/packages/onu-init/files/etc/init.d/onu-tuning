@@ -1,0 +1,126 @@
+#!/bin/sh /etc/rc.common
+# onu-tuning — 原厂 BMT 吞吐脚本里的可选调优项（P3）
+#
+# 来源：tf原版 usr/script/bmt_throughput.sh L65-79
+#   sys memwl bfb54064 1000400          GDMA 寄存器（长帧/描述符）
+#   sys memwl bfb55064 1000200          GDMA 寄存器
+#   echo 2 > /proc/irq/31/smp_affinity  xpon 中断 -> CPU1
+#   echo 4 > /proc/irq/28/smp_affinity  eth  中断 -> CPU2
+#   /userfs/bin/ethphxcmd dstq mode 1   交换芯片 dstq 模式
+#
+# 行为与 TF 原厂 bmt_throughput.sh **一致**：三项默认全部启用。
+# 唯一没有 1:1 照搬的是那段 kill 服务 —— 原厂测试模式会 kill 掉
+# sysmon/appmgr/dropbear/pppoedial 等三十多个服务（直接断网断管理），
+# 开机流程里绝不能执行；它跟"加速配置"无关，只是为了让测试机干净。
+#
+# uci: /etc/config/onu-tuning
+#   config tuning 'main'
+#       option enabled      '1'   # 总开关
+#       option irq_affinity '1'   # 中断亲和（与原厂一致：31->CPU1 / 28->CPU2）
+#       option dstq         '1'   # ethphxcmd dstq mode 1（与原厂一致）
+#       option gdma_regs    '1'   # GDMA 寄存器裸写（与原厂一致）
+START=99
+STOP=10
+
+. /lib/functions.sh
+
+_log() { logger -t onu-tuning "$@"; }
+
+_uci_on() {
+	local v
+	v=$(uci -q get "onu-tuning.main.$1" 2>/dev/null)
+	case "$v" in 1|on|yes|true) return 0 ;; esac
+	return 1
+}
+
+# 从 /proc/interrupts 里按名字找中断号（不硬编码）。
+# 行格式: " 131:  123456  0  0  0  GIC-0  55 Level  xpon_isr"
+_find_irq() {
+	awk -v n="$1" 'index($0, n) { gsub(/:/, "", $1); print $1; exit }' /proc/interrupts 2>/dev/null
+}
+
+_irq_affinity() {
+	local name irq mask ok=0
+	# (1) 原厂 bmt_throughput.sh 原样：IRQ 31 -> CPU1，IRQ 28 -> CPU2。
+	#     先按原厂编号写一遍（编号存在才写，不存在不算错）。
+	if [ -e /proc/irq/31/smp_affinity ]; then
+		echo 2 > /proc/irq/31/smp_affinity 2>/dev/null && {
+			_log "irq 31 (vendor bmt) -> smp_affinity=2"; ok=$((ok + 1)); }
+	fi
+	if [ -e /proc/irq/28/smp_affinity ]; then
+		echo 4 > /proc/irq/28/smp_affinity 2>/dev/null && {
+			_log "irq 28 (vendor bmt) -> smp_affinity=4"; ok=$((ok + 1)); }
+	fi
+
+	# (2) 再按名字动态解析补一次：换内核后 31/28 可能不是 xpon/eth，
+	#     这一步保证本内核上真正的中断也被绑对（与 (1) 不冲突，幂等）。
+	for name in xpon_isr eth_sgmii hsgmii_lan_isr; do
+		irq=$(_find_irq "$name")
+		[ -n "$irq" ] || continue
+		case "$name" in
+			xpon*) mask=2 ;;
+			*)     mask=4 ;;
+		esac
+		if echo "$mask" > "/proc/irq/$irq/smp_affinity" 2>/dev/null; then
+			_log "irq $irq ($name) -> smp_affinity=$mask"
+			ok=$((ok + 1))
+		else
+			_log "!! irq $irq ($name) affinity write failed"
+		fi
+	done
+	[ "$ok" -gt 0 ] || _log "no xpon/eth irq found, affinity untouched"
+}
+
+_dstq() {
+	local c
+	for c in /userfs/bin/ethphxcmd /sbin/ethphxcmd /usr/sbin/ethphxcmd /usr/bin/ethphxcmd; do
+		if [ -x "$c" ]; then
+			if "$c" dstq mode 1 >/dev/null 2>&1; then
+				_log "ethphxcmd dstq mode 1 ok ($c)"
+			else
+				_log "!! ethphxcmd dstq mode 1 rejected"
+			fi
+			return 0
+		fi
+	done
+	_log "ethphxcmd not found, dstq skipped"
+}
+
+_gdma_regs() {
+	local c
+	for c in /sbin/sys /usr/sbin/sys /userfs/bin/sys; do
+		if [ -x "$c" ]; then
+			"$c" memwl bfb54064 1000400 2>/dev/null && \
+			"$c" memwl bfb55064 1000200 2>/dev/null && \
+				_log "GDMA regs written (bfb54064/bfb55064)" || \
+				_log "!! GDMA reg write failed"
+			return 0
+		fi
+	done
+	_log "sys tool not found, GDMA regs skipped"
+}
+
+start() {
+	_uci_on enabled || { _log "disabled by uci, skip"; return 0; }
+	_uci_on irq_affinity && _irq_affinity
+	_uci_on dstq && _dstq
+	_uci_on gdma_regs && _gdma_regs
+	return 0
+}
+
+stop() { :; }
+restart() { start; }
+reload() { start; }
+
+status() {
+	local name irq
+	echo "=== uci ==="
+	uci show onu-tuning 2>/dev/null | head -10
+	echo "=== irq affinity (current) ==="
+	for name in xpon_isr eth_sgmii hsgmii_lan_isr; do
+		irq=$(_find_irq "$name")
+		[ -n "$irq" ] && echo "$name: irq=$irq affinity=$(cat /proc/irq/$irq/smp_affinity 2>/dev/null)"
+	done
+	echo "=== NET_RX softirq per cpu ==="
+	grep -i 'NET_RX' /proc/softirqs 2>/dev/null | head -2
+}

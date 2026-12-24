@@ -1,0 +1,42 @@
+#!/bin/sh /etc/rc.common
+# [onu] 厂商配置服务：keysys -> cfg_tool(param.pdt.enc) -> cfgmgr -> logmgr/eventmgr -> sysmgr -init
+# 严格按 5855F 原版 process_start_list 依赖图，与原版一致（无臆造的应用链）。
+# 用传统 rc.common start()（非 procd instance），子进程不会被 procd 回收。
+START=20
+STOP=10
+
+start() {
+    export PATH=/fhrom/fhshell:/userfs/bin:/opt/vendor/6.6/bin:/fhrom/bin:/usr/bin:/usr/sbin:/bin:/sbin
+
+    mkdir -p /var/run/ubus
+    ln -sfn /var/run/ubus/ubus.sock /var/run/ubus.sock 2>/dev/null
+
+    /fhrom/fhshell/fhconf_init.sh >/dev/null 2>&1
+
+    if ! pidof keysys >/dev/null 2>&1; then
+        glibc-run keysys >/var/log/keysys.log 2>&1 &
+        sleep 2
+    fi
+    glibc-run cfg_tool /fhrom/fhconf/param.pdt.enc >/var/log/cfg_tool.log 2>&1
+
+    if ! pidof cfgmgr >/dev/null 2>&1; then
+        rm -f /var/cfgmgr_finish_flag
+        glibc-run cfgmgr >/var/log/cfgmgr.log 2>&1 &
+        sleep 3
+    fi
+    if ! pidof eventmgr >/dev/null 2>&1; then
+        glibc-run eventmgr >/var/log/eventmgr.log 2>&1 &
+    fi
+    if ! pidof logmgr >/dev/null 2>&1; then
+        glibc-run logmgr -syslog /fhconf/message_syslog >/var/log/logmgr.log 2>&1 &
+    fi
+
+    # sysmgr -init 查 hwcfg(40000012 -> xg040g) 生成 /var/deviceinfo（web 与板级识别真源）
+    glibc-run sysmgr -init >/var/log/sysmgr_init.log 2>&1
+
+    logger -t onu-vendor-apps "keysys=$(pidof keysys) cfgmgr=$(pidof cfgmgr) eventmgr=$(pidof eventmgr)"
+}
+
+stop() {
+    killall -9 eventmgr cfgmgr keysys 2>/dev/null
+}

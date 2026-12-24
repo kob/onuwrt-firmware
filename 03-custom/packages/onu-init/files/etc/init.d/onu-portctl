@@ -1,0 +1,21 @@
+#!/bin/sh /etc/rc.common
+#
+# onu-portctl —— LAN 物理口开关的启动钩子
+#
+# START=22：必须晚于 network(S20) 与 onu-nat(S21) —— netifd 起桥时会把成员口
+#   全部 up，早于 S20 执行等于白做。
+# 关掉的口在 br-lan 重新 ifup 时会被 netifd 拉回 up，所以另有
+#   /etc/hotplug.d/iface/40-xg040-port 兜底。
+#
+# 回退：/etc/init.d/onu-portctl disable
+
+START=22
+STOP=89
+
+start() {
+	/usr/bin/onu-portctl apply
+}
+
+stop() {
+	:
+}

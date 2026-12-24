@@ -1,0 +1,26 @@
+#!/bin/sh /etc/rc.common
+# [onu] 厂商 boot 链引导：执行 6.6.23 厂商 rcS（建 /dev、加载 ko、准备 PON 设备）
+# 原版 rcS 由 sysmgr 拉起；onuwrt 的 procd 不执行 inittab rcS，故包成 rc.common 服务。
+# START=19：S10boot/S12log 之后，S20 onu-vendor-apps 之前。
+START=19
+STOP=90
+
+start() {
+    mkdir -p /fhdata /fhconf /fhbak
+    mkdir -p /var/run/ubus
+    ln -sfn /var/run/ubus/ubus.sock /var/run/ubus.sock 2>/dev/null
+    # 仅本服务及子进程生效；绝不全局 export，否则 musl 的
+    # kmodloader/procd 会加载 glibc 库并静默崩溃。
+    export PATH=/fhrom/fhshell:/userfs/bin:/opt/vendor/6.6/bin:/fhrom/bin:$PATH
+    if [ ! -x /opt/vendor/6.6/rcS ]; then
+        logger -t onu-vendor-boot "vendor rcS missing, skip"
+        return 0
+    fi
+    logger -t onu-vendor-boot "starting 6.6.23 vendor boot chain"
+    /opt/vendor/6.6/rcS
+    logger -t onu-vendor-boot "vendor boot chain done (rc=$?)"
+}
+
+stop() {
+    logger -t onu-vendor-boot "stop: no-op (vendor processes managed by own services)"
+}

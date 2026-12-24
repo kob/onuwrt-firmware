@@ -1,0 +1,88 @@
+# XBuild 配置定义（OpenWrt 风格 Config.in）
+# 新增选项只需在此添加 config/choice 段，menuconfig 自动生成菜单，无需改代码。
+# 语法：menu/endmenu、choice/endchoice、config、bool|string|int、default、prompt、help
+
+menu "1. L1 ImmortalWrt Base"
+config L1_ARTIFACT
+	string "Base rootfs staging dir"
+	default "image/base-artifact/rootfs"
+config L1_MAINLINE
+	string "Upstream ImmortalWrt tree (for patch verify)"
+	default "/mnt/build2/immortalwrt24.10"
+config L1_PROFILE
+	string "Base seed config (cloud full build)"
+	default "xg040g-base.config"
+config L1_CLOUD_BUILD
+	bool "Trigger cloud full make world before assemble (hook)"
+	default n
+endmenu
+
+menu "2. L2 Vendorroot"
+config L2_SYNC
+	bool "Sync 02-vendorroot/files into staging /vendorroot"
+	default n
+config L2_FHCONF_SEED
+	bool "Seed fhconf/fhbak from reserve-seed on first boot"
+	default y
+endmenu
+
+menu "3. L3 Custom"
+config PACKAGE_onu-init
+	bool "onu-init: boot chain, rc.d, hotplug, fixup"
+	default y
+config PACKAGE_onu-rpcd
+	bool "onu-rpcd: rpcd backend + onu-ctl + onu_ponlib"
+	default y
+config PACKAGE_luci-app-onu
+	bool "luci-app-onu: LuCI Web UI"
+	default y
+config L3_ROOT_SYMLINKS
+	bool "Create 5 ONU root symlinks in read-only rootfs"
+	default y
+config L3_LEGACY_CONFIGS_LINK
+	bool "Create legacy /configs symlink (5.4/040, unused on 5855F)"
+	default n
+endmenu
+
+menu "4. L4 Patches"
+config PATCH_IMMORTALWRT
+	bool "Apply 04-patches/immortalwrt (target + packages)"
+	default y
+config PATCH_VENDORROOT
+	bool "Apply 04-patches/vendorroot (5 factory-tree diffs)"
+	default y
+config PATCH_VERIFY
+	bool "Dry-run verify patches before applying"
+	default y
+endmenu
+
+menu "Image & Output"
+choice PON_VARIANT
+	prompt "Rootfs variants to build"
+	default PON_VARIANT_BOTH
+config PON_VARIANT_XGPON
+	bool "XG-PON only (mode=4)"
+config PON_VARIANT_XEPON
+	bool "EPON only (mode=2)"
+config PON_VARIANT_BOTH
+	bool "Both XG-PON + EPON"
+endchoice
+config IMAGE_MAINIMG
+	bool "Pack mainimg after rootfs variants (needs base-mainimg.bin)"
+	default n
+config IMAGE_SLOT
+	string "Rootfs slot size (hex)"
+	default "0x2800000"
+config LIVE_HOST
+	string "Live ONU SSH target for install/flash"
+	default "root@192.168.202.1"
+endmenu
+
+menu "Build Behavior"
+config BUILD_VERBOSE
+	bool "Verbose build output"
+	default n
+config BUILD_PARALLEL
+	int "Parallel jobs"
+	default "4"
+endmenu

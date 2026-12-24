@@ -1,0 +1,56 @@
+#!/bin/sh
+# onu-tr069-noroute —— 保证 TR-069 连接（veip0.46）**永远不占主路由表默认路由**。
+#
+#   背景：原厂 IPoE 的 TR069 连接在 PPPoE 未起来时会把 default 装进 main 表，
+#         导致上网流量走管理口。原厂本意是策略路由：规则 from <TR069 IP> lookup 3001
+#         （或 3002），default 只放在那张独立表里。
+#   做法：把 main 表里 `default … dev veip0.46` 删掉，改放进 table 3001，
+#         并确保 `ip rule from <TR069 IP> lookup 3001` 存在 —— 管理流量照旧可通，
+#         但主表默认路由不再被它占用。
+#   用法：onu-tr069-noroute apply    一次性执行
+#         onu-tr069-noroute daemon   每 20s 巡检（procd 拉起）
+#   只动 veip0.46 的默认路由，不碰其它接口/规则；无 TR069 地址时什么都不做。
+
+TR_DEV="${ONU_TR_DEV:-veip0.46}"
+TR_TABLE="${ONU_TR_TABLE:-3001}"
+
+tr_addr() {
+	ip -4 -o addr show "$TR_DEV" 2>/dev/null | awk '{print $4}' | head -1
+}
+
+apply_once() {
+	_a=$(tr_addr)
+	[ -n "$_a" ] || return 0
+	_ip=${_a%%/*}
+	_changed=0
+
+	# main 表里是否有 default 走 TR069 口
+	if ip route show default 2>/dev/null | grep -q "dev ${TR_DEV}\b"; then
+		_gw=$(ip route show default 2>/dev/null | awk -v d="$TR_DEV" '($NF == d) { for (i = 1; i <= NF; i++) if ($i == "via") { print $(i + 1); exit } }')
+		ip route del default dev "$TR_DEV" 2>/dev/null || \
+			ip route del default via "$_gw" dev "$TR_DEV" 2>/dev/null
+		if [ -n "$_gw" ]; then
+			ip route replace default via "$_gw" dev "$TR_DEV" table "$TR_TABLE" 2>/dev/null
+		fi
+		logger -t onu-tr069 "已把 ${TR_DEV} 的默认路由移出主表（gateway=${_gw:-?} → table ${TR_TABLE}）"
+		_changed=1
+	fi
+
+	# 保证策略规则存在（from <TR069 IP> lookup 3001）
+	if ! ip rule show 2>/dev/null | grep -q "from ${_ip} lookup ${TR_TABLE}"; then
+		ip rule add from "$_ip" lookup "$TR_TABLE" 2>/dev/null && \
+			logger -t onu-tr069 "已加规则: from ${_ip} lookup ${TR_TABLE}"
+	fi
+	return $_changed
+}
+
+case "$1" in
+	apply) apply_once ;;
+	daemon)
+		while :; do
+			apply_once
+			sleep 20
+		done
+		;;
+	*) echo "用法: $0 apply|daemon" >&2; exit 1 ;;
+esac

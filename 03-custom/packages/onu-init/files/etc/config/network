@@ -1,0 +1,25 @@
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	option ipaddr '127.0.0.1'
+	option netmask '255.0.0.0'
+
+config globals 'globals'
+	option ula_prefix 'fd04:ec80:5c5e::/48'
+	option packet_steering '1'
+
+config interface 'lan'
+	option device 'br0'
+	option proto 'static'
+	option ipaddr '192.168.1.1'
+	option netmask '255.255.255.0'
+	option ip6assign '60'
+
+
+config interface 'wan'
+	option proto 'pppoe'
+	option defaultroute '1'
+	option username ''
+	option password ''
+	option auto '1'

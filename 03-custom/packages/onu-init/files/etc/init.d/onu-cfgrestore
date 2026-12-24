@@ -1,0 +1,46 @@
+#!/bin/sh /etc/rc.common
+# [reserve-v1] 早期配置回灌：只在需要时从 /fhbak/cfgbak.tgz 解包，避免覆盖正常配置。
+# 触发条件（满足其一）：
+#   1) /etc/config/network 缺失或为空（配置丢失/换机）
+#   2) /fhbak/.restore-request 标记存在（用户主动请求恢复）
+# START=20：S19onu-vendor-boot 已把 reserve:fhbak 挂到 /fhbak，
+#           且在 S20onu-vendor-apps 起厂商业务之前完成回灌。
+START=20
+STOP=90
+
+CUR=/fhbak/cfgbak.tgz
+FLAG=/fhbak/.restore-request
+NET=/etc/config/network
+DONE=/tmp/.onu-cfgrestore.done
+
+need_restore() {
+    [ -e "$FLAG" ] && return 0
+    [ ! -s "$NET" ] && return 0
+    return 1
+}
+
+start() {
+    [ -e "$DONE" ] && return 0
+    touch "$DONE"
+    need_restore || return 0
+    # /fhbak 必须已挂载（reserve UBI），否则不回灌。
+    # [v31] busybox 无 mountpoint，统一用 /proc/mounts 判定，与 onu-cfgbak.sh 一致。
+    grep -q " /fhbak " /proc/mounts 2>/dev/null || {
+        logger -t onu-cfgrestore "fhbak not mounted, skip restore"
+        return 0
+    }
+    [ -s "$CUR" ] || {
+        logger -t onu-cfgrestore "no cfgbak.tgz, skip restore"
+        return 0
+    }
+    if tar xzf "$CUR" -C / 2>/dev/null; then
+        rm -f "$FLAG"
+        sync
+        logger -t onu-cfgrestore "restored config from $CUR"
+    else
+        logger -t onu-cfgrestore "restore failed (bad tgz)"
+    fi
+}
+
+boot() { start; }
+stop() { rm -f "$DONE"; }

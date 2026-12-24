@@ -1,0 +1,185 @@
+{
+    "admin/onu": {
+        "title": "ONU 设置",
+        "order": 60,
+        "action": {
+            "type": "firstchild",
+            "preferred": "status",
+            "recurse": true
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/status": {
+        "title": "状态总览",
+        "order": 10,
+        "action": {
+            "type": "view",
+            "path": "onu/status2"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/wan": {
+        "title": "WAN 连接",
+        "order": 15,
+        "action": {
+            "type": "view",
+            "path": "onu/wan12"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/auth": {
+        "title": "认证设置",
+        "order": 14,
+        "action": {
+            "type": "view",
+            "path": "onu/auth"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/lanbridge": {
+        "title": "LAN 桥管理",
+        "order": 16,
+        "action": {
+            "type": "view",
+            "path": "onu/lanbridge3"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/lan-bridge": {
+        "title": "VLAN 绑定",
+        "order": 17,
+        "action": {
+            "type": "view",
+            "path": "onu/lan-bridge"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/iptv": {
+        "title": "IPTV 组播",
+        "order": 18,
+        "action": {
+            "type": "view",
+            "path": "onu/iptv"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/tr69": {
+        "title": "TR-069",
+        "order": 19,
+        "action": {
+            "type": "view",
+            "path": "onu/tr69"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/qos": {
+        "title": "QoS 设置",
+        "order": 20,
+        "action": {
+            "type": "view",
+            "path": "onu/qos"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/hwacc": {
+        "title": "硬件加速状态",
+        "order": 21,
+        "action": {
+            "type": "view",
+            "path": "onu/hwacc"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/voice": {
+        "title": "语音 VoIP",
+        "order": 27,
+        "action": {
+            "type": "view",
+            "path": "onu/voice"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/manage": {
+        "title": "系统管理",
+        "order": 30,
+        "action": {
+            "type": "view",
+            "path": "onu/manage"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/factory": {
+        "title": "原厂参数",
+        "order": 43,
+        "action": {
+            "type": "view",
+            "path": "onu/factory2"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    },
+    "admin/onu/debug": {
+        "title": "调试诊断",
+        "order": 55,
+        "action": {
+            "type": "view",
+            "path": "onu/debug2"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-onu"
+            ]
+        }
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "user": "ctuser",
+  "publish": [ "*" ],
+  "subscribe": [ "*" ],
+  "listen": [ "*" ],
+  "send": [ "*" ],
+  "access": { "*": { "methods": [ "*" ] } }
+}

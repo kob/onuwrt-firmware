@@ -1,0 +1,330 @@
+#!/bin/sh
+# onumcast ? fresh multicast control plane for xg040 / Linux 6.6.23
+#   Kernel data plane: mtk_xpon_multicast.ko (/dev/ecnt_igmp, /proc/tc3162/mtk_mc_fwd_entry)
+#   Control plane     : vendor onu_igmpv3 (ubus igmpMgr / igmpvlanMgr via libigmpcfg)
+#   Config            : /etc/config/onumcast (section onumcast.main)
+# Usage: onumcast apply [wait] | status | diag | daemon | verify
+set -u
+
+CFG_FILE=/etc/config/onumcast
+LOG=/var/log/onumcast.log
+STATE=/var/run/onumcast.state
+LOCK=/var/run/onumcast.lock
+LDENV="LD_LIBRARY_PATH=/vendorroot/fhrom/lib:/vendorroot/userfs/lib:/vendorroot/lib:/vendorroot/usr/lib"
+CFG_CMD=/vendorroot/fhrom/bin/cfg_cmd
+IGMP_CMD=/vendorroot/userfs/bin/ecnt_igmp_cmd
+IPTV_URL="InternetGatewayDevice.Services.X_CT-COM_IPTV."
+WAN_ROOT="InternetGatewayDevice.WANDevice.1.WANConnectionDevice"
+
+log() {
+	[ -d /var/log ] || mkdir -p /var/log
+	sz=$([ -f "$LOG" ] && wc -c < "$LOG" 2>/dev/null || echo 0)
+	if [ "${sz:-0}" -gt 65536 ]; then
+		tail -n 200 "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG"
+	fi
+	echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"
+	[ -x /usr/bin/logger ] && logger -t onumcast "$*" 2>/dev/null
+	return 0
+}
+
+cfg_get() { uci -q get "onumcast.main.$1" 2>/dev/null; }
+
+# serialized vendor data model read: prints value or empty
+cfgget() {
+	env $LDENV "$CFG_CMD" get "$1" 2>/dev/null | sed -n 's/^get success!value=//p' | tail -n 1
+}
+
+# 原厂数据模型 SnoopingEnable 为真源; 模型缺失/空值时回退 UCI onumcast.main.snooping
+desired_snoop() {
+	local v
+	v=$(cfgget "${IPTV_URL}SnoopingEnable")
+	case "$v" in 0|1) echo "$v"; return 0;; esac
+	v=$(cfg_get snooping); [ "$v" = "0" ] || v=1
+	echo "$v"
+}
+
+json_esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+is_uint() { case "${1:-}" in ''|*[!0-9]*) return 1;; *) return 0;; esac; }
+
+ensure_dev() {
+	[ -e /dev/ecnt_igmp ] || mknod /dev/ecnt_igmp c 260 0 2>/dev/null
+	[ -e /dev/ecnt_igmp ]
+}
+
+ubus_has() { ubus list 2>/dev/null | grep -qx "$1"; }
+ubus_ready() { ubus_has igmpMgr && ubus_has igmpvlanMgr; }
+
+proc_start() {
+	local pid
+	pid=$(pidof onu_igmpv3 2>/dev/null | awk '{print $1}')
+	[ -n "$pid" ] || return 0
+	[ -r "/proc/$pid/stat" ] || return 0
+	awk -v p="$pid" '{ s=$0; sub(/.*\) /,"",s); n=split(s,a," "); print p ":" a[20] }' "/proc/$pid/stat" 2>/dev/null
+}
+
+acquire_lock() {
+	local i=0
+	while ! mkdir "$LOCK" 2>/dev/null; do
+		i=$((i + 1))
+		if [ "$i" -ge 30 ]; then rm -rf "$LOCK" 2>/dev/null; i=0; fi
+		sleep 1
+	done
+}
+release_lock() { rm -rf "$LOCK" 2>/dev/null; }
+
+wait_prereq() {
+	local max=${1:-15} i=0
+	while [ "$i" -lt "$max" ]; do
+		ensure_dev >/dev/null 2>&1
+		if [ -e /dev/ecnt_igmp ] && [ -n "$(pidof onu_igmpv3 2>/dev/null)" ] && ubus_ready; then
+			return 0
+		fi
+		i=$((i + 1)); sleep 1
+	done
+	return 1
+}
+
+# print "dev|type|base_url|servicelist|conntype|laniface|model_vlan|upstreamwan"
+find_wan() {
+	local sel d typ base svc en vlan ct lan up first=""
+	sel=$(cfg_get wan_selector)
+	for d in 1 2 3 4 5 6; do
+		for typ in WANPPPConnection WANIPConnection; do
+			case "$sel" in
+				"$d:$typ"|"$d:$typ.1") ;;
+				auto|''|*)
+					case "$sel" in
+						[0-9]*:*) continue ;;
+					esac ;;
+			esac
+			base="$WAN_ROOT.$d.$typ.1"
+			svc=$(cfgget "$base.X_CT-COM_ServiceList")
+			echo "$svc" | grep -qE '(^|,)(OTHER|INTERNET)(,|$)' || continue
+			en=$(cfgget "$base.Enable")
+			[ "$en" = "1" ] || continue
+			vlan=$(cfgget "$base.X_CT-COM_MulticastVlan")
+			ct=$(cfgget "$base.ConnectionType")
+			lan=$(cfgget "$base.X_CT-COM_LanInterface")
+			up=$(cfgget "$base.X_CT-COM_UpstreamWAN")
+			line="$d|$typ|$base.|$svc|$ct|$lan|$vlan|$up"
+			# 优先选择配置了有效组播 VLAN 的 WAN（原厂 IGMP 页写入选中的 WAN 连接）
+			if is_uint "$vlan" && [ "$vlan" -ge 1 ] && [ "$vlan" -le 4094 ]; then
+				echo "$line"; return 0
+			fi
+			[ -n "$first" ] || first="$line"
+		done
+	done
+	[ -n "$first" ] && { echo "$first"; return 0; }
+	return 1
+}
+
+bridge_name() {
+	local b
+	for b in br-lan br0; do
+		[ -d "/sys/class/net/$b/bridge" ] && { echo "$b"; return 0; }
+	done
+	return 1
+}
+
+apply_once() {
+	local waitsec=${1:-15}
+	local sel d typ url svc ct m_lan m_vlan up
+	local snoop fmode vlan stbmac nostb lanif want_bridge got
+	local j1 j2 o1 o2 rc1 rc2 rcs rcm rcmode cur fp igmp_sig BR
+
+	[ -f "$CFG_FILE" ] || log "apply: missing $CFG_FILE, using defaults"
+
+	if ! wait_prereq "$waitsec"; then
+		log "apply: prerequisites not ready (dev/onu_igmpv3/ubus)"
+		return 1
+	fi
+
+	snoop=$(desired_snoop)
+	fmode=$(cfg_get filter_mode); is_uint "$fmode" && [ "$fmode" -ge 0 ] && [ "$fmode" -le 4 ] || fmode=0
+
+	sel=$(find_wan) || { log "apply: no OTHER WAN connection found in data model"; return 1; }
+	IFS='|' read -r d typ url svc ct m_lan m_vlan up <<EOF
+$sel
+EOF
+
+	vlan=""
+	if is_uint "$m_vlan" && [ "$m_vlan" -ge 1 ] && [ "$m_vlan" -le 4094 ]; then
+		vlan=$m_vlan
+	else
+		vlan=$(cfg_get mcast_vlan)
+	fi
+	if ! { is_uint "$vlan" && [ "$vlan" -ge 1 ] && [ "$vlan" -le 4094 ]; }; then vlan=50; fi
+	stbmac=$(cfgget "${IPTV_URL}STBMAC")
+	[ -n "$stbmac" ] || stbmac=$(cfg_get stbmac)
+	nostb=$(cfgget "${IPTV_URL}NoStbEnable")
+	case "$nostb" in
+		0|1) ;;
+		*) nostb=$(cfg_get no_stb); case "$nostb" in 0|1) ;; *) nostb=1;; esac ;;
+	esac
+	lanif=$m_lan
+	[ -n "$lanif" ] || lanif=$(cfg_get lan_iface)
+	[ -n "$lanif" ] || lanif="dev.eth.2"
+	[ -n "$ct" ] || ct="PPPoE_Bridged"
+	[ -n "$up" ] || up=1
+
+	j1=$(printf '{"url":"%s","data":{"STBMAC":"%s","NoStbEnable":"%s"}}' \
+		"$IPTV_URL" "$(json_esc "$stbmac")" "$nostb")
+	o1=$(ubus call igmpMgr set_wan_process "$j1" 2>&1); rc1=$?
+
+	j2=$(printf '{"url":"%s","data":{"X_CT-COM_ServiceList":"%s","ConnectionType":"%s","X_CT-COM_LanInterface":"%s","X_CT-COM_MulticastVlan":"%s","Enable":"1","X_CT-COM_UpstreamWAN":"%s"}}' \
+		"$url" "$(json_esc "$svc")" "$(json_esc "$ct")" "$(json_esc "$lanif")" "$vlan" "$(json_esc "$up")")
+	o2=$(ubus call igmpvlanMgr set_wan_igmp_vlan_or_port_config "$j2" 2>&1); rc2=$?
+
+	# hardware snooping / filter mode
+	env $LDENV "$IGMP_CMD" set_snooping "$snoop" >/dev/null 2>&1; rcs=$?
+	env $LDENV "$IGMP_CMD" set_mode "$fmode" >/dev/null 2>&1; rcm=$?
+
+	# bridge snooping must mirror hardware mode
+	BR=$(bridge_name 2>/dev/null || true)
+	if [ -n "$BR" ]; then echo "$snoop" > "/sys/class/net/$BR/bridge/multicast_snooping" 2>/dev/null; fi
+
+	fp=$( { uci -q show onumcast 2>/dev/null; } | md5sum 2>/dev/null | awk '{print $1}')
+	igmp_sig=$(proc_start)
+	{
+		echo "FP=$fp"
+		echo "IGMP=$igmp_sig"
+		echo "WAN=$url"
+		echo "VLAN=$vlan"
+		echo "SNOOP=$snoop"
+	} > "$STATE.tmp" 2>/dev/null && mv "$STATE.tmp" "$STATE"
+
+	log "apply: wan=$url vlan=$vlan snoop=$snoop mode=$fmode lanif=$lanif nostb=$nostb stbmac=$stbmac ubus(igmpMgr=$rc1 igmpvlanMgr=$rc2) hw=$rcs/$rcm br=$BR"
+	[ "$rc1" = "0" ] && [ "$rc2" = "0" ] || { log "apply: ubus error: igmpMgr=[$o1] igmpvlanMgr=[$o2]"; return 1; }
+	return 0
+}
+
+state_get() { sed -n "s/^$1=//p" "$STATE" 2>/dev/null | tail -n 1; }
+
+verify_state() {
+	local snoop got want brv cur BR sel d typ url svc ct m_lan m_vlan up vlan
+	[ -e /dev/ecnt_igmp ] || return 1
+	[ -n "$(pidof onu_igmpv3 2>/dev/null)" ] || return 1
+	ubus_ready || return 1
+	snoop=$(desired_snoop)
+	got=$(env $LDENV "$IGMP_CMD" get_snooping 2>/dev/null | sed -n 's/.*= *\([01]\).*/\1/p' | tail -n 1)
+	[ "$got" = "$snoop" ] || return 1
+	sel=$(find_wan) || return 1
+	IFS='|' read -r d typ url svc ct m_lan m_vlan up <<EOF
+$sel
+EOF
+	[ "$url" = "$(state_get WAN)" ] || return 1
+	vlan=""
+	if is_uint "$m_vlan" && [ "$m_vlan" -ge 1 ] && [ "$m_vlan" -le 4094 ]; then
+		vlan=$m_vlan
+	else
+		vlan=$(cfg_get mcast_vlan)
+	fi
+	if ! { is_uint "$vlan" && [ "$vlan" -ge 1 ] && [ "$vlan" -le 4094 ]; }; then vlan=50; fi
+	[ "$vlan" = "$(state_get VLAN)" ] || return 1
+	[ "$snoop" = "$(state_get SNOOP)" ] || return 1
+	cur=$(proc_start)
+	[ -n "$cur" ] && [ "$cur" != "$(state_get IGMP)" ] && return 1
+	BR=$(bridge_name 2>/dev/null || true)
+	if [ -n "$BR" ]; then
+		brv=$(cat "/sys/class/net/$BR/bridge/multicast_snooping" 2>/dev/null)
+		[ "$brv" = "$snoop" ] || return 1
+	fi
+	[ "$(uci -q show onumcast 2>/dev/null | md5sum 2>/dev/null | awk '{print $1}')" = "$(state_get FP)" ] || return 1
+	return 0
+}
+
+cmd_apply() {
+	local w=${1:-15}
+	acquire_lock
+	apply_once "$w"
+	local rc=$?
+	release_lock
+	return $rc
+}
+
+cmd_status() {
+	local snoop got fp want brv pid igmp
+	snoop=$(desired_snoop)
+	fp=$(cfg_get filter_mode); [ -n "$fp" ] || fp=0
+	pid=$(pidof onu_igmpv3 2>/dev/null | awk '{print $1}')
+	igmp=$(proc_start)
+	BR=$(bridge_name 2>/dev/null || true)
+	got=$(env $LDENV "$IGMP_CMD" get_snooping 2>/dev/null | tail -n 1)
+	echo "enabled: yes (service state: $( [ -n "$(ubus -S list 2>/dev/null)" ] && echo up || echo unknown ) )"
+	echo "config: mcast_vlan=$(cfg_get mcast_vlan) snooping=$snoop filter_mode=$fp lan_iface=$(cfg_get lan_iface) no_stb=$(cfg_get no_stb) stbmac=$(cfg_get stbmac) wan_selector=$(cfg_get wan_selector)"
+	echo "proc: onu_igmpv3 pid=${pid:-down} sig=${igmp:-none}"
+	echo "ubus: $(ubus_ready && echo 'igmpMgr+igmpvlanMgr ready' || echo 'NOT ready')"
+	echo "hw: $got"
+	echo "bridge: ${BR:-none} multicast_snooping=$( [ -n "$BR" ] && cat /sys/class/net/$BR/bridge/multicast_snooping 2>/dev/null || echo n/a )"
+	echo "state: wan=$(state_get WAN) vlan=$(state_get VLAN) snoop=$(state_get SNOOP) applied_fp=$(state_get FP)"
+	if verify_state; then echo "verify: OK"; else echo "verify: DRIFT/PENDING"; fi
+}
+
+cmd_diag() {
+	echo "=== onumcast config ==="
+	uci -q show onumcast 2>/dev/null || echo "(none)"
+	echo
+	echo "=== data model IPTV ==="
+	local k
+	for k in IGMPEnable SnoopingEnable ProxyEnable NoStbEnable STBMAC IGMPVersion MLDVersion X_FH_MldSnoopingEnable X_FH_MldProxyEnable; do
+		echo "$k=$(cfgget "${IPTV_URL}$k")"
+	done
+	echo
+	echo "=== selected WAN (model) ==="
+	local sel d typ base
+	sel=$(find_wan 2>/dev/null) && echo "found: $sel" || echo "NOT FOUND"
+	echo
+	echo "=== ubus objects ==="
+	ubus list 2>/dev/null | grep -E '^(igmp|igmpMgr|igmpvlanMgr)$' || echo "(missing)"
+	echo
+	echo "=== hardware table (head) ==="
+	head -n 8 /proc/tc3162/mtk_mc_fwd_entry 2>/dev/null || echo "(unavailable)"
+	echo
+	echo "=== hw snooping/mode ==="
+	env $LDENV "$IGMP_CMD" get_snooping 2>/dev/null
+	env $LDENV "$IGMP_CMD" get_mode 2>/dev/null
+	echo
+	echo "=== bridge ==="
+	BR=$(bridge_name 2>/dev/null || true)
+	if [ -n "$BR" ]; then
+		echo "$BR multicast_snooping=$(cat "/sys/class/net/$BR/bridge/multicast_snooping" 2>/dev/null)"
+	else
+		echo "no bridge found"
+	fi
+	echo
+	echo "=== processes ==="
+	pidof onu_igmpv3 2>/dev/null | sed 's/^/onu_igmpv3 pid=/' || echo "onu_igmpv3: not running"
+	echo "proc_start=$(proc_start)"
+	echo
+	echo "=== onumcast log (tail 15) ==="
+	tail -n 15 "$LOG" 2>/dev/null || echo "(empty)"
+	echo
+	echo "=== kernel log (igmp/mcast tail 12) ==="
+	logread 2>/dev/null | grep -iE 'onumcast|onu_igmpv3|xpon_igmp|mtk_xpon_multicast' | tail -n 12 || true
+}
+
+cmd_daemon() {
+	trap 'log "daemon stop"; exit 0' TERM INT
+	log "daemon start"
+	apply_once 45 || true
+	while :; do
+		sleep 20
+		[ -f "$CFG_FILE" ] || continue
+		if ! verify_state; then
+			log "daemon: drift detected, re-applying"
+			acquire_lock
+			apply_once 20 || true
+			release_lock
+		fi
+	done
+}
+
+case "${1:-status}" in
+	apply)   shift; cmd_apply "${1:-15}" ;;
+	status)  cmd_status ;;
+	diag)    cmd_diag ;;
+	verify)  verify_state && echo OK || { echo DRIFT; exit 1; } ;;
+	daemon)  cmd_daemon ;;
+	*) echo "Usage: $0 {apply [wait]|status|diag|verify|daemon}"; exit 1 ;;
+esac

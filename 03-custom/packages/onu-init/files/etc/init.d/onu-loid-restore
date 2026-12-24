@@ -1,0 +1,56 @@
+#!/bin/sh /etc/rc.common
+# [onu 2026-11-28] 开机 LOID 恢复：cfgmgr 持久值(legal_loid) -> OAM/OMCI 运行态
+# 真机实测：页面保存 -> cfgset 加密写 /fhconf/usrconfig_conf，重启后 cfg_cmd get 仍正确；
+#   但开机后 oamcfgCmd get loid0 / omcicfgCmd get loid 都是 mtk1111(厂商默认)，
+#   没有任何组件把持久值灌回运行态 -> 观感"LOID 不落盘"。本脚本在 PON 链后双路径灌入。
+START=93
+
+LOID_URI="InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid"
+PWD_URI="InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password"
+
+cfgget() { /fhrom/bin/cfg_cmd get "$1" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n'; }
+
+set_fac_key() {
+	_f=$1; _k=$2; _v=$3
+	[ -f "$_f" ] || return 0
+	awk -v k="$_k" -v v="$_v" '
+		$0 ~ ("^config key ." k ".") { inb=1; print; next }
+		inb && /option value/ { print "\toption value \x27" v "\x27"; inb=0; next }
+		{ print }' "$_f" > "$_f.tmp" 2>/dev/null && mv "$_f.tmp" "$_f"
+}
+
+start() {
+	[ -x /fhrom/bin/cfg_cmd ] || exit 0
+	_loid=$(cfgget "$LOID_URI")
+	_pwd=$(cfgget "$PWD_URI")
+	[ "$_loid" = "UCI_NULL" ] && _loid=""
+	echo "$_loid" | grep -q '[^0]' || _loid=""
+	[ "$_pwd" = "UCI_NULL" ] && _pwd=""
+	echo "$_pwd" | grep -q '[^0]' || _pwd=""
+	[ -n "$_loid" ] || { logger -t onu-loid-restore "无持久 LOID, 跳过"; exit 0; }
+
+	_i=0
+	while [ $_i -lt 60 ]; do
+		[ -x /userfs/bin/oamcfgCmd ] && [ -x /userfs/bin/omcicfgCmd ] && break
+		sleep 1; _i=$((_i+1))
+	done
+
+	/userfs/bin/oamcfgCmd  set loid0 "$_loid" >/dev/null 2>&1
+	/userfs/bin/omcicfgCmd set loid  "$_loid" >/dev/null 2>&1
+	[ -n "$_pwd" ] && {
+		/userfs/bin/oamcfgCmd  set loidPasswd0 "$_pwd" >/dev/null 2>&1
+		/userfs/bin/omcicfgCmd set loid_password "$_pwd" >/dev/null 2>&1
+	}
+
+	printf "config register 'logic_id'\n\toption value '%s'\n" "$_loid" > /fhconf/register_config_ok
+	cp /fhconf/register_config_ok /var/loid_info 2>/dev/null
+	set_fac_key /fhconf/fac_ponmanage_conf logic_id "$_loid"
+	[ -n "$_pwd" ] && set_fac_key /fhconf/fac_ponmanage_conf logic_password "$_pwd"
+	sync
+
+	_cur=$(/userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
+	logger -t onu-loid-restore "LOID 已恢复: oam=$_cur (期望 $_loid)"
+
+	# 起接口兜底（等价 onu-ctl uplink_up: ANI up + pon_* admin up + ifup wan）
+	[ -x /usr/bin/onu-ctl ] && ( sleep 5; /usr/bin/onu-ctl uplink_up >/dev/null 2>&1 ) &
+}

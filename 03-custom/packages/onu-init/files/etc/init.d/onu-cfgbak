@@ -1,0 +1,24 @@
+#!/bin/sh /etc/rc.common
+# ★625 (2026-11-09) cfg_backup 定时备份服务
+# 开机 3 分钟后备一次（配置趋稳）+ crond 每 6 小时一次
+START=99
+
+CRON_LINE='0 */6 * * * /usr/bin/onu-cfgbak.sh backup'
+
+boot() {
+        ( sleep 180 && /usr/bin/onu-cfgbak.sh backup ) >/dev/null 2>&1 &
+        ensure_cron
+}
+
+start() {
+        /usr/bin/onu-cfgbak.sh backup
+}
+
+ensure_cron() {
+        mkdir -p /etc/crontabs
+        grep -qF 'onu-cfgbak.sh' /etc/crontabs/root 2>/dev/null || {
+                echo "$CRON_LINE" >> /etc/crontabs/root
+        }
+        /etc/init.d/cron enabled || /etc/init.d/cron enable
+        /etc/init.d/cron restart
+}

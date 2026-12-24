@@ -1,0 +1,109 @@
+
+config interface 'fiberhome'
+	option deviceinfo 'atos'
+
+config interface 'encrymode'
+	option value '2'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__5__'
+	option method 'add'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__5__WANPPPConnection__1__'
+	option method 'add'
+	option ConnectionType '25060000000000000000000000000000'
+	option AddressingType '25060000000000000000000000000000'
+	option Enable '25060000000000000000000000000000'
+	option NATEnabled '25060000000000000000000000000000'
+	option Name '2506000000000000000000000000000000000000000000000000000000000000'
+	option ConnectionTrigger '25060000000000000000000000000000'
+	option Username '25060000000000000000000000000000'
+	option X_CT111COM_ServiceList '25060000000000000000000000000000'
+	option Password '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__6__'
+	option method 'add'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__6__WANIPConnection__1__'
+	option method 'add'
+	option AddressingType '25060000000000000000000000000000'
+	option Name '25060000000000000000000000000000'
+	option X_CT111COM_ServiceList '25060000000000000000000000000000'
+	option X_CT111COM_IfName '25060000000000000000000000000000'
+	option X_CT111COM_MulticastVlan '25060000000000000000000000000000'
+	option Enable '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__5__X_CT111COM_WANEponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+	option Mode '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__5__X_CT111COM_WANGponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__6__X_CT111COM_WANEponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+	option Mode '25060000000000000000000000000000'
+	option 8021111pMark '25060000000000000000000000000000'
+	option Enable '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__6__X_CT111COM_WANGponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+	option 8021111pMark '25060000000000000000000000000000'
+
+config interface 'sysinfo__area_code'
+	option value '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__X_CT111COM_UserInfo__'
+	option Result '25060000000000000000000000000000'
+	option ConfigureStatus '25060000000000000000000000000000'
+	option ServiceNum '25060000000000000000000000000000'
+	option ServiceName '25060000000000000000000000000000'
+	option ProvisioningCode '25060000000000000000000000000000'
+	option Status '25060000000000000000000000000000'
+	option UserName '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__X_FH_PON_MANAGE__reginfo__'
+	option legal_loid '25060000000000000000000000000000'
+	option legal_password '25060000000000000000000000000000'
+	option loid_reg_ok '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__6__WANIPConnection__1__X_CT111COM_IfName'
+	option X_CT111COM_IfName '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__1__WANIPConnection__1__'
+	option Name '2506000000000000000000000000000000000000000000000000000000000000'
+	option X_CT111COM_IfName '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__1__X_CT111COM_WANEponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+	option VLANID '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__1__X_CT111COM_WANGponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANPPPConnection__1__'
+	option Name '2506000000000000000000000000000000000000000000000000000000000000'
+	option X_CT111COM_IfName '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__X_CT111COM_WANEponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+	option VLANID '25060000000000000000000000000000'
+	option Mode '25060000000000000000000000000000'
+	option 8021111pMark '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__X_CT111COM_WANGponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+	option Mode '25060000000000000000000000000000'
+	option 8021111pMark '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__3__WANPPPConnection__1__'
+	option Name '2506000000000000000000000000000000000000000000000000000000000000'
+	option X_CT111COM_IfName '25060000000000000000000000000000'
+	option X_CT111COM_MulticastVlan '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__3__X_CT111COM_WANEponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+	option VLANID '25060000000000000000000000000000'
+
+config interface 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__3__X_CT111COM_WANGponLinkConfig__'
+	option VLANIDMark '25060000000000000000000000000000'
+
