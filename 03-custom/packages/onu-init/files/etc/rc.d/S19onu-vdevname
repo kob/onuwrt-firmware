@@ -1,1 +1,35 @@
-../init.d/onu-vdevname
+#!/bin/sh /etc/rc.common
+# netifd treats dotted netdev names as VLAN chains (veip0.1025 -> veip0 + vlan 1025)
+# and fails with NO_DEVICE on vendor PON vdevs.  Rename the vendor vdev that
+# backs the OpenWrt wan interface (uci network.wan.device, e.g. veip1025) from
+# "veip0.<vid>" to its dotless name so netifd proto pppoe can attach to it.
+START=19
+
+boot() {
+	(
+		dev=$(uci -q get network.wan.device)
+		case "$dev" in
+			*.*) exit 0 ;;   # 带点设备名 netifd 当 VLAN 子接口；onu-ctl 已统一建不带点的 veip<VID>，这里不做改名
+			veip[0-9]*) src="veip0.${dev#veip}" ;;
+			*) exit 0 ;;
+		esac
+		i=0
+		while [ $i -lt 60 ]; do
+			[ -e "/sys/class/net/$src" ] && break
+			i=$((i + 1))
+			sleep 1
+		done
+		if [ ! -e "/sys/class/net/$src" ] || [ -e "/sys/class/net/$dev" ]; then
+			exit 0
+		fi
+		ip link set dev "$src" down 2>/dev/null
+		if ip link set dev "$src" name "$dev"; then
+			ip link set dev "$dev" up 2>/dev/null
+			logger -t onu-vdevname "renamed $src -> $dev"
+			sleep 1
+			ubus -t 10 call network reload >/dev/null 2>&1
+		else
+			logger -t onu-vdevname "rename $src -> $dev failed"
+		fi
+	) &
+}

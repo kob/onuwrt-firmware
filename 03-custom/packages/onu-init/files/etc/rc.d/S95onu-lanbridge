@@ -1,1 +1,77 @@
-../init.d/onu-lanbridge
+#!/bin/sh /etc/rc.common
+# 5855F: LAN 桥成员自管（/etc/config/lanbridge）
+#   原厂 lancc 每次开机/其 init 都会按原厂模型把 eth0..eth3 加入默认 br0（默认四口全在
+#   br0），且运行期不会把移出的口加回。本脚本等 lancc 建桥完成（/var/laninit_done）后，
+#   再应用 /etc/config/lanbridge 中被移出（bridge='none'）的端口，保证重启后归属保持。
+#   只做运行期 brctl delif/addif，不写 netifd 的 config device（避免 netifd 抢管 lancc
+#   子接口把 ethX 一起踢出 br0）。
+# 2026-12-23: 原厂 traffic.sh / lancc 会把 br0 IPv4 硬设回 192.168.1.1（原厂 TR-069 配置），
+#   覆盖 netifd 按 /etc/config/network 设的 LAN 地址（改 br-lan IP 重启后又变回 1.1，
+#   且 ifstatus 与内核不一致让 dnsmasq DHCP 报 "no address range available"）。
+#   这里在 lancc 初始化结束后按 uci network.lan 把 br0 IPv4 重新写回（只动 IPv4）。
+START=95
+
+_prefix_from_mask() {
+	local _m="$1" _p=0 _o
+	for _o in $(echo "$_m" | tr '.' ' '); do
+		case "$_o" in
+		255) _p=$((_p + 8)) ;;
+		254) _p=$((_p + 7)) ;;
+		252) _p=$((_p + 6)) ;;
+		248) _p=$((_p + 5)) ;;
+		240) _p=$((_p + 4)) ;;
+		224) _p=$((_p + 3)) ;;
+		192) _p=$((_p + 2)) ;;
+		128) _p=$((_p + 1)) ;;
+		0) ;;
+		*) _p=24 ;;
+		esac
+	done
+	echo "$_p"
+}
+
+sync_lan_ip() {
+	local _ip _mask _pre _i
+	_ip=$(uci -q get network.lan.ipaddr) || _ip=""
+	[ -n "$_ip" ] || return 0
+	case "$_ip" in
+	*/*)
+		_pre="${_ip#*/}"
+		_ip="${_ip%/*}"
+		_mask=""
+		;;
+	*)
+		_mask=$(uci -q get network.lan.netmask) || _mask=""
+		[ -n "$_mask" ] || _mask="255.255.255.0"
+		_pre=$(_prefix_from_mask "$_mask")
+		;;
+	esac
+	[ "$_pre" -ge 1 ] 2>/dev/null || _pre=24
+
+	_i=0
+	while [ "$_i" -lt 4 ]; do
+		ip -4 addr flush dev br0 2>/dev/null
+		ip -4 addr add "$_ip/$_pre" dev br0 2>/dev/null
+		ip link set br0 up 2>/dev/null
+		sleep 2
+		if ip -4 addr show dev br0 2>/dev/null | grep -q "inet $_ip/" && \
+		   [ "$(ip -4 addr show dev br0 2>/dev/null | grep -c 'inet ')" -le 1 ]; then
+			break
+		fi
+		_i=$((_i + 1))
+	done
+
+	# netifd 的 lan 状态已是 uci 地址；重启 dnsmasq 让它按新网段重建 DHCP 范围
+	[ -x /etc/init.d/dnsmasq ] && /etc/init.d/dnsmasq restart >/dev/null 2>&1
+}
+
+boot() {
+	(
+		_i=0
+		while [ "$_i" -lt 60 ] && [ ! -e /var/laninit_done ]; do sleep 1; _i=$((_i + 1)); done
+		# lancc 在 touch 之后可能还在写最后的桥成员；稍等再应用
+		sleep 3
+		[ -x /usr/bin/onu-ctl ] && /usr/bin/onu-ctl lanbridge_apply_all >/dev/null 2>&1
+		sync_lan_ip
+	) &
+}

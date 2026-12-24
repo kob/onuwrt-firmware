@@ -1,0 +1,5 @@
+# 外编内核模块来源：onuwrt-kbuild Release（与底座源联动）
+KBUILD_REPO=https://github.com/kob/onuwrt-kbuild
+KBUILD_RELEASE=kbuild-6.6.23-1
+KBUILD_MODULE=nf_tproxy_shim.ko
+KBUILD_MODULE_SHA256=86a7c00ece6c69d3543e78357152b2b5bdfffb15754216cec3e1fa29466f02d3

@@ -9,8 +9,22 @@ on:
         default: 'both'
         type: choice
         options: ['both', 'xgpon', 'xepon']
-  release:
-    types: [published]
+      base_version:
+        description: 'Override base.lock base release tag (empty = pinned)'
+        required: false
+        default: ''
+        type: string
+      kbuild_version:
+        description: 'Override kbuild.lock release tag (empty = pinned)'
+        required: false
+        default: ''
+        type: string
+      publish_release:
+        description: 'Publish firmware Release'
+        required: true
+        default: 'true'
+        type: choice
+        options: ['true', 'false']
 
 permissions:
   contents: write
@@ -34,6 +48,13 @@ jobs:
         run: bash scripts/pull-base.sh release
         env:
           GH_TOKEN: ${{ secrets.BASE_REPO_TOKEN || secrets.GITHUB_TOKEN }}
+          BASE_VERSION_OVERRIDE: ${{ github.event.inputs.base_version || '' }}
+
+      - name: Pull pinned out-of-tree module from onuwrt-kbuild
+        run: bash scripts/pull-kbuild.sh
+        env:
+          GH_TOKEN: ${{ secrets.BASE_REPO_TOKEN || secrets.GITHUB_TOKEN }}
+          KBUILD_RELEASE_OVERRIDE: ${{ github.event.inputs.kbuild_version || '' }}
 
       - name: Build firmware
         run: |
@@ -48,6 +69,12 @@ jobs:
         env:
           PON_VARIANT: ${{ github.event.inputs.pon_variant || 'both' }}
 
+      - name: Generate MD5SUMS
+        run: |
+          cd image/base-artifact
+          md5sum rootfs-ponfix-*.sqfs > MD5SUMS.txt
+          cat MD5SUMS.txt
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -55,8 +82,20 @@ jobs:
           path: |
             image/base-artifact/*.sqfs
             image/base-artifact/*.bin
+            image/base-artifact/MD5SUMS.txt
             image/*.sqfs
             image/*.img
             dist/
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publish firmware release
+        if: github.event.inputs.publish_release != 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fw-r${{ github.run_number }}
+          name: XG040 OnuWRT Firmware fw-r${{ github.run_number }}
+          files: |
+            image/base-artifact/rootfs-ponfix-*.sqfs
+            image/base-artifact/MD5SUMS.txt
+          generate_release_notes: true

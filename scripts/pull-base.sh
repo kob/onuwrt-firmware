@@ -9,6 +9,23 @@ source "$FW/base.lock"
 OUT="$FW/image/base-artifact"
 mkdir -p "$OUT"
 
+# 联动入口：上游底座源发布新版时通过 BASE_VERSION_OVERRIDE 指定 tag，
+# 此时从同 Release 的 BASE-MANIFEST.txt 读取对应 SHA256，不依赖本地 base.lock
+if [ -n "${BASE_VERSION_OVERRIDE:-}" ]; then
+    BASE_VERSION="$BASE_VERSION_OVERRIDE"
+    BASE_ROOTFS_NAME="base-rootfs-$BASE_VERSION.tar.gz"
+    GH_REPO_OV=${BASE_REPO#https://github.com/}
+    MANIFEST_ID=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+        -H "Accept: application/vnd.github+json" \
+        "https://api.github.com/repos/${GH_REPO_OV}/releases/tags/${BASE_VERSION}" \
+      | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(a["id"] for a in d["assets"] if a["name"]=="BASE-MANIFEST.txt"))')
+    curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+        -H "Accept: application/octet-stream" -o "$OUT/BASE-MANIFEST.txt" \
+        "https://api.github.com/repos/${GH_REPO_OV}/releases/assets/${MANIFEST_ID}"
+    BASE_ROOTFS_SHA256=$(awk -F= '/^BASE_ROOTFS_SHA256=/{print $2}' "$OUT/BASE-MANIFEST.txt")
+    [ -n "$BASE_ROOTFS_SHA256" ] || { echo "ERROR: BASE-MANIFEST.txt 无 BASE_ROOTFS_SHA256"; exit 1; }
+fi
+
 MODE=${1:-release}
 if [ "$MODE" = "local" ]; then
     SRC=${2:?用法: pull-base.sh local <本地 base-rootfs.tar.gz>}
