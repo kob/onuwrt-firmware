@@ -56,6 +56,12 @@ jobs:
           GH_TOKEN: ${{ secrets.BASE_REPO_TOKEN || secrets.GITHUB_TOKEN }}
           KBUILD_RELEASE_OVERRIDE: ${{ github.event.inputs.kbuild_version || '' }}
 
+      - name: Pull vendorroot blob from base release
+        run: bash scripts/pull-vendorroot.sh
+        env:
+          GH_TOKEN: ${{ secrets.BASE_REPO_TOKEN || secrets.GITHUB_TOKEN }}
+          BASE_VERSION_OVERRIDE: ${{ github.event.inputs.base_version || '' }}
+
       - name: Build firmware
         run: |
           # 与 VM 构建环境 umask 0002 保持一致（否则 0664/0775 文件会被剥成 0644/0755）

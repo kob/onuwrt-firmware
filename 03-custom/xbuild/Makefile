@@ -34,7 +34,7 @@ prepare:
 ifeq ($(CONFIG_PATCH_VERIFY),y)
 	@bash $(IMG)/verify-patches.sh || { echo "WARN: immortalwrt patch drift (see above; VERIFY_STRICT=1 to abort)"; }
 ifeq ($(CONFIG_PATCH_VENDORROOT),y)
-	@bash $(XB)/apply-vendorroot-patches.sh --dry-run || { echo "WARN: vendorroot patch drift"; }
+	@bash $(XB)/apply-vendorroot-patches.sh --dry-run --source || { echo "WARN: vendorroot patch drift"; }
 endif
 endif
 	@for p in $(foreach v,$(filter CONFIG_PACKAGE_%,$(.VARIABLES)),$(if $(filter y,$($(v))),$(patsubst CONFIG_PACKAGE_%,%,$(v)))); do \
