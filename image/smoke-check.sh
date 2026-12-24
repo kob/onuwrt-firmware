@@ -75,7 +75,25 @@ for l in "$R"/etc/rc.d/S* "$R"/etc/rc.d/K*; do
 done
 [ "$broken" -eq 0 ] && ok "rc.d 无断链" || bad "rc.d 存在 $broken 条断链"
 
-# 5) 底座 odhcpd fad2c8b4 回移植补丁（BASE-MANIFEST.txt 由 pull-base.sh 拉取）
+# 5) 恢复出厂 / sysupgrade 平台脚本关键不变量
+if grepq sbin/firstboot 'ubiupdatevol'; then
+  ok "firstboot 使用 ubiupdatevol 擦除 rootfs_data UBI 卷"
+else
+  bad "firstboot 仍走 jffs2reset（UBIFS overlay 上会失败）"
+fi
+executable usr/sbin/ubiupdatevol && ok "ubiupdatevol 工具就位" || bad "firstboot 依赖的 ubiupdatevol 缺失"
+if grepq lib/upgrade/platform.sh 'get_image_size'; then
+  bad "platform.sh 调用未定义的 get_image_size（本版 OpenWrt common.sh 无此函数）"
+else
+  ok "platform.sh 不依赖 get_image_size"
+fi
+if grepq lib/upgrade/platform.sh '68736173'; then
+  bad "platform.sh 的 squashfs magic 拼写错误 68736173（应为 68737173 / hsqs）"
+else
+  ok "platform.sh squashfs magic 正确"
+fi
+
+# 6) 底座 odhcpd fad2c8b4 回移植补丁（BASE-MANIFEST.txt 由 pull-base.sh 拉取）
 M="$FW/image/base-artifact/BASE-MANIFEST.txt"
 if [ -f "$M" ]; then
   if grep -q 'PACKAGE_PATCH_SHA256 packages/network/services/odhcpd/0001-config-keep-inuse-interface-over-reload.patch' "$M"; then
