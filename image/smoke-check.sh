@@ -92,6 +92,21 @@ if grepq lib/upgrade/platform.sh '68736173'; then
 else
   ok "platform.sh squashfs magic 正确"
 fi
+if grepq lib/upgrade/platform.sh 'XG040_MAINIMG_MTD="mtd6"'; then
+  bad "platform.sh 用裸标签 mtd6 擦除（mtd-utils 按 /proc/mtd 卷名解析，会 Could not open mtd device）"
+else
+  ok "platform.sh 不使用裸标签 mtd6"
+fi
+if grepq lib/upgrade/platform.sh 'XG040_MAINIMG_MTD="/dev/mtd6"'; then
+  ok "platform.sh 通过 /dev/mtd6 写主镜像"
+else
+  bad "platform.sh 未使用 /dev/mtd6（mtdchar 路径）"
+fi
+if grepq lib/upgrade/platform.sh 'mtd verify'; then
+  ok "platform.sh 写入后回读校验"
+else
+  bad "platform.sh 缺少写入后校验（短写会静默保留旧 rootfs）"
+fi
 
 # 6) 底座 odhcpd fad2c8b4 回移植补丁（BASE-MANIFEST.txt 由 pull-base.sh 拉取）
 M="$FW/image/base-artifact/BASE-MANIFEST.txt"
