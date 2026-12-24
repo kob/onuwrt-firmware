@@ -14,13 +14,20 @@ if [ "$MODE" = "local" ]; then
     SRC=${2:?用法: pull-base.sh local <本地 base-rootfs.tar.gz>}
 elif [ "$MODE" = "release" ]; then
     SRC="$OUT/$BASE_ROOTFS_NAME"
-    URL="${BASE_REPO}/releases/download/${BASE_VERSION}/${BASE_ROOTFS_NAME}"
+    GH_REPO=${BASE_REPO#https://github.com/}
     echo "=== 拉取底座 $BASE_VERSION ==="
-    echo "    $URL"
-    # 私有仓库 Release 资产需带 Authorization，否则 GitHub 返回 404
     if [ -n "${GH_TOKEN:-}" ]; then
-        curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -o "$SRC" "$URL"
+        # 私有仓库 browser_download_url 会返回 404，必须经 API asset 端点 + octet-stream 取签名链接
+        ASSET_ID=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GH_REPO}/releases/tags/${BASE_VERSION}" \
+          | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(a["id"] for a in d["assets"] if a["name"]==sys.argv[1]))' "$BASE_ROOTFS_NAME")
+        URL="https://api.github.com/repos/${GH_REPO}/releases/assets/${ASSET_ID}"
+        curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/octet-stream" -o "$SRC" "$URL"
     else
+        URL="${BASE_REPO}/releases/download/${BASE_VERSION}/${BASE_ROOTFS_NAME}"
+        echo "    $URL"
         curl -fsSL -o "$SRC" "$URL"
     fi
 else
