@@ -5,6 +5,8 @@
 set -e
 cd "$(dirname "$0")/base-artifact"
 R=rootfs
+# 2026-12-24: 阻止原厂 wancc/protocolmgr/gdecms/fhshell 杀掉 OpenWrt dnsmasq（DHCPv4）
+bash "$(dirname "$0")/fix-vendorroot-dnsmasq.sh" "$PWD/$R"
 VARIANT=${1:-both}
 case "$VARIANT" in
     both)   MODES="xepon xgpon" ;;
