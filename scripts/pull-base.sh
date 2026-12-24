@@ -17,7 +17,12 @@ elif [ "$MODE" = "release" ]; then
     URL="${BASE_REPO}/releases/download/${BASE_VERSION}/${BASE_ROOTFS_NAME}"
     echo "=== 拉取底座 $BASE_VERSION ==="
     echo "    $URL"
-    curl -fsSL -o "$SRC" "$URL"
+    # 私有仓库 Release 资产需带 Authorization，否则 GitHub 返回 404
+    if [ -n "${GH_TOKEN:-}" ]; then
+        curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -o "$SRC" "$URL"
+    else
+        curl -fsSL -o "$SRC" "$URL"
+    fi
 else
     echo "ERROR: 未知模式 $MODE (local|release)"; exit 1
 fi
