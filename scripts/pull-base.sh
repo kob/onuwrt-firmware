@@ -37,5 +37,6 @@ fi
 echo "校验 SHA256..."
 echo "$BASE_ROOTFS_SHA256  $SRC" | sha256sum -c -
 rm -rf "$OUT/rootfs" && mkdir -p "$OUT/rootfs"
-tar -xzf "$SRC" -C "$OUT/rootfs"
+# 保留底座 tar 内原始权限位（CI 非 root + umask 会剥掉组/其他写位，导致与 VM 产物不一致）
+tar --same-permissions -xzf "$SRC" -C "$OUT/rootfs"
 echo "=== 底座就绪: $OUT/rootfs ==="

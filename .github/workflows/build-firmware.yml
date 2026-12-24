@@ -37,6 +37,8 @@ jobs:
 
       - name: Build firmware
         run: |
+          # 与 VM 构建环境 umask 0002 保持一致（否则 0664/0775 文件会被剥成 0644/0755）
+          umask 0002
           chmod +x xbuild.sh scripts/*.sh image/*.sh 03-custom/xbuild/*.sh
           bash ./xbuild.sh info
           bash ./xbuild.sh prepare
