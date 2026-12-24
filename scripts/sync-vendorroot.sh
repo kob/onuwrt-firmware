@@ -1,6 +1,6 @@
 #!/bin/bash
 # sync-vendorroot.sh — 从现有 SDK 或设备同步原厂 vendorroot（约 107M，不入 git）
-# 用法：bash scripts/sync-vendorroot.sh /mnt/build/OnuWRT-V2/02-vendorroot
+# 用法：bash scripts/sync-vendorroot.sh <现有 02-vendorroot 目录>
 set -e
 FW=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${1:?用法: sync-vendorroot.sh <原 02-vendorroot 目录>}

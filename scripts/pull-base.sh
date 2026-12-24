@@ -1,7 +1,7 @@
 #!/bin/bash
 # pull-base.sh — 按 base.lock 拉取底座 rootfs 并校验 SHA256，解包到 image/base-artifact/rootfs
 # 用法：
-#   bash scripts/pull-base.sh local /mnt/build/OnuWRT-V2/image/base-artifact/base-rootfs-20261223.tar.gz
+#   bash scripts/pull-base.sh local <base-rootfs-<ver>.tar.gz 路径>
 #   bash scripts/pull-base.sh release   # GitHub Actions 环境从 onuwrt-baserootfs Release 下载
 set -e
 FW=$(cd "$(dirname "$0")/.." && pwd)

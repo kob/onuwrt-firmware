@@ -1,41 +1,154 @@
-# onuwrt-firmware — 整合源（XG040 固件装配与打包）
+# onuwrt-firmware
 
-对应底座源 `onuwrt-baserootfs`（只存自定义 config + patch，直接引用 ImmortalWrt 官源）。
-本仓库负责原厂 vendorroot + 自研包 + 交互装配与镜像打包。
+XG-040G 光猫（Airoha AN7581 / EN7581，arm64）的 **整合构建源**：
+取官方 ImmortalWrt 编译出的底座 rootfs（[`onuwrt-baserootfs`](https://github.com/kob/onuwrt-baserootfs)），
+叠加原厂 vendorroot（约 107M，不入 git）、自研 ONU 包与 vendorroot 适配补丁，
+经 XBuild 分层装配后生成可直接刷入的 rootfs 镜像（XGPON / EPON 双变体，可选 mainimg）。
 
-## 目录
+## 三仓关系
 
 ```
-xbuild.sh                     # 交互入口（whiptail menuconfig / 构建 shell）
-xbuild.config                 # XBuild 当前选择
-base.lock                     # 锁定的底座版本 + SHA256
-scripts/pull-base.sh          # 拉取并校验底座 rootfs
-03-custom/xbuild/             # XBuild 交互配置与装配逻辑（Config.in / xbuild.py / Makefile ...）
-patches/vendorroot/           # 6 个原厂 vendorroot 补丁
-image/                        # 装配/校验/版本/squashfs 脚本
-02-vendorroot/                # 原厂 vendorroot（约 107M，需从设备/原厂包同步）
+onuwrt-baserootfs ──(Release: base-rootfs-<ver>.tar.gz + BASE-MANIFEST.txt)──┐
+                                                                             ├─▶ onuwrt-firmware ──▶ Release fw-r<N>
+onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.ko)──────┘         (rootfs-ponfix-*.sqfs + MD5SUMS.txt)
 ```
 
-## 本地流程
+- **onuwrt-baserootfs**：ImmortalWrt 底座（官源 + seed config + patch → base rootfs）。
+- **onuwrt-kbuild**：官方 linux-6.6.23 kbuild 环境与外编内核模块（`nf_tproxy_shim.ko`）。
+- **本仓库**：版本锁定（`base.lock` / `kbuild.lock`）→ 拉取校验 → 装配 → 打包 → 发布；
+  上游发布新版时通过 `workflow_dispatch` 自动联动触发本仓库构建。
+
+## 目录结构
+
+| 路径 | 说明 |
+|---|---|
+| `xbuild.sh` / `xbuild.config` | XBuild 顶层入口与当前选择（与 OpenWrt `.config` 分离） |
+| `base.lock` | 锁定的底座版本：`BASE_VERSION`、`BASE_REPO`、`BASE_ROOTFS_NAME`、`BASE_ROOTFS_SHA256` |
+| `kbuild.lock` | 锁定的外编模块来源：`KBUILD_REPO`、`KBUILD_RELEASE`、`KBUILD_MODULE`、`KBUILD_MODULE_SHA256` |
+| `scripts/pull-base.sh` | 拉取并校验底座 rootfs（`release` 或 `local <tar.gz>`）；支持 `BASE_VERSION_OVERRIDE` |
+| `scripts/pull-kbuild.sh` | 拉取并校验外编 `.ko`，注入 `image/base-artifact/rootfs/lib/modules/6.6.23/`；支持 `KBUILD_RELEASE_OVERRIDE` |
+| `scripts/sync-vendorroot.sh` | 从任意来源目录同步原厂 vendorroot 到 `02-vendorroot/` |
+| `03-custom/packages/` | 自研 OpenWrt 包：`onu-init`、`onu-rpcd`、`luci-app-onu` |
+| `03-custom/xbuild/` | XBuild 交互配置与分层装配逻辑（`Config.in` / `xbuild.py` / `Makefile` / 脚本） |
+| `image/` | 装配、校验、版本戳、squashfs 与可选 mainimg 脚本 |
+| `patches/vendorroot/` | 对原厂 vendorroot 的 6 个适配补丁 |
+| `02-vendorroot/` | 原厂 vendorroot 工作目录（不入 git，需自行准备） |
+| `.github/workflows/build-firmware.yml` | 云端构建、上传 artifact、发布 Release |
+| `.gitattributes` / `.gitignore` | 换行与忽略规则 |
+
+## 功能组成
+
+### 自研包（`03-custom/packages`）
+
+- **onu-init**：系统启动链与 ONU 运行时支撑。
+  - 原厂引导序列（`etc/rc.d/rcS_p1`、`ko_install.sh`、`fhdrv_common_init.sh`、`fh_ponmode_init.sh`、`fh_mount_fs`、`onu_mount_rw.sh` 等）；
+  - 自研 init.d 服务：`onu-vendor-boot` / `onu-vendor-apps`（挂载并启动原厂 vendor 应用）、`onu-chroot-boot`（chroot 环境与 bind mount）、`onu-pon-mode` / `onu-pon-chain`（PON 模式与链引导）、`onu-lanbridge` / `onu-lan-fallback` / `onu-lan-watch`（LAN 桥与恢复）、`onu-mac-policy`、`onu-vdevname`、`onu-vlanif` / `onu-wanif`、`onu-loid-restore` / `onu-los-recover`（LOID 与 LOS 恢复）、`onu-nat`、`onu-rps`、`onu-tuning`、`onu-portctl`、`onu-accel`、`onu-tr069-noroute`、`onu-cfgbak` / `onu-cfgrestore`、`onudns` / `onumcast`、`onuled`、`onu-version` 等；
+  - 默认配置：`etc/config/{network,dhcp,firewall,fstab,onu,onumcast,onumgmt,onu_mac,system}`；
+    LAN 地址由 netifd 管理，PPPoE 默认带 `defaultroute`（并带 `ppp-up` 兜底），DHCP 默认不写 `dhcp_option`；
+  - 预留配置种子 `usr/share/onu/reserve-seed/`（首次启动写入 `fhconf` / `fhbak`）；
+  - 原厂辅助脚本与二进制：`dnsmasq-owrt`、`onumcast`、`onu-los-recoverd`、`usr/script/{factory_conf_set,factory_ident,gen_bosa_*,bosa_calib,gen_ri_conf,lib_factory}` 等。
+- **onu-rpcd**：rpc 后端与 ONU 控制。
+  - `usr/libexec/rpcd/luci.onu`：LuCI 调用的 rpcd 后端（ONU 状态、认证、WAN/LAN、光功率、工厂/调试等）；
+  - `usr/bin/onu-ctl`：ONU 命令行工具（`status`、`auth_loid`、LAN 桥、PPPoE/路由、TR-069、工厂信息等）；
+  - `usr/lib/lua/luci/onu_ponlib.lua`：PON 状态采集库（XGPON/EPON 判定；通过 `/vendorroot` chroot 调用原厂 `ponmgr` / `omcicfgCmd` / `xponblapicmd` / `gponmapcmd` 等获取 O5、OMCC/GEM/TCONT、FEC、光模块 DDM、流量；并保留 dmesg / logread / OMCI 日志回退）。
+- **luci-app-onu**：LuCI Web UI（`menu.d` + `acl.d` + 20+ 视图）：状态/概览（`status` / `status2`）、PON 认证（`auth`：LOID/SN/密码/RI）、WAN 多页（`wan*`）、LAN 桥（`lan-bridge` / `lanbridge2` / `lanbridge3`）、IPTV、语音、TR-069、QoS、硬件加速（`hwacc`）、工厂/调试（`factory*` / `debug*`）、管理、`bosa` / `ri` / `common` 等。
+
+### XBuild 分层装配（`03-custom/xbuild`）
+
+配置在 `xbuild.config`（选项来自 `Config.in`，与 OpenWrt `.config` 分离）：
+
+| 层 | 位置 | 说明 |
+|---|---|---|
+| L1 底座 | `image/base-artifact/rootfs` | 由 `pull-base.sh` 从 `onuwrt-baserootfs` 拉取并校验 |
+| L2 原厂 vendorroot | `02-vendorroot/files` | `L2_SYNC=y` 时同步到 staging `/vendorroot` |
+| L3 自研 | `03-custom/packages/`、`03-custom/xbuild/` | 自研包、根目录软链（`fhrom`/`userfs`/`fhconf`/`fhdata`/`fhbak` → `/vendorroot/*`）、UBI 工具门禁 |
+| L4 补丁 | `patches/vendorroot/` | 6 个原厂 vendorroot 适配补丁（`rcS`、`rcS-from-factory-orig`、`etc_profile`、`customization_init.sh`、`process_check.sh`、`traffic.sh`） |
+| 镜像输出 | `image/` | `PON_VARIANT`（`xgpon` / `xepon` / `both`）、可选 `IMAGE_MAINIMG` |
+
+入口：
 
 ```bash
-# 0. 同步原厂 vendorroot（不入 git，约 107M）
-bash scripts/sync-vendorroot.sh /mnt/build/OnuWRT-V2/02-vendorroot
-
-# 1. 拉底座并校验（本地模式指向已有 base-rootfs tar.gz）
-bash scripts/pull-base.sh local /mnt/build/OnuWRT-V2/image/base-artifact/base-rootfs-20261223.tar.gz
-
-# 2. 交互配置 / 构建
-bash ./xbuild.sh menuconfig
-bash ./xbuild.sh all
+./xbuild.sh menuconfig     # 生成/修改 xbuild.config
+./xbuild.sh info
+./xbuild.sh prepare        # 补丁预检 + 层门禁（只读）
+./xbuild.sh apply-patches  # 显式重放补丁（可选）
+./xbuild.sh compile        # 装配 staging（vendorroot 同步 + 根软链 + UBI 工具门禁）
+./xbuild.sh install        # rc.d 服务链补齐 + 版本戳
+./xbuild.sh image          # 生成 squashfs 变体（+ 可选 mainimg）
+./xbuild.sh mainimg        # 单独合成 mainimg（需要 base-mainimg.bin）
+./xbuild.sh all            # prepare → compile → install → image
+./xbuild.sh shell          # 带 CONFIG_* 环境变量的交互 shell
+./xbuild.sh flash          # 仅上传 sqfs 到真机 /tmp（不自动刷写）
 ```
 
-## 云端流程
+`image/` 脚本：
 
-GitHub Actions 按 `base.lock` 从 `onuwrt-baserootfs` Release 拉取底座 rootfs，
-校验 SHA256 后依次跑 `prepare / compile / install / image`。
+- `build-rootfs-variants.sh`：按模式（`xepon=2` / `xgpon=4`）改 `etc/config/onu` 与 `vendorroot/fhconf/poninfo`，再用 `mksquashfs -comp xz -b 131072 -all-root -noappend -mkfs-time 0` 生成可复现镜像；
+- `ensure-rc-links.sh` / `auto-rc-links.sh`：按 init.d 的 `START=`/`STOP=` 补齐 `/etc/rc.d` 链；
+- `gen-version.sh` + `model-version-table.conf`：按型号写 `/etc/xg040-build` 与 `/etc/xg040-cfgver`；
+- `build-kernel.sh` / `build-image.sh`：可选 mainimg 合成（kernel + rootfs，4K 对齐，40M 槽）；
+- `verify-patches.sh`：校验底座源补丁是否仍可贴到官源（委托 `onuwrt-baserootfs` 的 `apply-overlay.sh --check`）。
 
-## 与底座源的边界
+### 外部输入（不入 git）
 
-- 底座源：编译前改源码（patch + seed config），产出带 SHA256 的 base rootfs。
-- 整合源：编译后改文件系统（vendorroot、软链、自研包、rc.d、版本戳、squashfs/mainimg）。
+- **vendorroot**（约 107M 原厂文件系统，来自原厂固件/设备）：
+  `bash scripts/sync-vendorroot.sh <来源目录>` 同步到 `02-vendorroot/`。
+- **base rootfs**：
+  `bash scripts/pull-base.sh release`（按 `base.lock` 从 `onuwrt-baserootfs` Release 下载并校验），
+  或 `bash scripts/pull-base.sh local <base-rootfs-*.tar.gz>`。
+- **外编模块**：
+  `bash scripts/pull-kbuild.sh`（按 `kbuild.lock` 从 `onuwrt-kbuild` Release 下载 `nf_tproxy_shim.ko` 并校验 SHA256，
+  注入 `image/base-artifact/rootfs/lib/modules/6.6.23/`）。
+
+## 本地构建
+
+```bash
+# 1) 准备 vendorroot（任意来源路径）
+bash scripts/sync-vendorroot.sh /path/to/02-vendorroot
+
+# 2) 拉取底座（release 或 local）并校验
+bash scripts/pull-base.sh release
+# 或：bash scripts/pull-base.sh local /path/to/base-rootfs-<ver>.tar.gz
+
+# 3) 拉取外编 ko（需要 nf_tproxy_shim.ko 时）
+bash scripts/pull-kbuild.sh
+
+# 4) 构建
+bash ./xbuild.sh all
+# 或指定变体：PON_VARIANT=xgpon bash ./xbuild.sh image
+```
+
+环境要求：Linux（含 WSL）、`bash`、`make`、`python3`、`squashfs-tools`、`mtd-utils`，`whiptail`（menuconfig 可选）。
+建议 `umask 0002`（与发布产物权限位一致）。
+
+产物：`image/base-artifact/rootfs-ponfix-{xgpon,xepon}.sqfs`（以及可选的 `onu-mainimg-40m-*.bin`）。
+
+## 云端构建（GitHub Actions）
+
+Actions → **Build XG040 Firmware** → Run workflow：
+
+| input | 说明 |
+|---|---|
+| `pon_variant` | `both` / `xgpon` / `xepon` |
+| `base_version` | 覆盖 `base.lock` 的底座 tag（空 = 按 lock） |
+| `kbuild_version` | 覆盖 `kbuild.lock` 的 kbuild tag（空 = 按 lock） |
+| `publish_release` | `true` 时发布 Release `fw-r<run_number>`（`rootfs-ponfix-*.sqfs` + `MD5SUMS.txt`） |
+
+流程：拉取底座（API asset 端点 + SHA256 校验，`tar --same-permissions` 解包）→ 拉取 `.ko`（校验并注入）→
+`umask 0002` 执行 `xbuild.sh prepare/compile/install/image` → 生成 `MD5SUMS.txt` → 上传 artifact → 发布 Release。
+
+- 私有仓库需配置 secret `BASE_REPO_TOKEN`（下载 Release asset 与跨仓触发）。
+- 上游联动：`onuwrt-baserootfs` / `onuwrt-kbuild` 发布 Release 后会自动 `workflow_dispatch` 本仓库
+  （分别带 `base_version` / `kbuild_version`）。
+- 变体默认由 `xbuild.config` 的 `PON_VARIANT_*` 决定，CI 通过 `PON_VARIANT` 环境变量覆盖。
+
+## 与底座源 / 内核源的边界
+
+- `onuwrt-baserootfs`：编译前改源码（patch + seed config），产出带 SHA256 的 base rootfs。
+- `onuwrt-kbuild`：官方 linux-6.6.23 + 我方 `.config`，产出 kbuild 环境与外编 `.ko`。
+- 本仓库：编译后改文件系统（vendorroot、软链、自研包、rc.d、版本戳、squashfs / mainimg）。
+
+## 许可
+
+- 自研脚本与包为本项目自研；ImmortalWrt / OpenWrt 及原厂组件遵循各自许可。
+- 原厂 vendorroot 与固件 blob 不在本仓库分发，使用方需自行从合法来源获取。

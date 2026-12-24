@@ -8,7 +8,7 @@ config L1_ARTIFACT
 	default "image/base-artifact/rootfs"
 config L1_MAINLINE
 	string "Upstream ImmortalWrt tree (for patch verify)"
-	default "/mnt/build2/immortalwrt24.10"
+	default ""
 config L1_PROFILE
 	string "Base seed config (cloud full build)"
 	default "xg040g-base.config"
