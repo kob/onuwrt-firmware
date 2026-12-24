@@ -97,10 +97,10 @@ ifeq ($(CONFIG_IMAGE_MAINIMG),y)
 endif
 
 mainimg:
-	@[ -f "$(IMG)/base-artifact/base-mainimg.bin" ] || { echo "ERROR: base-mainimg.bin missing; cloud build or supply base FIT first"; exit 1; }
-	@[ -f "$(IMG)/base-artifact/rootfs-ponfix-xgpon.sqfs" ] || { echo "ERROR: run 'image' with xgpon variant first"; exit 1; }
-	@cp -f "$(IMG)/base-artifact/rootfs-ponfix-xgpon.sqfs" "$(IMG)/base-artifact/rootfs.sqfs"
-	@bash $(IMG)/build-image.sh
+	@echo "=== [mainimg] kernel + rootfs per PON mode ==="
+	@for m in $(if $(filter both,$(VARIANT)),xgpon xepon,$(VARIANT)); do bash $(IMG)/build-image.sh $$m; done
+	@echo "=== mainimg ready ==="
+	@ls -lh "$(IMG)/base-artifact"/onu-mainimg-40m-*.bin
 
 ## flash: 仅上传 sqfs 到真机 /tmp，不做刷写（安全）
 flash:
@@ -121,7 +121,7 @@ shell:
 	@bash --rcfile $(XB)/shellrc.sh -i
 
 clean:
-	rm -f "$(IMG)/base-artifact"/rootfs-ponfix-*.sqfs "$(IMG)/base-artifact/rootfs.sqfs" "$(IMG)/base-artifact/onu-mainimg-40m.bin"
+	rm -f "$(IMG)/base-artifact"/rootfs-ponfix-*.sqfs "$(IMG)/base-artifact/rootfs.sqfs" "$(IMG)/base-artifact"/onu-mainimg-40m-*.bin "$(IMG)/base-artifact/onu-mainimg-40m.bin"
 
 distclean: clean
 	rm -f "$(CONFIG_FILE)"

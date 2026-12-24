@@ -68,7 +68,7 @@ config PON_VARIANT_BOTH
 	bool "Both XG-PON + EPON"
 endchoice
 config IMAGE_MAINIMG
-	bool "Pack mainimg after rootfs variants (needs base-mainimg.bin)"
+	bool "Pack mainimg after rootfs variants (uses blobs/kernel-<mode> + rootfs)"
 	default n
 config IMAGE_SLOT
 	string "Rootfs slot size (hex)"

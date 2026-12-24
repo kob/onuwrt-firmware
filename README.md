@@ -3,14 +3,14 @@
 XG-040G 光猫（Airoha AN7581 / EN7581，arm64）的 **整合构建源**：
 取官方 ImmortalWrt 编译出的底座 rootfs（[`onuwrt-baserootfs`](https://github.com/kob/onuwrt-baserootfs)），
 叠加原厂 vendorroot（约 107M，不入 git）、自研 ONU 包与 vendorroot 适配补丁，
-经 XBuild 分层装配后生成可直接刷入的 rootfs 镜像（XGPON / EPON 双变体，可选 mainimg）。
+经 XBuild 分层装配后生成可直接刷入的镜像（XGPON / EPON 双变体的 rootfs 与 mainimg）。
 
 ## 三仓关系
 
 ```
 onuwrt-baserootfs ──(Release: base-rootfs-<ver>.tar.gz + BASE-MANIFEST.txt)──┐
                                                                              ├─▶ onuwrt-firmware ──▶ Release fw-r<N>
-onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.ko)──────┘         (rootfs-ponfix-*.sqfs + MD5SUMS.txt)
+onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.ko)──────┘         (rootfs-ponfix-*.sqfs + onu-mainimg-40m-*.bin + MD5SUMS.txt)
 ```
 
 - **onuwrt-baserootfs**：ImmortalWrt 底座（官源 + seed config + patch → base rootfs）。
@@ -30,7 +30,8 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 | `scripts/sync-vendorroot.sh` | 从任意来源目录同步原厂 vendorroot 到 `02-vendorroot/` |
 | `03-custom/packages/` | 自研 OpenWrt 包：`onu-init`、`onu-rpcd`、`luci-app-onu` |
 | `03-custom/xbuild/` | XBuild 交互配置与分层装配逻辑（`Config.in` / `xbuild.py` / `Makefile` / 脚本） |
-| `image/` | 装配、校验、版本戳、squashfs 与可选 mainimg 脚本 |
+| `image/` | 装配、校验、版本戳、squashfs 与 mainimg 脚本 |
+| `blobs/` | 现成 kernel（按 PON 模式：`kernel-xgpon-onu_type62-pool146.img` / `kernel-xepon-onu_type32-pool146.bin`，各 6MB） |
 | `patches/vendorroot/` | 对原厂 vendorroot 的 6 个适配补丁 |
 | `02-vendorroot/` | 原厂 vendorroot 工作目录（不入 git，需自行准备） |
 | `.github/workflows/build-firmware.yml` | 云端构建、上传 artifact、发布 Release |
@@ -63,7 +64,7 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 | L2 原厂 vendorroot | `02-vendorroot/files` | `L2_SYNC=y` 时同步到 staging `/vendorroot` |
 | L3 自研 | `03-custom/packages/`、`03-custom/xbuild/` | 自研包、根目录软链（`fhrom`/`userfs`/`fhconf`/`fhdata`/`fhbak` → `/vendorroot/*`）、UBI 工具门禁 |
 | L4 补丁 | `patches/vendorroot/` | 6 个原厂 vendorroot 适配补丁（`rcS`、`rcS-from-factory-orig`、`etc_profile`、`customization_init.sh`、`process_check.sh`、`traffic.sh`） |
-| 镜像输出 | `image/` | `PON_VARIANT`（`xgpon` / `xepon` / `both`）、可选 `IMAGE_MAINIMG` |
+| 镜像输出 | `image/` | `PON_VARIANT`（`xgpon` / `xepon` / `both`）、`IMAGE_MAINIMG`（默认开） |
 
 入口：
 
@@ -74,8 +75,8 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 ./xbuild.sh apply-patches  # 显式重放补丁（可选）
 ./xbuild.sh compile        # 装配 staging（vendorroot 同步 + 根软链 + UBI 工具门禁）
 ./xbuild.sh install        # rc.d 服务链补齐 + 版本戳
-./xbuild.sh image          # 生成 squashfs 变体（+ 可选 mainimg）
-./xbuild.sh mainimg        # 单独合成 mainimg（需要 base-mainimg.bin）
+./xbuild.sh image          # 生成 squashfs 变体（+ mainimg）
+./xbuild.sh mainimg        # 单独合成 mainimg（blobs/kernel-<mode> + rootfs）
 ./xbuild.sh all            # prepare → compile → install → image
 ./xbuild.sh shell          # 带 CONFIG_* 环境变量的交互 shell
 ./xbuild.sh flash          # 仅上传 sqfs 到真机 /tmp（不自动刷写）
@@ -86,7 +87,7 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 - `build-rootfs-variants.sh`：按模式（`xepon=2` / `xgpon=4`）改 `etc/config/onu` 与 `vendorroot/fhconf/poninfo`，再用 `mksquashfs -comp xz -b 131072 -all-root -noappend -mkfs-time 0` 生成可复现镜像；
 - `ensure-rc-links.sh` / `auto-rc-links.sh`：按 init.d 的 `START=`/`STOP=` 补齐 `/etc/rc.d` 链；
 - `gen-version.sh` + `model-version-table.conf`：按型号写 `/etc/xg040-build` 与 `/etc/xg040-cfgver`；
-- `build-kernel.sh` / `build-image.sh`：可选 mainimg 合成（kernel + rootfs，4K 对齐，40M 槽）；
+- `build-image.sh`：mainimg 合成——按 PON 模式取 `blobs/kernel-<mode>`（6MB FIT）+ `rootfs-ponfix-<mode>.sqfs`（4K 对齐后零填充到 40MB 槽），输出 `image/base-artifact/onu-mainimg-40m-<mode>.bin`（48,234,496 B）；
 - `verify-patches.sh`：校验底座源补丁是否仍可贴到官源（委托 `onuwrt-baserootfs` 的 `apply-overlay.sh --check`）。
 
 ### 外部输入（不入 git）
@@ -121,7 +122,7 @@ bash ./xbuild.sh all
 环境要求：Linux（含 WSL）、`bash`、`make`、`python3`、`squashfs-tools`、`mtd-utils`，`whiptail`（menuconfig 可选）。
 建议 `umask 0002`（与发布产物权限位一致）。
 
-产物：`image/base-artifact/rootfs-ponfix-{xgpon,xepon}.sqfs`（以及可选的 `onu-mainimg-40m-*.bin`）。
+产物：`image/base-artifact/rootfs-ponfix-{xgpon,xepon}.sqfs` 与 `onu-mainimg-40m-{xgpon,xepon}.bin`。
 
 ## 云端构建（GitHub Actions）
 
@@ -132,10 +133,10 @@ Actions → **Build XG040 Firmware** → Run workflow：
 | `pon_variant` | `both` / `xgpon` / `xepon` |
 | `base_version` | 覆盖 `base.lock` 的底座 tag（空 = 按 lock） |
 | `kbuild_version` | 覆盖 `kbuild.lock` 的 kbuild tag（空 = 按 lock） |
-| `publish_release` | `true` 时发布 Release `fw-r<run_number>`（`rootfs-ponfix-*.sqfs` + `MD5SUMS.txt`） |
+| `publish_release` | `true` 时发布 Release `fw-r<run_number>`（`rootfs-ponfix-*.sqfs` + `onu-mainimg-40m-*.bin` + `MD5SUMS.txt`） |
 
 流程：拉取底座（API asset 端点 + SHA256 校验，`tar --same-permissions` 解包）→ 拉取 `.ko`（校验并注入）→
-`umask 0002` 执行 `xbuild.sh prepare/compile/install/image` → 生成 `MD5SUMS.txt` → 上传 artifact → 发布 Release。
+`umask 0002` 执行 `xbuild.sh prepare/compile/install/image`（含 mainimg）→ 生成 `MD5SUMS.txt` → 上传 artifact → 发布 Release。
 
 - 私有仓库需配置 secret `BASE_REPO_TOKEN`（下载 Release asset 与跨仓触发）。
 - 上游联动：`onuwrt-baserootfs` / `onuwrt-kbuild` 发布 Release 后会自动 `workflow_dispatch` 本仓库
@@ -151,4 +152,4 @@ Actions → **Build XG040 Firmware** → Run workflow：
 ## 许可
 
 - 自研脚本与包为本项目自研；ImmortalWrt / OpenWrt 及原厂组件遵循各自许可。
-- 原厂 vendorroot 与固件 blob 不在本仓库分发，使用方需自行从合法来源获取。
+- 原厂 vendorroot 不在本仓库分发，使用方需自行从合法来源获取；现成 kernel 放在 `blobs/` 中按 PON 模式与 rootfs 关联。
