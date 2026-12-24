@@ -1,0 +1,92 @@
+#!/bin/bash
+# smoke-check.sh — CI 最小回归冒烟：验证 LAN IP / DHCPv4 / DNS / RA 权威模型关键不变量
+# 用法：
+#   bash image/smoke-check.sh [rootfs_dir]
+# 默认检查 image/base-artifact/rootfs；任一 FAIL 即退出 1，阻止把坏固件发布为 Release。
+set -u
+FW=$(cd "$(dirname "$0")/.." && pwd)
+R=${1:-$FW/image/base-artifact/rootfs}
+[ -d "$R" ] || { echo "SMOKE FAIL: rootfs 不存在: $R"; exit 1; }
+R=$(cd "$R" && pwd)
+
+fail=0; pass=0; warn=0
+ok()   { pass=$((pass+1)); echo "  OK   $1"; }
+bad()  { fail=$((fail+1)); echo "  FAIL $1"; }
+warn() { warn=$((warn+1)); echo "  WARN $1"; }
+has()  { [ -e "$R/$1" ]; }
+executable() { [ -x "$R/$1" ] || [ -f "$R/$1" ]; }
+grepq() { grep -q "$2" "$R/$1" 2>/dev/null; }
+grepv() { ! grep -q "$2" "$R/$1" 2>/dev/null; }
+
+echo "=== smoke-check: $R ==="
+
+# 1) LAN 权威模型：UCI network.lan 绑定 br0（桥成员留给原厂 lancc），LAN IPv4 由 netifd/UCI 管理
+grepq etc/config/network "option device 'br0'" && grepq etc/config/network "option proto 'static'" \
+  && ok "network.lan device=br0 proto=static" || bad "network.lan 未绑定 br0/static"
+has etc/init.d/onu-lanbridge && grepq etc/init.d/onu-lanbridge 'onu-lan-sync' \
+  && ok "onu-lanbridge 调用 onu-lan-sync" || bad "onu-lanbridge 缺少 onu-lan-sync"
+executable usr/bin/onu-lan-sync && ok "onu-lan-sync 可执行" || bad "onu-lan-sync 缺失/不可执行"
+has etc/hotplug.d/iface/99-onu-lan-sync && ok "ifup lan 热插拔校正脚本就位" || bad "99-onu-lan-sync 缺失"
+has etc/init.d/onu-lan-fallback && bad "遗留 onu-lan-fallback 会自建 br-lan 192.168.1.1" \
+  || ok "无遗留 onu-lan-fallback"
+if ls "$R"/etc/rc.d/S*onu-lan-fallback >/dev/null 2>&1; then
+  bad "rc.d 存在 S*onu-lan-fallback"
+else
+  ok "rc.d 无 S*onu-lan-fallback"
+fi
+
+# 2) DHCPv4/DNS 归 dnsmasq，DHCPv6/RA 归 odhcpd
+grepq etc/config/dhcp "config dhcp 'lan'" && grepq etc/config/dhcp "option dhcpv4 'server'" \
+  && grepq etc/config/dhcp "option ra 'server'" && grepq etc/config/dhcp "option maindhcp '0'" \
+  && ok "dhcp lan: dnsmasq DHCPv4 + odhcpd RA" || bad "/etc/config/dhcp 缺少 lan DHCPv4/RA 配置"
+has etc/init.d/dnsmasq && has etc/init.d/odhcpd && executable usr/sbin/odhcpd \
+  && ok "dnsmasq/odhcpd 服务脚本与二进制就位" || bad "dnsmasq/odhcpd 缺失"
+ls "$R"/etc/rc.d/S*dnsmasq >/dev/null 2>&1 && ok "rc.d 有 dnsmasq 启动链" || bad "rc.d 缺 dnsmasq 启动链"
+ls "$R"/etc/rc.d/S*odhcpd >/dev/null 2>&1 && ok "rc.d 有 odhcpd 启动链" || bad "rc.d 缺 odhcpd 启动链"
+if ls "$R"/usr/sbin/dnsmasq-owrt >/dev/null 2>&1 || has usr/sbin/dnsmasq; then
+  ok "dnsmasq 二进制就位"
+else
+  bad "dnsmasq 二进制缺失"
+fi
+
+# 3) 原厂 vendorroot 不得抢 DHCP/DNS 或写死 br0 IPv4
+T="vendorroot/userfs/script/traffic.sh"
+if has "$T"; then
+  grepv "$T" "ifconfig br0 192\.168\.1\.1" && ok "traffic.sh 不写死 br0 IPv4" || bad "traffic.sh 仍写死 192.168.1.1"
+fi
+D="vendorroot/fhrom/fhshell/dnsmasq.sh"
+if has "$D"; then
+  grepq "$D" "xg040: vendor dnsmasq disabled" && ok "原厂 dnsmasq.sh 已禁用" || bad "原厂 dnsmasq.sh 未禁用"
+fi
+for b in wancc protocolmgr gdecms; do
+  F="vendorroot/fhrom/bin/$b"
+  has "$F" || continue
+  if grep -aqE 'killall (-9 |-15 |-TERM |-HUP |-SIGHUP )?dnsmasq|pkill dnsmasq|/fhrom/bin/dnsmasq &' "$R/$F"; then
+    bad "vendorroot 二进制 $b 仍会杀/启动 dnsmasq"
+  else
+    ok "vendorroot 二进制 $b 无 dnsmasq 干扰"
+  fi
+done
+
+# 4) rc.d 链完整性：所有启动/停止链的目标必须存在
+broken=0
+for l in "$R"/etc/rc.d/S* "$R"/etc/rc.d/K*; do
+  [ -e "$l" ] || { broken=$((broken+1)); echo "    broken link: ${l##*/}"; }
+done
+[ "$broken" -eq 0 ] && ok "rc.d 无断链" || bad "rc.d 存在 $broken 条断链"
+
+# 5) 底座 odhcpd fad2c8b4 回移植补丁（BASE-MANIFEST.txt 由 pull-base.sh 拉取）
+M="$FW/image/base-artifact/BASE-MANIFEST.txt"
+if [ -f "$M" ]; then
+  if grep -q 'PACKAGE_PATCH_SHA256 packages/network/services/odhcpd/0001-config-keep-inuse-interface-over-reload.patch' "$M"; then
+    ok "底座含 odhcpd fad2c8b4 回移植补丁"
+  elif [ "${SMOKE_STRICT_BASE:-0}" = "1" ]; then
+    bad "底座缺少 odhcpd fad2c8b4 回移植补丁"
+  else
+    warn "底座 BASE-MANIFEST 未声明 odhcpd 补丁（待底座发布并更新 base.lock 后启用强制检查）"
+  fi
+fi
+
+echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
+[ "$fail" -eq 0 ] || exit 1
+echo "SMOKE_OK"

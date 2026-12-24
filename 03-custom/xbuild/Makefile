@@ -90,6 +90,7 @@ install:
 image:
 	@echo "=== [image] rootfs variants ($(or $(PON_VARIANT),$(VARIANT))) ==="
 	@bash $(IMG)/build-rootfs-variants.sh $(or $(PON_VARIANT),$(VARIANT))
+	@bash $(IMG)/smoke-check.sh
 	@echo "=== variants ready ==="
 	@ls -lh "$(IMG)/base-artifact"/rootfs-ponfix-*.sqfs
 ifeq ($(CONFIG_IMAGE_MAINIMG),y)

@@ -42,6 +42,14 @@ elif [ "$MODE" = "release" ]; then
         URL="https://api.github.com/repos/${GH_REPO}/releases/assets/${ASSET_ID}"
         curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/octet-stream" -o "$SRC" "$URL"
+        # 同时拉底座 manifest，供 smoke-check 校验补丁清单
+        MANIFEST_ID=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GH_REPO}/releases/tags/${BASE_VERSION}" \
+          | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((a["id"] for a in d["assets"] if a["name"]=="BASE-MANIFEST.txt"), ""))')
+        [ -z "$MANIFEST_ID" ] || curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/octet-stream" -o "$OUT/BASE-MANIFEST.txt" \
+            "https://api.github.com/repos/${GH_REPO}/releases/assets/${MANIFEST_ID}"
     else
         URL="${BASE_REPO}/releases/download/${BASE_VERSION}/${BASE_ROOTFS_NAME}"
         echo "    $URL"

@@ -69,6 +69,9 @@ jobs:
         env:
           PON_VARIANT: ${{ github.event.inputs.pon_variant || 'both' }}
 
+      - name: Smoke check (LAN / DHCPv4 / DNS / RA invariants)
+        run: bash image/smoke-check.sh
+
       - name: Generate MD5SUMS
         run: |
           cd image/base-artifact

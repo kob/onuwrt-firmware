@@ -1,0 +1,84 @@
+#!/bin/sh
+# onu-lan-sync — 保持 br0 IPv4 与 UCI network.lan 一致，并保证 DHCPv4/DNS/RA 服务在线
+#
+# 权威模型：
+#   - 桥与端口/VLAN 成员由原厂 lancc / traffic.sh 管理（不交给 netifd，避免破坏端口/VLAN/组播）
+#   - LAN IPv4 由 UCI network.lan 管理；本脚本只校正 br0 的 IPv4 地址，不碰桥成员
+#   - DHCPv4/DNS 由 OpenWrt dnsmasq-owrt 负责，DHCPv6/RA 由 odhcpd 负责
+#
+# 调用点：
+#   - /etc/init.d/onu-lanbridge（开机，待 /var/laninit_done 后）
+#   - /etc/hotplug.d/iface/99-onu-lan-sync（运行期 ifup lan）
+#
+# 幂等：地址一致且服务在线时不做任何重启，不会造成热插拔循环。
+
+_prefix_from_mask() {
+	local _m="$1" _p=0 _o
+	for _o in $(echo "$_m" | tr '.' ' '); do
+		case "$_o" in
+		255) _p=$((_p + 8)) ;;
+		254) _p=$((_p + 7)) ;;
+		252) _p=$((_p + 6)) ;;
+		248) _p=$((_p + 5)) ;;
+		240) _p=$((_p + 4)) ;;
+		224) _p=$((_p + 3)) ;;
+		192) _p=$((_p + 2)) ;;
+		128) _p=$((_p + 1)) ;;
+		0) ;;
+		*) _p=24 ;;
+		esac
+	done
+	echo "$_p"
+}
+
+_ip=$(uci -q get network.lan.ipaddr) || _ip=""
+[ -n "$_ip" ] || exit 0
+case "$_ip" in
+*/*)
+	_pre="${_ip#*/}"
+	_ip="${_ip%/*}"
+	_mask=""
+	;;
+*)
+	_mask=$(uci -q get network.lan.netmask) || _mask=""
+	[ -n "$_mask" ] || _mask="255.255.255.0"
+	_pre=$(_prefix_from_mask "$_mask")
+	;;
+esac
+[ "$_pre" -ge 1 ] 2>/dev/null || _pre=24
+
+want="$_ip/$_pre"
+cur=$(ip -4 -o addr show dev br0 2>/dev/null | awk '{print $4}')
+cnt=$(printf '%s\n' "$cur" | grep -c '^' 2>/dev/null || echo 0)
+changed=0
+if [ "$cnt" -ne 1 ] || ! printf '%s\n' "$cur" | grep -qx "$want"; then
+	i=0
+	while [ "$i" -lt 4 ]; do
+		ip -4 addr flush dev br0 2>/dev/null
+		ip -4 addr add "$want" dev br0 2>/dev/null
+		ip link set br0 up 2>/dev/null
+		sleep 1
+		cur=$(ip -4 -o addr show dev br0 2>/dev/null | awk '{print $4}')
+		cnt=$(printf '%s\n' "$cur" | grep -c '^' 2>/dev/null || echo 0)
+		[ "$cnt" -eq 1 ] && printf '%s\n' "$cur" | grep -qx "$want" && break
+		i=$((i + 1))
+	done
+	changed=1
+	logger -t onu-lan-sync "br0 IPv4 校正: $cur -> $want (UCI network.lan)"
+fi
+
+# DHCPv4/DNS：dnsmasq-owrt 按 UCI 网段重建 DHCP 池
+if [ "$changed" -eq 1 ]; then
+	[ -x /etc/init.d/dnsmasq ] && /etc/init.d/dnsmasq restart >/dev/null 2>&1
+elif ! pidof dnsmasq-owrt >/dev/null 2>&1 && ! pidof dnsmasq >/dev/null 2>&1; then
+	logger -t onu-lan-sync "dnsmasq 未运行，拉起"
+	[ -x /etc/init.d/dnsmasq ] && /etc/init.d/dnsmasq start >/dev/null 2>&1
+fi
+
+# DHCPv6/RA：odhcpd 应始终保留 lan 接口；缺失时重启恢复（兼容未打 fad2c8b4 补丁的环境）
+if [ -x /usr/sbin/odhcpd ] && [ -x /etc/init.d/odhcpd ]; then
+	if ! ubus call dhcp ipv6ra 2>/dev/null | grep -q '"lan"'; then
+		logger -t onu-lan-sync "odhcpd lan 接口缺失，重启 odhcpd"
+		/etc/init.d/odhcpd restart >/dev/null 2>&1
+	fi
+fi

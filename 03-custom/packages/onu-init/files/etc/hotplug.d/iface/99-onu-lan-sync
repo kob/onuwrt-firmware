@@ -1,0 +1,5 @@
+#!/bin/sh
+# 运行期 LAN 校正：netifd 完成 ifup lan 后确保 br0 IPv4 与 UCI 一致、
+# dnsmasq-owrt / odhcpd 服务在线（只动 IPv4，不碰桥成员）。
+[ "$ACTION" = "ifup" ] && [ "$INTERFACE" = "lan" ] || exit 0
+[ -x /usr/bin/onu-lan-sync ] && /usr/bin/onu-lan-sync
