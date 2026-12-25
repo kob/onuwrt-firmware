@@ -120,6 +120,35 @@ if [ -f "$M" ]; then
   fi
 fi
 
+# 7) /opt 与厂商 check_rootkit.ko（fw-r20 真机 boot loop 根因）
+if [ -L "$R/opt" ]; then
+  bad "/opt 是软链（check_rootkit 需真实目录 opt/upt）"
+elif [ -d "$R/opt/upt/apps" ] && [ -d "$R/opt/upt/framework" ]; then
+  ok "/opt 真实目录 + upt/apps、upt/framework 就位"
+else
+  bad "/opt/upt 目录缺失（厂商 check_rootkit.ko 遍历 opt/upt 会内核 panic）"
+fi
+if [ -L "$R/opt/vendor/6.6/lib" ] && [ "$(readlink "$R/opt/vendor/6.6/lib")" = "../../../vendorroot/lib" ]; then
+  ok "/opt/vendor/6.6/lib -> ../../../vendorroot/lib（厂商 glibc loader 路径）"
+else
+  bad "/opt/vendor/6.6/lib 软链缺失或目标错误"
+fi
+if has vendorroot/lib/check_rootkit.ko; then
+  bad "vendorroot/lib/check_rootkit.ko 仍存在（secmgr insmod 后会遍历 opt/upt 触发内核 panic）"
+else
+  ok "check_rootkit.ko 已移除（不再加载）"
+fi
+if grepq sbin/xg040-mount-root 'ubiattach'; then
+  ok "xg040-mount-root 在 preinit 阶段主动 ubiattach（rootfs_data 持久）"
+else
+  bad "xg040-mount-root 缺少 ubiattach（会退回 RAM overlay，配置不持久）"
+fi
+if has etc/rc.d/onu_nft_extra.sh && grepq etc/rc.d/onu_nft_extra.sh 'nf_tproxy_shim'; then
+  ok "onu_nft_extra.sh 先载入 nf_tproxy_shim 再载 tproxy/socket ko"
+else
+  warn "onu_nft_extra.sh 缺失或不含 nf_tproxy_shim"
+fi
+
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
 [ "$fail" -eq 0 ] || exit 1
 echo "SMOKE_OK"

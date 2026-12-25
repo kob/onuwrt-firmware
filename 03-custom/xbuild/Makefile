@@ -71,6 +71,11 @@ ifeq ($(CONFIG_L3_ROOT_SYMLINKS),y)
 else
 	@echo "  L3: root symlinks disabled"
 endif
+	@# 厂商 check_rootkit.ko 由 secmgr 用 `insmod /fhrom/lib/check_rootkit.ko` 加载，
+	@# 其 work_func 会遍历 opt/upt/ 并在缺 /opt 时空指针 panic（fw-r20 真机 boot loop）。
+	@# 删除该 ko 让 secmgr 的 insmod 失败（无副作用），不再加载。
+	@rm -f "$(R)/vendorroot/lib/check_rootkit.ko"
+	@echo "  vendorroot: check_rootkit.ko removed (avoids vendor panic in /opt/upt scan)"
 	@for p in $(foreach v,$(filter CONFIG_PACKAGE_%,$(.VARIABLES)),$(if $(filter y,$($(v))),$(patsubst CONFIG_PACKAGE_%,%,$(v)))); do \
 	    [ -d "$(SDK)/03-custom/packages/$$p/files" ] || continue; \
 	    echo "  L3: install package $$p files -> $(R)"; \
