@@ -45,6 +45,9 @@ config L3_LEGACY_CONFIGS_LINK
 endmenu
 
 menu "4. L4 Patches"
+config PATCH_BASE_ROOTFS
+	bool "Apply patches/base-rootfs (device tweaks on base rootfs)"
+	default y
 config PATCH_IMMORTALWRT
 	bool "Apply 04-patches/immortalwrt (target + packages)"
 	default y

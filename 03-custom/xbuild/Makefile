@@ -57,9 +57,15 @@ else
 	@echo "  SKIP vendorroot patches (CONFIG_PATCH_VENDORROOT=n)"
 endif
 
-## compile: 装配 rootfs staging（L2 同步 + L3 软链 + 门禁）
+## compile: 装配 rootfs staging（底座修整 + L2 同步 + L3 软链 + 门禁）
 compile:
 	@echo "=== [compile] layer assemble -> $(R) ==="
+ifeq ($(CONFIG_PATCH_BASE_ROOTFS),y)
+	@echo "  L1-fix: device patches on base rootfs"
+	@ROOTFS_DIR="$(R)" bash $(IMG)/apply-base-rootfs-patches.sh
+else
+	@echo "  L1-fix: base rootfs patches disabled (CONFIG_PATCH_BASE_ROOTFS=n)"
+endif
 ifeq ($(CONFIG_L2_SYNC),y)
 	@echo "  L2: sync 02-vendorroot/files -> $(R)/vendorroot"
 	@cp -a "$(SDK)/02-vendorroot/files/." "$(R)/vendorroot/"
