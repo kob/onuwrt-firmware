@@ -120,11 +120,18 @@ if [ -f "$M" ]; then
   fi
 fi
 
-# 7) chroot 架构边界 与 厂商 check_rootkit.ko（fw-r20 真机 boot loop 根因）
-if [ -e "$R/opt/vendor" ]; then
-  bad "宿主根存在旧 onuwrt-sdk-v2 的 /opt/vendor（当前为 chroot /vendorroot，厂商库在 /vendorroot/lib）"
+# 7) /opt 树（与 20261223 已验证可用基线一致）与厂商 check_rootkit.ko
+if [ -L "$R/opt" ]; then
+  bad "/opt 是软链（厂商 check_rootkit.ko 的 workqueue 需宿主根真实目录 opt/upt）"
+elif [ -d "$R/opt/upt/apps" ] && [ -d "$R/opt/upt/framework" ]; then
+  ok "/opt 真实目录 + upt/apps、upt/framework 就位"
 else
-  ok "宿主根无 /opt/vendor（chroot 架构边界干净）"
+  bad "/opt/upt/{apps,framework} 缺失（GL_LD/VLIB 与 check_rootkit 基线不一致）"
+fi
+if [ -L "$R/opt/vendor/6.6/lib" ] && [ "$(readlink "$R/opt/vendor/6.6/lib")" = "../../../vendorroot/lib" ]; then
+  ok "/opt/vendor/6.6/lib -> ../../../vendorroot/lib（指向 chroot 内 glibc 库与 loader，非库副本）"
+else
+  bad "/opt/vendor/6.6/lib 软链缺失或目标错误（onu-ctl GL_LD / onu_ponlib VLIB 依赖）"
 fi
 if [ -d "$R/vendorroot/opt/upt/apps" ] && [ -d "$R/vendorroot/opt/upt/framework" ]; then
   ok "chroot 内 /opt/upt/{apps,framework} 就位"
@@ -132,7 +139,7 @@ else
   bad "vendorroot/opt/upt 缺失"
 fi
 if has vendorroot/lib/check_rootkit.ko; then
-  bad "vendorroot/lib/check_rootkit.ko 仍存在（secmgr insmod 后 workqueue 以宿主根解析相对路径 opt/upt，缺目录时空指针 panic）"
+  bad "vendorroot/lib/check_rootkit.ko 仍存在（secmgr insmod 后会触发内核 panic）"
 else
   ok "check_rootkit.ko 已移除（不再加载）"
 fi

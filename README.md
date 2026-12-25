@@ -62,7 +62,7 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 |---|---|---|
 | L1 底座 | `image/base-artifact/rootfs` | 由 `pull-base.sh` 从 `onuwrt-baserootfs` 拉取并校验 |
 | L2 原厂 vendorroot | `02-vendorroot/files` | `L2_SYNC=y` 时同步到 staging `/vendorroot` |
-| L3 自研 | `03-custom/packages/`、`03-custom/xbuild/` | 自研包、根目录软链（`fhrom`/`userfs`/`fhconf`/`fhdata`/`fhbak` → `/vendorroot/*`）、UBI 工具门禁 |
+| L3 自研 | `03-custom/packages/`、`03-custom/xbuild/` | 自研包、根目录软链（`fhrom`/`userfs`/`fhconf`/`fhdata`/`fhbak` → `/vendorroot/*`）、`/opt` 树（见下）、UBI 工具门禁 |
 | L4 补丁 | `patches/vendorroot/` | 6 个原厂 vendorroot 适配补丁（`rcS`、`rcS-from-factory-orig`、`etc_profile`、`customization_init.sh`、`process_check.sh`、`traffic.sh`） |
 | 镜像输出 | `image/` | `PON_VARIANT`（`xgpon` / `xepon` / `both`）、`IMAGE_MAINIMG`（默认开） |
 
@@ -93,13 +93,16 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 ### 启动期不变量（fw-r21 起，smoke-check 强制）
 
 - 当前架构是 **`chroot /vendorroot` 跑原厂态**（`etc/init.d/onu-chroot-boot` 启动
-  `/usr/etc/init.d/rcS_bsp`）。厂商 glibc 库、loader、程序与 `/opt/upt` 全在 `/vendorroot` 内；
-  宿主根不应出现旧 `onuwrt-sdk-v2` 的 `/opt/vendor/6.6/...` 目录树（smoke-check 强制断言）。
+  `/usr/etc/init.d/rcS_bsp`），同时保留宿主侧的 `/opt` 兼容树（与 20261223 已验证可用基线一致）：
+  - `/opt/upt/{apps,framework}` 为真实目录；厂商 `check_rootkit.ko` 的 workqueue 以宿主根解析
+    相对路径 `opt/upt/`，host 侧 `onu_mount_rw.sh` 会把 `/opt/upt/apps` 重链到 `/overlay/apps`。
+  - `/opt/vendor/6.6/lib -> ../../../vendorroot/lib` 为软链，指向 chroot 内的 glibc 库与 loader，
+    供 `onu-ctl` 的 `GL_LD/GL_LIB`、`onu_ponlib.lua` 与 `luci.onu` 的 `VLIB_ENV` 使用。
+    它不是旧 SDK 的库副本，不会重复占用 squashfs 空间。
 - 原厂 `secmgr` 会 `insmod /fhrom/lib/check_rootkit.ko`；其 `work_func` 在内核 workqueue 中以
-  相对路径 `opt/upt/` 遍历文件，内核线程用的是宿主根（不是 chroot 根），宿主根缺 `/opt/upt` 时
-  `filp_open` 返回 -ENOENT 后 `filp_close` 空指针 panic 并 5 秒自动重启（fw-r20 真机 boot loop）。
-  修复方式是在编译阶段删除 `vendorroot/lib/check_rootkit.ko`（让 secmgr 的 insmod 失败，无副作用），
-  而不是在宿主根补回旧 SDK 的 `/opt` 树。
+  宿主根解析相对路径 `opt/upt/`。该反 rootkit 模块与 PON/DHCP/数据面无关，编译阶段删除
+  `vendorroot/lib/check_rootkit.ko` 以避免 fw-r20 那种空指针 panic boot loop（secmgr 一条
+  insmod 失败日志，无业务影响）。
 - tproxy/socket 模块依赖 `nf_tproxy_shim.ko` 先用 `kallsyms` 地址导出 `udp4/6_lib_l00kup`；
   kmodloader 不能传参，因此镜像删除 `etc/modules.d/{nf-socket,nf-tproxy,nft-socket,nft-tproxy}`，
   改由 `etc/init.d/onu-nft-extra`（START=11）调 `etc/rc.d/onu_nft_extra.sh` 早期加载。
