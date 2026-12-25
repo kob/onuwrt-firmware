@@ -62,7 +62,7 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 |---|---|---|
 | L1 底座 | `image/base-artifact/rootfs` | 由 `pull-base.sh` 从 `onuwrt-baserootfs` 拉取并校验 |
 | L2 原厂 vendorroot | `02-vendorroot/files` | `L2_SYNC=y` 时同步到 staging `/vendorroot` |
-| L3 自研 | `03-custom/packages/`、`03-custom/xbuild/` | 自研包、根目录软链（`fhrom`/`userfs`/`fhconf`/`fhdata`/`fhbak` → `/vendorroot/*`）、真实 `/opt` 树（见下）、UBI 工具门禁 |
+| L3 自研 | `03-custom/packages/`、`03-custom/xbuild/` | 自研包、根目录软链（`fhrom`/`userfs`/`fhconf`/`fhdata`/`fhbak` → `/vendorroot/*`）、UBI 工具门禁 |
 | L4 补丁 | `patches/vendorroot/` | 6 个原厂 vendorroot 适配补丁（`rcS`、`rcS-from-factory-orig`、`etc_profile`、`customization_init.sh`、`process_check.sh`、`traffic.sh`） |
 | 镜像输出 | `image/` | `PON_VARIANT`（`xgpon` / `xepon` / `both`）、`IMAGE_MAINIMG`（默认开） |
 
@@ -92,12 +92,14 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 
 ### 启动期不变量（fw-r21 起，smoke-check 强制）
 
-- `/opt` 必须是**真实目录**（不是软链），含 `opt/upt/apps`、`opt/upt/framework`，并建软链
-  `opt/vendor/6.6/lib -> ../../../vendorroot/lib`。原因：原厂 `secmgr` 会
-  `insmod /fhrom/lib/check_rootkit.ko`，其 `work_func` 遍历 `opt/upt/`；缺 `/opt` 会内核空指针
-  panic 并 5 秒自动重启（fw-r20 真机 boot loop 实测）。`opt/vendor/6.6/lib` 是厂商 glibc loader
-  路径（`onu-ctl` 的 `GL_LD`、`onu_ponlib` 的 `VLIB` 使用）。
-- 编译阶段删除 `vendorroot/lib/check_rootkit.ko`（让 secmgr 的 insmod 失败，无副作用）。
+- 当前架构是 **`chroot /vendorroot` 跑原厂态**（`etc/init.d/onu-chroot-boot` 启动
+  `/usr/etc/init.d/rcS_bsp`）。厂商 glibc 库、loader、程序与 `/opt/upt` 全在 `/vendorroot` 内；
+  宿主根不应出现旧 `onuwrt-sdk-v2` 的 `/opt/vendor/6.6/...` 目录树（smoke-check 强制断言）。
+- 原厂 `secmgr` 会 `insmod /fhrom/lib/check_rootkit.ko`；其 `work_func` 在内核 workqueue 中以
+  相对路径 `opt/upt/` 遍历文件，内核线程用的是宿主根（不是 chroot 根），宿主根缺 `/opt/upt` 时
+  `filp_open` 返回 -ENOENT 后 `filp_close` 空指针 panic 并 5 秒自动重启（fw-r20 真机 boot loop）。
+  修复方式是在编译阶段删除 `vendorroot/lib/check_rootkit.ko`（让 secmgr 的 insmod 失败，无副作用），
+  而不是在宿主根补回旧 SDK 的 `/opt` 树。
 - tproxy/socket 模块依赖 `nf_tproxy_shim.ko` 先用 `kallsyms` 地址导出 `udp4/6_lib_l00kup`；
   kmodloader 不能传参，因此镜像删除 `etc/modules.d/{nf-socket,nf-tproxy,nft-socket,nft-tproxy}`，
   改由 `etc/init.d/onu-nft-extra`（START=11）调 `etc/rc.d/onu_nft_extra.sh` 早期加载。
