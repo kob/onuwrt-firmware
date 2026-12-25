@@ -111,7 +111,7 @@ fi
 # 6) 底座 odhcpd fad2c8b4 回移植补丁（BASE-MANIFEST.txt 由 pull-base.sh 拉取）
 M="$FW/image/base-artifact/BASE-MANIFEST.txt"
 if [ -f "$M" ]; then
-  if grep -q 'PACKAGE_PATCH_SHA256 packages/network/services/odhcpd/0001-config-keep-inuse-interface-over-reload.patch' "$M"; then
+  if grep -q 'PACKAGE_PATCH_SHA256 .*network/services/odhcpd/0001-config-keep-inuse-interface-over-reload.patch' "$M"; then
     ok "底座含 odhcpd fad2c8b4 回移植补丁"
   elif [ "${SMOKE_STRICT_BASE:-0}" = "1" ]; then
     bad "底座缺少 odhcpd fad2c8b4 回移植补丁"
@@ -147,6 +147,21 @@ if grepq sbin/xg040-mount-root 'ubiattach'; then
   ok "xg040-mount-root 在 preinit 阶段主动 ubiattach（rootfs_data 持久）"
 else
   bad "xg040-mount-root 缺少 ubiattach（会退回 RAM overlay，配置不持久）"
+fi
+if grepq etc/config/uhttpd "option script_timeout.*3600" && grepq etc/config/uhttpd "option network_timeout.*3600"; then
+  ok "uhttpd script_timeout/network_timeout=3600（opkg/LuCI 长任务不超时）"
+else
+  bad "uhttpd 超时仍为默认 60/30（opkg install 会被 cgi-exec 切断）"
+fi
+if grepq lib/netifd/ppp-up 'ip route replace default via'; then
+  ok "ppp-up 每次 PPP 建链兜底默认路由（PON 重注册后不丢路由）"
+else
+  bad "ppp-up 缺少默认路由兜底（1223 之后的修复未整合）"
+fi
+if has etc/init.d/microsocks && has usr/bin/microsocks; then
+  ok "microsocks 服务与二进制就位（与 1223 基线一致，默认 disabled）"
+else
+  bad "microsocks 缺失（1223 基线回归）"
 fi
 if has etc/init.d/onu-nft-extra && has etc/rc.d/onu_nft_extra.sh; then
   ok "init.d/onu-nft-extra 早期加载 nf_tproxy_shim + tproxy/socket ko"
