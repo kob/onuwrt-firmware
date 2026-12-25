@@ -1,8 +1,7 @@
 --- a/etc/group
 +++ b/etc/group
-@@ -9,3 +9,5 @@
- users:x:100:
- network:x:101:
- nogroup:x:65534:
+@@ -13,3 +13,4 @@
+ dnsmasq:x:453:dnsmasq
+ logd:x:514:logd
+ ubus:x:81:ubus
 +ctuser:x:1000:
-+dnsmasq:x:453:

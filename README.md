@@ -2,7 +2,7 @@
 
 XG-040G 光猫（Airoha AN7581 / EN7581，arm64）的 **整合构建源**：
 取官方 ImmortalWrt 编译出的底座 rootfs（[`onuwrt-baserootfs`](https://github.com/kob/onuwrt-baserootfs)），
-叠加原厂 vendorroot（约 107M，不入 git）、自研 ONU 包与 vendorroot 适配补丁，
+叠加原厂 vendorroot（约 107M，随 `blobs/` 归档分发）、自研 ONU 包与 vendorroot 适配补丁，
 经 XBuild 分层装配后生成可直接刷入的镜像（XGPON / EPON 双变体的 rootfs 与 mainimg）。
 
 ## 三仓关系
@@ -26,12 +26,14 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 | `base.lock` | 锁定的底座版本：`BASE_VERSION`、`BASE_REPO`、`BASE_ROOTFS_NAME`、`BASE_ROOTFS_SHA256` |
 | `kbuild.lock` | 锁定的外编模块来源：`KBUILD_REPO`、`KBUILD_RELEASE`、`KBUILD_MODULE`、`KBUILD_MODULE_SHA256` |
 | `scripts/pull-base.sh` | 拉取并校验底座 rootfs（`release` 或 `local <tar.gz>`）；支持 `BASE_VERSION_OVERRIDE` |
-| `scripts/pull-kbuild.sh` | 拉取并校验外编 `.ko`，注入 `image/base-artifact/rootfs/lib/modules/6.6.23/`；支持 `KBUILD_RELEASE_OVERRIDE` |
+| `scripts/pull-kbuild.sh` | 拉取并校验外编 `.ko`，并注入本仓库 `files/lib/modules/6.6.23/` 内核模块到 `image/base-artifact/rootfs/lib/modules/6.6.23/`；支持 `KBUILD_RELEASE_OVERRIDE` |
+| `scripts/pull-vendorroot.sh` | 从本仓库 `blobs/` 解包原厂 vendorroot 到 `02-vendorroot/files`，并补 UBI 工具到 rootfs |
 | `scripts/sync-vendorroot.sh` | 从任意来源目录同步原厂 vendorroot 到 `02-vendorroot/` |
 | `03-custom/packages/` | 自研 OpenWrt 包：`onu-init`、`onu-rpcd`、`luci-app-onu` |
 | `03-custom/xbuild/` | XBuild 交互配置与分层装配逻辑（`Config.in` / `xbuild.py` / `Makefile` / 脚本） |
 | `image/` | 装配、校验、版本戳、squashfs 与 mainimg 脚本 |
-| `blobs/` | 现成 kernel（按 PON 模式：`kernel-xgpon-onu_type62-pool146.img` / `kernel-xepon-onu_type32-pool146.bin`，各 6MB） |
+| `blobs/` | 二进制归档：现成 kernel（`kernel-xgpon-onu_type62-pool146.img` / `kernel-xepon-onu_type32-pool146.bin`，各 6MB）、`vendorroot-xg040g.tar.gz`（原厂 vendorroot）、`ubi-tools-xg040.tar.gz`（UBI 工具） |
+| `files/lib/modules/6.6.23/` | 设备厂商 6.6.23 内核 ABI 对齐的 ko 包（14 个 ko + `modules.builtin` / `modules.builtin.modinfo`） |
 | `patches/vendorroot/` | 对原厂 vendorroot 的 6 个适配补丁 |
 | `02-vendorroot/` | 原厂 vendorroot 工作目录（不入 git，需自行准备） |
 | `.github/workflows/build-firmware.yml` | 云端构建、上传 artifact、发布 Release |
@@ -112,28 +114,29 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
   mtd-utils 的 `mtd` 会把非 `/dev` 参数当 `/proc/mtd` **卷名**解析，`mtd erase mtd6` 会报
   `Could not open mtd device: mtd6`；正确用法 `mtd [-n] write <file> /dev/mtd6`、`mtd verify <file> /dev/mtd6`。
 
-### 外部输入（不入 git）
+### 外部输入
 
 - **vendorroot**（约 107M 原厂文件系统，来自原厂固件/设备）：
-  `bash scripts/sync-vendorroot.sh <来源目录>` 同步到 `02-vendorroot/`。
+  `bash scripts/pull-vendorroot.sh` 从本仓库 `blobs/vendorroot-xg040g.tar.gz` 解包到 `02-vendorroot/files`
+  （并补 `blobs/ubi-tools-xg040.tar.gz` 的 UBI 工具）；也可 `bash scripts/sync-vendorroot.sh <来源目录>` 同步。
 - **base rootfs**：
   `bash scripts/pull-base.sh release`（按 `base.lock` 从 `onuwrt-baserootfs` Release 下载并校验），
   或 `bash scripts/pull-base.sh local <base-rootfs-*.tar.gz>`。
-- **外编模块**：
+- **内核模块**：
   `bash scripts/pull-kbuild.sh`（按 `kbuild.lock` 从 `onuwrt-kbuild` Release 下载 `nf_tproxy_shim.ko` 并校验 SHA256，
-  注入 `image/base-artifact/rootfs/lib/modules/6.6.23/`）。
+  同时把本仓库 `files/lib/modules/6.6.23/` 注入 `image/base-artifact/rootfs/lib/modules/6.6.23/`，并清掉底座里的 6.12 kmod）。
 
 ## 本地构建
 
 ```bash
-# 1) 准备 vendorroot（任意来源路径）
-bash scripts/sync-vendorroot.sh /path/to/02-vendorroot
+# 1) 解包 vendorroot + UBI 工具（来自本仓库 blobs/）
+bash scripts/pull-vendorroot.sh
 
 # 2) 拉取底座（release 或 local）并校验
 bash scripts/pull-base.sh release
 # 或：bash scripts/pull-base.sh local /path/to/base-rootfs-<ver>.tar.gz
 
-# 3) 拉取外编 ko（需要 nf_tproxy_shim.ko 时）
+# 3) 注入内核模块（本仓库 files/lib/modules/6.6.23 + 外编 nf_tproxy_shim.ko）
 bash scripts/pull-kbuild.sh
 
 # 4) 构建
@@ -157,8 +160,8 @@ Actions → **Build XG040 Firmware** → Run workflow：
 | `kbuild_version` | 覆盖 `kbuild.lock` 的 kbuild tag（空 = 按 lock） |
 | `publish_release` | `true` 时发布 Release `fw-r<run_number>`（`rootfs-ponfix-*.sqfs` + `onu-mainimg-40m-*.bin` + `MD5SUMS.txt`） |
 
-流程：拉取底座（API asset 端点 + SHA256 校验，`tar --same-permissions` 解包）→ 拉取 `.ko`（校验并注入）→
-`umask 0002` 执行 `xbuild.sh prepare/compile/install/image`（含 mainimg）→ 生成 `MD5SUMS.txt` → 上传 artifact → 发布 Release。
+流程：拉取底座（API asset 端点 + SHA256 校验，`tar --same-permissions` 解包）→ 注入内核模块（`files/lib/modules/6.6.23` + 外编 `.ko`）→
+解包仓库 `blobs/` 的 vendorroot 与 UBI 工具 → `umask 0002` 执行 `xbuild.sh prepare/compile/install/image`（含 mainimg）→ 生成 `MD5SUMS.txt` → 上传 artifact → 发布 Release。
 
 - 私有仓库需配置 secret `BASE_REPO_TOKEN`（下载 Release asset 与跨仓触发）。
 - 上游联动：`onuwrt-baserootfs` / `onuwrt-kbuild` 发布 Release 后会自动 `workflow_dispatch` 本仓库
@@ -174,4 +177,4 @@ Actions → **Build XG040 Firmware** → Run workflow：
 ## 许可
 
 - 自研脚本与包为本项目自研；ImmortalWrt / OpenWrt 及原厂组件遵循各自许可。
-- 原厂 vendorroot 不在本仓库分发，使用方需自行从合法来源获取；现成 kernel 放在 `blobs/` 中按 PON 模式与 rootfs 关联。
+- 原厂 vendorroot 以 `blobs/vendorroot-xg040g.tar.gz` 随本仓库分发；现成 kernel 放在 `blobs/` 中按 PON 模式与 rootfs 关联。

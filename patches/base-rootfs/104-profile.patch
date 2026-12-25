@@ -28,7 +28,7 @@
 -EOF
 -fi
 -
--export PATH="%PATH%"
+-export PATH="/usr/sbin:/usr/bin:/sbin:/bin"
 -HOME=$(grep -E "^${USER:-root}:" /etc/passwd | cut -d ":" -f 6)
 -HOME=${HOME:-/root}
 -export HOME
