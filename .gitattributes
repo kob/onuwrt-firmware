@@ -2,4 +2,6 @@
 *.sh text eol=lf
 *.patch text eol=lf
 *.py text eol=lf
-
+*.tar.gz binary
+*.ko binary
+files/lib/modules/** binary

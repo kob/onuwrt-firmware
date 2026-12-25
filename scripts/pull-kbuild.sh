@@ -32,6 +32,12 @@ curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
     "https://api.github.com/repos/${GH_REPO}/releases/assets/${ASSET_ID}"
 echo "$SHA  $OUT/$KBUILD_MODULE" | sha256sum -c -
 
+# 注入本仓库 files/lib/modules/6.6.23（设备厂商 6.6.23 内核 ABI 对齐的 ko 包），
+# 并清掉底座 rootfs 里上游 6.12 kmod，避免混入不兼容 vermagic。
+MODSRC="$FW/files/lib/modules/6.6.23"
+[ -d "$MODSRC" ] || { echo "ERROR: 缺少内核模块目录: $MODSRC"; exit 1; }
+rm -rf "$R/lib/modules"/6.*
 mkdir -p "$R/lib/modules/6.6.23"
+cp -a "$MODSRC/." "$R/lib/modules/6.6.23/"
 cp -f "$OUT/$KBUILD_MODULE" "$R/lib/modules/6.6.23/$KBUILD_MODULE"
-echo "=== 模块已注入 $R/lib/modules/6.6.23/$KBUILD_MODULE ==="
+echo "=== 内核模块已注入 $R/lib/modules/6.6.23（$(ls "$R/lib/modules/6.6.23"/*.ko | wc -l) 个 ko） ==="

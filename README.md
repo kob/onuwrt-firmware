@@ -2,7 +2,7 @@
 
 XG-040G 光猫（Airoha AN7581 / EN7581，arm64）的 **整合构建源**：
 取官方 ImmortalWrt 编译出的底座 rootfs（[`onuwrt-baserootfs`](https://github.com/kob/onuwrt-baserootfs)），
-叠加原厂 vendorroot（约 107M，不入 git）、自研 ONU 包与 vendorroot 适配补丁，
+叠加原厂 vendorroot（约 107M，随本仓 `blobs/` 分发）、自研 ONU 包与 vendorroot 适配补丁，
 经 XBuild 分层装配后生成可直接刷入的镜像（XGPON / EPON 双变体的 rootfs 与 mainimg）。
 
 ## 三仓关系
@@ -26,14 +26,14 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 | `base.lock` | 锁定的底座版本：`BASE_VERSION`、`BASE_REPO`、`BASE_ROOTFS_NAME`、`BASE_ROOTFS_SHA256` |
 | `kbuild.lock` | 锁定的外编模块来源：`KBUILD_REPO`、`KBUILD_RELEASE`、`KBUILD_MODULE`、`KBUILD_MODULE_SHA256` |
 | `scripts/pull-base.sh` | 拉取并校验底座 rootfs（`release` 或 `local <tar.gz>`）；支持 `BASE_VERSION_OVERRIDE` |
-| `scripts/pull-kbuild.sh` | 拉取并校验外编 `.ko`，注入 `image/base-artifact/rootfs/lib/modules/6.6.23/`；支持 `KBUILD_RELEASE_OVERRIDE` |
+| `scripts/pull-kbuild.sh` | 拉取并校验外编 `.ko`，连同 `files/lib/modules/6.6.23/` 一起注入 `image/base-artifact/rootfs/lib/modules/6.6.23/`；支持 `KBUILD_RELEASE_OVERRIDE` |
 | `scripts/sync-vendorroot.sh` | 从任意来源目录同步原厂 vendorroot 到 `02-vendorroot/` |
 | `03-custom/packages/` | 自研 OpenWrt 包：`onu-init`、`onu-rpcd`、`luci-app-onu` |
 | `03-custom/xbuild/` | XBuild 交互配置与分层装配逻辑（`Config.in` / `xbuild.py` / `Makefile` / 脚本） |
 | `image/` | 装配、校验、版本戳、squashfs 与 mainimg 脚本 |
-| `blobs/` | 现成 kernel（按 PON 模式：`kernel-xgpon-onu_type62-pool146.img` / `kernel-xepon-onu_type32-pool146.bin`，各 6MB） |
+| `blobs/` | 现成 kernel（按 PON 模式：`kernel-xgpon-onu_type62-pool146.img` / `kernel-xepon-onu_type32-pool146.bin`，各 6MB）；原厂 vendorroot 与 ubi-tools 归档（`vendorroot-xg040g.tar.gz` / `ubi-tools-xg040.tar.gz`） |
 | `patches/vendorroot/` | 对原厂 vendorroot 的 6 个适配补丁 |
-| `02-vendorroot/` | 原厂 vendorroot 工作目录（不入 git，需自行准备） |
+| `02-vendorroot/` | 原厂 vendorroot 工作目录（不入 git，由 `scripts/pull-vendorroot.sh` 从 `blobs/` 解包） |
 | `.github/workflows/build-firmware.yml` | 云端构建、上传 artifact、发布 Release |
 | `.gitattributes` / `.gitignore` | 换行与忽略规则 |
 
@@ -114,20 +114,21 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 
 ### 外部输入（不入 git）
 
-- **vendorroot**（约 107M 原厂文件系统，来自原厂固件/设备）：
-  `bash scripts/sync-vendorroot.sh <来源目录>` 同步到 `02-vendorroot/`。
+- **vendorroot**（约 107M 原厂文件系统，来自原厂固件/设备）：归档已随本仓 `blobs/vendorroot-xg040g.tar.gz` 分发，
+  `bash scripts/pull-vendorroot.sh` 解包到 `02-vendorroot/files/` 并补齐 UBI 工具；如需自行准备可用
+  `bash scripts/sync-vendorroot.sh <来源目录>`。
 - **base rootfs**：
   `bash scripts/pull-base.sh release`（按 `base.lock` 从 `onuwrt-baserootfs` Release 下载并校验），
   或 `bash scripts/pull-base.sh local <base-rootfs-*.tar.gz>`。
 - **外编模块**：
   `bash scripts/pull-kbuild.sh`（按 `kbuild.lock` 从 `onuwrt-kbuild` Release 下载 `nf_tproxy_shim.ko` 并校验 SHA256，
-  注入 `image/base-artifact/rootfs/lib/modules/6.6.23/`）。
+  连同 `files/lib/modules/6.6.23/` 一起注入 `image/base-artifact/rootfs/lib/modules/6.6.23/`）。
 
 ## 本地构建
 
 ```bash
-# 1) 准备 vendorroot（任意来源路径）
-bash scripts/sync-vendorroot.sh /path/to/02-vendorroot
+# 1) 准备 vendorroot（从本仓 blobs 解包）
+bash scripts/pull-vendorroot.sh
 
 # 2) 拉取底座（release 或 local）并校验
 bash scripts/pull-base.sh release
@@ -174,4 +175,4 @@ Actions → **Build XG040 Firmware** → Run workflow：
 ## 许可
 
 - 自研脚本与包为本项目自研；ImmortalWrt / OpenWrt 及原厂组件遵循各自许可。
-- 原厂 vendorroot 不在本仓库分发，使用方需自行从合法来源获取；现成 kernel 放在 `blobs/` 中按 PON 模式与 rootfs 关联。
+- 原厂 vendorroot 以归档形式随本仓库 `blobs/` 分发；现成 kernel 放在 `blobs/` 中按 PON 模式与 rootfs 关联。

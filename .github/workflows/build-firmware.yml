@@ -56,15 +56,12 @@ jobs:
           GH_TOKEN: ${{ secrets.BASE_REPO_TOKEN || secrets.GITHUB_TOKEN }}
           KBUILD_RELEASE_OVERRIDE: ${{ github.event.inputs.kbuild_version || '' }}
 
-      - name: Pull vendorroot blob from base release
+      - name: Extract vendorroot + ubi-tools from repo blobs
         run: |
           bash scripts/pull-vendorroot.sh
           # L2 同步 + L3 根软链需在 prepare 门禁之前完成（prepare 为只读门禁）
           cp -a 02-vendorroot/files/. image/base-artifact/rootfs/vendorroot/
           bash 03-custom/xbuild/ensure-root-symlinks.sh image/base-artifact/rootfs
-        env:
-          GH_TOKEN: ${{ secrets.BASE_REPO_TOKEN || secrets.GITHUB_TOKEN }}
-          BASE_VERSION_OVERRIDE: ${{ github.event.inputs.base_version || '' }}
 
       - name: Build firmware
         run: |
