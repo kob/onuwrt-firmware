@@ -76,6 +76,10 @@ endif
 	@# 删除该 ko 让 secmgr 的 insmod 失败（无副作用），不再加载。
 	@rm -f "$(R)/vendorroot/lib/check_rootkit.ko"
 	@echo "  vendorroot: check_rootkit.ko removed (avoids vendor panic in /opt/upt scan)"
+	@# tproxy/socket 的 ko 依赖 nf_tproxy_shim 先导出 udp4/6_lib_l00kup（需 kallsyms 参数），
+	@# kmodloader 不能传参：移除这几个 modules.d 条目，改由 init.d/onu-nft-extra 早期加载。
+	@for m in nf-socket nf-tproxy nft-socket nft-tproxy; do rm -f "$(R)/etc/modules.d/$$m"; done
+	@echo "  modules.d: nf-socket/nf-tproxy/nft-socket/nft-tproxy removed (loaded by init.d/onu-nft-extra)"
 	@for p in $(foreach v,$(filter CONFIG_PACKAGE_%,$(.VARIABLES)),$(if $(filter y,$($(v))),$(patsubst CONFIG_PACKAGE_%,%,$(v)))); do \
 	    [ -d "$(SDK)/03-custom/packages/$$p/files" ] || continue; \
 	    echo "  L3: install package $$p files -> $(R)"; \

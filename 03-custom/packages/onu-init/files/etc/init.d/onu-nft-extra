@@ -1,0 +1,28 @@
+#!/bin/sh /etc/rc.common
+# onu-nft-extra —— 早期加载 nf_tproxy_shim + tproxy/socket 9 个 ko（tproxy 依赖 shim 先导出 udp4/6_lib_l00kup）
+#
+# 背景：厂商 6.6.23 内核把 __udp4_lib_lookup/__udp6_lib_lookup/udp_table 导出了，
+# 但没有 6 参公开版 udp4_lib_lookup/udp6_lib_lookup，也没编 NF_TPROXY/NF_SOCKET 函数体。
+# 我们的 nf_socket_ipv4/6、nf_tproxy_ipv4/6 引用 udp4/6_lib_l00kup（同长度改名版），
+# 必须由 nf_tproxy_shim.ko 用 insmod 参数（kallsyms 实地址）转出口后才能加载。
+# kmodloader 不能传参，所以 /etc/modules.d 里的 nf-socket/nf-tproxy/nft-socket/nft-tproxy
+# 由本脚本接管（镜像里已移除这几个 modules.d 文件，避免 kmodloader 先加载失败）。
+# 脚本本体：/etc/rc.d/onu_nft_extra.sh
+START=11
+STOP=10
+
+start() {
+	[ -x /etc/rc.d/onu_nft_extra.sh ] && /etc/rc.d/onu_nft_extra.sh
+	return 0
+}
+
+stop() {
+	for m in nft_tproxy nft_socket xt_TPROXY xt_socket nf_tproxy_ipv6 nf_tproxy_ipv4 \
+	         nf_socket_ipv6 nf_socket_ipv4 nf_tproxy_shim; do
+		grep -q "^$m " /proc/modules 2>/dev/null && rmmod "$m" 2>/dev/null
+	done
+	return 0
+}
+
+restart() { stop; start; }
+reload() { start; }

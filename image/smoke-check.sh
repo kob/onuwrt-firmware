@@ -143,10 +143,15 @@ if grepq sbin/xg040-mount-root 'ubiattach'; then
 else
   bad "xg040-mount-root 缺少 ubiattach（会退回 RAM overlay，配置不持久）"
 fi
-if has etc/rc.d/onu_nft_extra.sh && grepq etc/rc.d/onu_nft_extra.sh 'nf_tproxy_shim'; then
-  ok "onu_nft_extra.sh 先载入 nf_tproxy_shim 再载 tproxy/socket ko"
+if has etc/init.d/onu-nft-extra && has etc/rc.d/onu_nft_extra.sh; then
+  ok "init.d/onu-nft-extra 早期加载 nf_tproxy_shim + tproxy/socket ko"
 else
-  warn "onu_nft_extra.sh 缺失或不含 nf_tproxy_shim"
+  bad "init.d/onu-nft-extra 或 /etc/rc.d/onu_nft_extra.sh 缺失"
+fi
+if has etc/modules.d/nf-socket || has etc/modules.d/nf-tproxy || has etc/modules.d/nft-socket || has etc/modules.d/nft-tproxy; then
+  bad "tproxy/socket 的 modules.d 条目仍在（kmodloader 会先加载并报 Unknown symbol udp4_lib_l00kup）"
+else
+  ok "tproxy/socket modules.d 条目已移除（由 onu-nft-extra 加载）"
 fi
 
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
