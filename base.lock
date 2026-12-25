@@ -1,5 +1,7 @@
 # 整合源依赖的底座版本（与 onuwrt-baserootfs 的 Release 对应）
 # 本地构建可直接指向已有 base rootfs；云端按 BASE_VERSION 从 onuwrt-baserootfs Release 拉取并校验
+# 注：upgrade/25.12 分支为 25.12 底座试验线，尚未发布 base-20261225-2512，
+#     故此处继续钉在已验证可用的 24.10 底座；待 25.12 底座构建并发布后再切换。
 BASE_VERSION=base-20261225
 BASE_REPO=https://github.com/kob/onuwrt-baserootfs
 BASE_ROOTFS_NAME=base-rootfs-base-20261225.tar.gz
