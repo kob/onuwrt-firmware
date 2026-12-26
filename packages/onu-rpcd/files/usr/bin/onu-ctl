@@ -2512,6 +2512,8 @@ status)
 	fi
 	_ll=$(cfgget InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid 2>/dev/null | tr -d '\r\n\t ')
 	[ -n "$_ll" ] && echo "  LOID(legal_loid): $_ll"
+	_un_s=$(cfgget InternetGatewayDevice.X_CT-COM_UserInfo.UserName 2>/dev/null | tr -d '\r\n\t ')
+	[ -n "$_un_s" ] && echo "  LOID(认证源 UserName): $_un_s"
 	echo
 	echo "== GEM 流量 =="
 	glrun "$(find_bin ponmgr)" xgpon get gemcnt all 2>/dev/null | head -12 | sed 's/^/  /'
@@ -2930,8 +2932,12 @@ auth_set)
 		# [2026-11-24] 对齐 5855F 原厂链: 唯一持久真源 = reginfo.legal_loid
 		#   libponhwal ponhw_xpon_set_legal_loid -> fhapi_uci_set_config
 		#   -> libsecatapi 加密写 /fhconf/usrconfig_conf(option legal_loid)
+		case "$_l" in loid00000000|LOID00000000|mtk1111|MTK1111) echo "拒绝保存占位 LOID: $_l"; exit 1;; esac
 		cfgset InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid "$_l" 2>&1
-		# fhoam 只在 cfgmgr 启动时读 LOID; 运行态用 oam 命令立即同步
+		# [2026-12-27 实测铁证] fhoam 组 OAM 认证帧的 LOID 真源是
+		#   InternetGatewayDevice.X_CT-COM_UserInfo.UserName (ponhw_get_loidinfo),
+		#   不是驱动 loid0! 只写 legal_loid/loid0 时帧里仍是 loid00000000 -> OLT AuthState:2。
+		cfgset InternetGatewayDevice.X_CT-COM_UserInfo.UserName "$_l" 2>&1
 		glrun /userfs/bin/oamcfgCmd set loid0 "$_l" >/dev/null 2>&1
 		# [2026-11-28] 补 OMCI 侧运行态 + 开机读取源(register_config_ok/loid_info)，
 		#   否则重启后 loid0/omci loid 退回厂商默认 mtk1111，用户观感"LOID 不落盘"。
@@ -2961,6 +2967,7 @@ auth_set)
 		cfgset InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password "$_pw" 2>&1
 		glrun /userfs/bin/oamcfgCmd set loidPasswd0 "$_pw" >/dev/null 2>&1
 		glrun /userfs/bin/omcicfgCmd set loid_password "$_pw" >/dev/null 2>&1
+		cfgset InternetGatewayDevice.X_CT-COM_UserInfo.Password "$_pw" >/dev/null 2>&1
 		_out="$_out Password(legal_password+运行态)"
 	fi
 	if [ -n "$_pl" ]; then
@@ -3244,70 +3251,80 @@ auth_reregister)
 	  #   按 deviceinfo.pon_mode 拉起 (脚本同时回写 /var/loid_info)。
 	  #   ⚠ 绝不能 kill cfgmgr: 当前镜像未装恢复脚本, 杀掉后无法恢复。
 	  _restart_pon_app() {
-	    _rpa=$(_pon_auth_app)
-	    echo "$(_ts)   [应用链] cfgmgr 保持存活, 只重启 $_rpa 本体 (procd 托管)" >> "$_log"
-	    # [2026-12-22 XGPON] 证据日志按模式分开: EPON=fhoam, GPON/XGPON=omci
-	    if [ "$_rpa" = fhomci ]; then _rpa_log=/tmp/omci.log; else _rpa_log=/tmp/fhoam.log; fi
-	    # [2026-12-22 fix] 不能在 kill 前记录行数: fhoam/fhomci 启动会截断重建日志,
-	    #   NR>n 恒空 ⇒ 80s 后必误报未注册。改为 kill 并确认退出后清空日志,
-	    #   之后直接 grep 整个新日志; _rpa_mark=1 仅作为"处于重启窗口"的标志。
-	    _rpa_mark=
-	    # [2026-12-27] 重启前先把新 LOID 写进 OAM 驱动: fhoam 只在启动时读一次驱动 loid0,
-	    #   运行中改驱动或 ubus config_change 均不重读(已实测). 先写驱动再 kill 本体,
-	    #   procd respawn(5s)拉起新 fhoam 即自动携带新 LOID, 无需 cfgmgr 推送也无需重启机器.
-	    _nl=${_rereg_loid:-$_l}
-	    case "$_nl" in ""|UCI_NULL|loid00000000) _nl="" ;; esac
-	    if [ -z "$_nl" ]; then
-	      echo "$(_ts)   [应用链] ✗ 新 LOID 为空或占位值('${_rereg_loid:-$_l}'), 拒绝灌入驱动" >> "$_log"
-	      return 1
-	    fi
-	    glrun /userfs/bin/oamcfgCmd set loid0 "$_nl" >>"$_log" 2>&1
-	    _npw=$(cfgget InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password 2>/dev/null | tr -d '\r\n\t ')
-	    case "$_npw" in ""|UCI_NULL|00000000) ;; *) glrun /userfs/bin/oamcfgCmd set loidPasswd0 "$_npw" >/dev/null 2>&1 ;; esac
-	    glrun /userfs/bin/omcicfgCmd set loid "$_nl" >/dev/null 2>&1
-	    printf "config register 'logic_id'\n\toption value '%s'\n" "$_nl" > /fhconf/register_config_ok 2>/dev/null
-	    cp /fhconf/register_config_ok /var/loid_info 2>/dev/null
-	    sync
-	    _got=$(glrun /userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://' | tr -d '\r\n')
-	    echo "$(_ts)   [应用链] OAM 驱动 loid0 已覆盖: ${_got} (期望 ${_nl})" >> "$_log"
-	    # 原本已 O5 才需要新 OMCI 证据; 首次注册时 O5 一出现即可判成功。
-	    if [ "$_rpa" = fhomci ]; then
-	      _rpa_o5_before=$(glrun "$(find_bin ponmgr)" xgpon get info 2>/dev/null | grep -q 'ONU State: O5' && echo 1 || echo 0)
-	    else
-	      _rpa_o5_before=0
-	    fi
-	    # [2026-12-22 fix2] process_check 看门狗护栏: kill 到新进程起来之间
-	    #   禁止它误判 "no oam and omci" 而整机 reboot。写入时间戳, 180s 自动失效。
-	    date +%s > /tmp/onu_reregister_active 2>/dev/null
-	    # [2026-12-26] 新架构 fhoam/fhomci 由 procd 经 /usr/bin/glibc-run 托管,
-	    #   comm=ld-linux ⇒ killall -9 fhoam 杀不掉, 也不能再用原厂 start_pon_process.sh
-	    #   裸拉(会与 procd respawn 抢实例)。由 onu-pon-chain restart 统一完成:
-	    #   停旧 procd 实例 → 按 /proc/devices 重建 fhdrv 节点 → 按 legal_loid 预置
-	    #   OAM 驱动 loid0 → procd 重新拉起 $_rpa。全程无需整机重启。
-	    : > "$_rpa_log" 2>/dev/null
-	    _rpa_mark=1
-	    /etc/init.d/onu-pon-chain restart >>"$_log" 2>&1
-	    # 等真本体(comm=ld-linux)而非 sh 包装; 最多 60s
-	    _w=0
-	    while [ "$_w" -lt 30 ]; do
-	      _ok=0
-	      for _p in $(proc_pid "$_rpa"); do
-	        case "$(readlink /proc/$_p/exe 2>/dev/null)" in *ld-linux*) _ok=1 ;; esac
-	      done
-	      [ "$_ok" = 1 ] && break
-	      sleep 2; _w=$((_w+1))
-	    done
-	    if proc_alive "$_rpa"; then
-	      rm -f /tmp/onu_reregister_active 2>/dev/null
-	      echo "$(_ts)   [应用链] $_rpa 已重新拉起 (cfgmgr 未重启)" >> "$_log"
-	      return 0
-	    fi
-	    # 拉起失败时保留护栏 180s 后自动失效: 这期间不再整机 reboot,
-	    # 如实让页面报 "业务未就绪", 由用户决定是否手动重启。
-	    echo "$(_ts)   [应用链] ⚠ $_rpa 未能拉起 (看门狗护栏保留至超时)" >> "$_log"
-	    return 1
-	  }
-	  # [2026-12-22] 只认本次重启之后新增的 fhoam 日志, 避免历史成功记录误判。
+    _rpa=$(_pon_auth_app)
+    _rpa_log=/tmp/fhoam.log
+    [ "$_rpa" = fhomci ] && _rpa_log=/tmp/omci.log
+    _nl=${_rereg_loid:-$_l}
+    case "$_nl" in ""|UCI_NULL|loid00000000|LOID00000000|mtk1111|MTK1111) _nl="" ;; esac
+    if [ -z "$_nl" ]; then
+      echo "$(_ts)   [应用链] ✗ 新 LOID 为空或占位值, 拒绝写入认证源" >> "$_log"
+      return 1
+    fi
+    # fhoam 组包真正读 UserName(密码读 Password), 这里清掉占位/旧值并落盘到 cfgmgr
+    cfgset InternetGatewayDevice.X_CT-COM_UserInfo.UserName "$_nl" >>"$_log" 2>&1
+    _npw=$(cfgget InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password 2>/dev/null | tr -d '\r\n\t ')
+    case "$_npw" in ""|UCI_NULL|00000000) ;; *) cfgset InternetGatewayDevice.X_CT-COM_UserInfo.Password "$_npw" >/dev/null 2>&1 ;; esac
+    cfgset InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid "$_nl" >/dev/null 2>&1
+    glrun /userfs/bin/oamcfgCmd set loid0 "$_nl" >/dev/null 2>&1
+    printf "config register 'logic_id'\n\toption value '%s'\n" "$_nl" > /fhconf/register_config_ok 2>/dev/null
+    cp /fhconf/register_config_ok /var/loid_info 2>/dev/null
+    sync
+    _unow=$(cfgget InternetGatewayDevice.X_CT-COM_UserInfo.UserName 2>/dev/null | tr -d '\r\n\t ')
+    echo "$(_ts)   [应用链] 认证源 UserName = $_unow (目标 $_nl)" >> "$_log"
+    [ "$_unow" = "$_nl" ] || return 1
+
+    # 只 kill fhoam 真本体(排除 sh 包装), 由 procd respawn 5s 重拉; 不碰 cfgmgr/ponmgr, 不重启机器
+    date +%s > /tmp/onu_reregister_active 2>/dev/null
+    echo "$(_ts)   [应用链] 仅重启 $_rpa 本体 (procd 托管, 整机与 cfgmgr 保持存活)" >> "$_log"
+    _killed=0
+    for _pf in /proc/[0-9]*/cmdline; do
+      _pp=${_pf#/proc/}; _pp=${_pp%/cmdline}
+      [ "$_pp" = "$$" ] && continue
+      case "$(cat /proc/$_pp/comm 2>/dev/null)" in sh|ash|bash|dash) continue ;; esac
+      case "$(tr '\0' ' ' <"$_pf" 2>/dev/null)" in
+        *bin/$_rpa*)
+          case "$(readlink /proc/$_pp/exe 2>/dev/null)" in
+            *ld-linux*|*$_rpa*) kill -9 "$_pp" 2>/dev/null && _killed=$((_killed+1)) ;;
+          esac ;;
+      esac
+    done
+    # procd respawn 有 5s 延迟, kill 后立即清空日志, 保证后续证据只属于新进程
+    sleep 1
+    : > "$_rpa_log" 2>/dev/null
+    _rpa_o5_before=0
+    _rpa_mark=1
+    _w=0
+    while [ "$_w" -lt 15 ]; do
+      _ok=0
+      for _p in $(proc_pid "bin/$_rpa"); do
+        case "$(readlink /proc/$_p/exe 2>/dev/null)" in *ld-linux*) _ok=1 ;; esac
+      done
+      [ "$_ok" = 1 ] && break
+      sleep 2; _w=$((_w+1))
+    done
+    if [ "$_ok" != 1 ]; then
+      # procd 未重拉(兜底): 用 pon-chain 完整恢复一次
+      echo "$(_ts)   [应用链] procd 未自动重拉 $_rpa, 回退 onu-pon-chain restart" >> "$_log"
+      /etc/init.d/onu-pon-chain restart >>"$_log" 2>&1
+      _w=0
+      while [ "$_w" -lt 15 ]; do
+        _ok=0
+        for _p in $(proc_pid "bin/$_rpa"); do
+          case "$(readlink /proc/$_p/exe 2>/dev/null)" in *ld-linux*) _ok=1 ;; esac
+        done
+        [ "$_ok" = 1 ] && break
+        sleep 2; _w=$((_w+1))
+      done
+    fi
+    rm -f /tmp/onu_reregister_active 2>/dev/null
+    if [ "$_ok" = 1 ]; then
+      echo "$(_ts)   [应用链] $_rpa 已重新拉起 (耗时约 $((_w*2))s, cfgmgr 未重启)" >> "$_log"
+      return 0
+    fi
+    echo "$(_ts)   [应用链] ⚠ $_rpa 未能拉起" >> "$_log"
+    return 1
+  }
+  # [2026-12-22] 只认本次重启之后新增的 fhoam 日志, 避免历史成功记录误判。
 	  _epon_reg_evidence() {
 	    [ -n "${_rpa_mark:-}" ] || return 1
 	    [ -f /tmp/fhoam.log ] || return 1
@@ -3381,7 +3398,7 @@ auth_reregister)
   if [ "${2:-auto}" = "auto" ] && [ -n "$_l" ]; then
     _rereg_fast=1
     _stages="app"
-    echo "$(_ts) LOID [$_l] 已保存 ⇒ 无重启重注册 (写驱动 loid0 + 仅重启 PON 应用本体)" >> "$_log"
+    echo "$(_ts) LOID [$_l] 已保存 ⇒ 无重启重注册 (写认证源 UserName + 仅重启 PON 应用本体)" >> "$_log"
   fi
   for _s in $_stages; do
     case "$_s" in
