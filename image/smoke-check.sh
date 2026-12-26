@@ -184,6 +184,24 @@ else
   ok "tproxy/socket modules.d 条目已移除（由 onu-nft-extra 加载）"
 fi
 
+# 9) PON OAM 认证链：glibc-run + fhdrv 节点 + LOID 预置（2026-12-26 实测三重根因）
+if executable usr/bin/glibc-run && grepq usr/bin/glibc-run 'ld-linux-aarch64.so.1'; then
+  ok "usr/bin/glibc-run 就位（onu-pon-chain/onu-vendor-apps 启动原厂 glibc 二进制）"
+else
+  bad "usr/bin/glibc-run 缺失（fhoam/cfgmgr 以 127 退出，OAM LOID 认证不过）"
+fi
+if grepq etc/init.d/onu-pon-chain 'fhdrv_pon_dev' && grepq etc/init.d/onu-pon-chain '/proc/devices'; then
+  ok "onu-pon-chain 按 /proc/devices 重建 fhdrv 设备节点"
+else
+  bad "onu-pon-chain 缺少 fhdrv 节点重建（Init ioctl ENOENT -> OAM 无收发）"
+fi
+if grepq etc/init.d/onu-pon-chain '/usr/bin/glibc-run /userfs/bin/oamcfgCmd' \
+   && grepq etc/init.d/onu-loid-restore '/usr/bin/glibc-run /userfs/bin/oamcfgCmd'; then
+  ok "LOID 预置/恢复均经 glibc-run 调 oamcfgCmd"
+else
+  bad "LOID 预置/恢复裸调 glibc 程序 oamcfgCmd（loid0 滞留 mtk1111）"
+fi
+
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
 [ "$fail" -eq 0 ] || exit 1
 echo "SMOKE_OK"

@@ -1,0 +1,14 @@
+#!/bin/sh
+# glibc loader wrapper for vendor binaries (5855F / 6.6.23)
+# 原厂 /fhrom/bin、/userfs/bin 程序为 aarch64 glibc；宿主 rootfs 为 musl，
+# 必须经 /opt/vendor/6.6/lib 的 loader 启动，否则报 not found / 127。
+GL_LD=/opt/vendor/6.6/lib/ld-linux-aarch64.so.1
+GL_LIB=/opt/vendor/6.6/lib:/fhrom/lib:/usr/lib:/lib:/lib64
+case "$1" in
+  /vendorroot/*)
+    _rb=${1#/vendorroot}; shift
+    if command -v chroot >/dev/null 2>&1; then exec chroot /vendorroot "$_rb" "$@"; fi
+    ;;
+esac
+if [ -x "$GL_LD" ]; then exec "$GL_LD" --library-path "$GL_LIB" "$@"; fi
+exec "$@"

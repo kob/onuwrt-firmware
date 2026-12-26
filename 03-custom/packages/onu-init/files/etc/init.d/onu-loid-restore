@@ -8,7 +8,7 @@ START=93
 LOID_URI="InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid"
 PWD_URI="InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password"
 
-cfgget() { /fhrom/bin/cfg_cmd get "$1" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n'; }
+cfgget() { /usr/bin/glibc-run /fhrom/bin/cfg_cmd get "$1" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n'; }
 
 set_fac_key() {
 	_f=$1; _k=$2; _v=$3
@@ -35,11 +35,11 @@ start() {
 		sleep 1; _i=$((_i+1))
 	done
 
-	/userfs/bin/oamcfgCmd  set loid0 "$_loid" >/dev/null 2>&1
-	/userfs/bin/omcicfgCmd set loid  "$_loid" >/dev/null 2>&1
+	/usr/bin/glibc-run /userfs/bin/oamcfgCmd  set loid0 "$_loid" >/dev/null 2>&1
+	/usr/bin/glibc-run /userfs/bin/omcicfgCmd set loid  "$_loid" >/dev/null 2>&1
 	[ -n "$_pwd" ] && {
-		/userfs/bin/oamcfgCmd  set loidPasswd0 "$_pwd" >/dev/null 2>&1
-		/userfs/bin/omcicfgCmd set loid_password "$_pwd" >/dev/null 2>&1
+		/usr/bin/glibc-run /userfs/bin/oamcfgCmd  set loidPasswd0 "$_pwd" >/dev/null 2>&1
+		/usr/bin/glibc-run /userfs/bin/omcicfgCmd set loid_password "$_pwd" >/dev/null 2>&1
 	}
 
 	printf "config register 'logic_id'\n\toption value '%s'\n" "$_loid" > /fhconf/register_config_ok
@@ -48,7 +48,7 @@ start() {
 	[ -n "$_pwd" ] && set_fac_key /fhconf/fac_ponmanage_conf logic_password "$_pwd"
 	sync
 
-	_cur=$(/userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
+	_cur=$(/usr/bin/glibc-run /userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
 	logger -t onu-loid-restore "LOID 已恢复: oam=$_cur (期望 $_loid)"
 
 	# 起接口兜底（等价 onu-ctl uplink_up: ANI up + pon_* admin up + ifup wan）

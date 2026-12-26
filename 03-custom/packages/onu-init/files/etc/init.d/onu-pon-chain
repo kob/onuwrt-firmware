@@ -7,7 +7,7 @@
 # 注意 2：fhoam/fhomci 常驻前台，必须交给 procd 托管；在 start_service 里用 `&`
 #         拉起的后台子进程会在 start() 返回时被 procd 清理（此前 fhoam 消失的根因）。
 # 注意 3：本 busybox 的 sleep 不支持小数。
-# LOID/密码由 fhoam 自己从 cfgmgr 读取，这里不做 oamcfgCmd 注入。
+# LOID/密码经 glibc-run 预置到 OAM 驱动（fhoam 只认驱动 loid0，不读 /var/loid_info）。
 START=22
 STOP=10
 USE_PROCD=1
@@ -26,6 +26,15 @@ find_pids() {
 
 start_service() {
     export PATH=/fhrom/fhshell:/userfs/bin:/fhrom/bin:/usr/bin:/bin:/sbin
+    # [2026-12-26] 6.6.23 厂商 HAL 依赖 /dev/fhdrv_* 设备节点；/dev 为 tmpfs，
+    #   开机未跑原厂 fhdrv_*_init.sh 时节点缺失 -> Init ioctl ENOENT -> fhoam OAM framesTx=0
+    #   -> discState=0 -> 真实 LOID 永远认证不过。按 /proc/devices 动态重建。
+    for _dn in fhdrv_pon_dev fhdrv_net_dev fhdrv_kdrv_board pon fhvlanfilter ponvlan epon_mac; do
+        _maj=$(awk -v n="$_dn" '$2==n {print $1}' /proc/devices 2>/dev/null)
+        [ -n "$_maj" ] && { rm -f "/dev/$_dn"; mknod "/dev/$_dn" c "$_maj" 0; chmod 666 "/dev/$_dn"; }
+    done
+    _maj=$(awk '$2=="/dev/xponmap" {print $1}' /proc/devices 2>/dev/null)
+    [ -n "$_maj" ] && { rm -f /dev/xponmap; mknod /dev/xponmap c "$_maj" 0; chmod 666 /dev/xponmap; }
 
     # 1. 等配置服务就绪：cfgmgr 完成标志（对应原版 depends[cfgmgr,logmgr,eventmgr]）
     #    [2026-11-24] 最长等 60s；即使超时，下面的 procd 命令也会继续等 flag，fhoam 绝不早于 cfgmgr 启动
@@ -86,19 +95,19 @@ start_service() {
     #   厂商默认(mtk1111)或空，OLT 侧 LOID 认证不过 -> 不下发业务 VLAN -> 没有 pon_*。
     #   真值源 = cfgmgr 持久层 legal_loid / legal_password。
     if [ "$want" = "fhoam" ] && [ -x /fhrom/bin/cfg_cmd ]; then
-        _cl=$(/fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
-        _cp=$(/fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+        _cl=$(/usr/bin/glibc-run /fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+        _cp=$(/usr/bin/glibc-run /fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
         [ "$_cl" = "UCI_NULL" ] && _cl=""
         [ "$_cp" = "UCI_NULL" ] && _cp=""
         if [ -n "$_cl" ] && echo "$_cl" | grep -q '[^0]'; then
             _i=0
             while [ ! -x /userfs/bin/oamcfgCmd ] && [ $_i -lt 30 ]; do sleep 1; _i=$((_i+1)); done
             if [ -x /userfs/bin/oamcfgCmd ]; then
-                _cur=$(/userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
+                _cur=$(/usr/bin/glibc-run /userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
                 if [ "$_cur" != "$_cl" ]; then
-                    /userfs/bin/oamcfgCmd set loid0 "$_cl" >/dev/null 2>&1
-                    [ -n "$_cp" ] && echo "$_cp" | grep -q '[^0]' && /userfs/bin/oamcfgCmd set loidPasswd0 "$_cp" >/dev/null 2>&1
-                    _now=$(/userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
+                    /usr/bin/glibc-run /userfs/bin/oamcfgCmd set loid0 "$_cl" >/dev/null 2>&1
+                    [ -n "$_cp" ] && echo "$_cp" | grep -q '[^0]' && /usr/bin/glibc-run /userfs/bin/oamcfgCmd set loidPasswd0 "$_cp" >/dev/null 2>&1
+                    _now=$(/usr/bin/glibc-run /userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
                     logger -t onu-pon-chain "LOID 预置 OAM 驱动: $_cur -> $_now (期望 $_cl)"
                 fi
             fi
