@@ -82,6 +82,16 @@ else
   bad "firstboot 仍走 jffs2reset（UBIFS overlay 上会失败）"
 fi
 executable usr/sbin/ubiupdatevol && ok "ubiupdatevol 工具就位" || bad "firstboot 依赖的 ubiupdatevol 缺失"
+if grepq www/luci-static/resources/view/system/flash.js 'rootfs_data /overlay '; then
+  ok "flash.js has_rootfs_data 识别 UBI overlay（恢复出厂设置按钮可见）"
+else
+  bad "flash.js has_rootfs_data 不识别 UBI rootfs_data /overlay（LuCI 会隐藏恢复出厂设置按钮）"
+fi
+if grepq sbin/firstboot '"-r"'; then
+  ok "firstboot 支持 -r 重启（LuCI 恢复出厂后自动重启）"
+else
+  bad "firstboot 忽略 -r（LuCI 恢复出厂后不会自动重启）"
+fi
 if grepq lib/upgrade/platform.sh 'get_image_size'; then
   bad "platform.sh 调用未定义的 get_image_size（本版 OpenWrt common.sh 无此函数）"
 else
