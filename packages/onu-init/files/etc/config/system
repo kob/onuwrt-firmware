@@ -1,7 +1,7 @@
 
 config system
-	option hostname 'ImmortalWrt'
-	option timezone 'UTC'
+	option hostname 'OnuWRT'
+	option timezone 'CST-8'
 	option ttylogin '0'
 	option log_size '128'
 	option urandom_seed '0'

@@ -1,0 +1,84 @@
+#!/bin/sh
+# onu-device-guard — 限制 netifd `config device` 段落的新建与篡改
+# 设计原则（用户定）：
+#   - 只允许 /usr/share/onu/device-baseline.uci 中列出的出厂 config device 段落；
+#   - 非白名单 config device 段落一律删除并记日志；白名单内段落若被改动则恢复出厂值；
+#   - 绝不拦截 config interface 的新建/修改，也不限制 interface 的 option device 选口
+#     （例如新建 wan 选 eth1/eth0.100/br0 等现成内核接口，完全自由）。
+# 调用点：/etc/init.d/network 的 start_service() 与 reload_service()（由构建脚本注入）。
+# 环境变量：UCI_BIN 可覆盖 uci 命令路径（用于测试）。
+
+UCI_BIN="${UCI_BIN:-uci}"
+BASELINE="${ONU_DEVICE_BASELINE:-/usr/share/onu/device-baseline.uci}"
+TAG="onu-device-guard"
+
+[ -r "$BASELINE" ] || exit 0
+command -v "$UCI_BIN" >/dev/null 2>&1 || exit 0
+
+TMPD=$(mktemp -d /tmp/onu-dev-guard.XXXXXX 2>/dev/null) || exit 0
+trap 'rm -rf "$TMPD"' EXIT HUP INT TERM
+
+# 基线文件放进独立 uci 目录供只读查询
+printf 'package network\n\n' > "$TMPD/network"
+cat "$BASELINE" >> "$TMPD/network"
+
+cat > "$TMPD/extract.awk" <<'AWKEOF'
+$0 ~ "^config device " {
+    name = substr($0, length("config device ") + 1)
+    if (substr(name, 1, 1) == q) name = substr(name, 2)
+    if (substr(name, length(name), 1) == q) name = substr(name, 1, length(name) - 1)
+    want = (name == sec) ? 1 : 0
+    next
+}
+/^config / { want = 0 }
+want && /^[[:space:]]*(option|list)[[:space:]]/ { sub(/^[[:space:]]+/, ""); print }
+AWKEOF
+
+# 提取所有 type=device 的 section 名（section 名只含字母数字下划线）
+list_devices() {
+    $UCI_BIN "$@" -q show network 2>/dev/null | sed -n 's/^network\.\([A-Za-z0-9_][A-Za-z0-9_]*\)=device[[:space:]]*$/\1/p' | sort -u
+}
+
+CUR_SECS=$(list_devices)
+BASE_SECS=$(list_devices -c "$TMPD")
+
+changed=0
+touched=""
+
+for s in $CUR_SECS; do
+    if ! echo " $BASE_SECS " | grep -q " $s "; then
+        if $UCI_BIN -q delete "network.$s" 2>/dev/null; then
+            changed=1
+            touched="$touched del:$s"
+        fi
+        continue
+    fi
+    # 白名单内段落：比对规范化 uci show 输出（前缀一致），不同则恢复基线
+    b_cur=$($UCI_BIN -q show "network.$s" 2>/dev/null)
+    b_ref=$($UCI_BIN -c "$TMPD" -q show "network.$s" 2>/dev/null)
+    if [ "$b_cur" != "$b_ref" ]; then
+        $UCI_BIN -q delete "network.$s" 2>/dev/null || true
+        $UCI_BIN -q set "network.$s=device" 2>/dev/null || true
+        $UCI_BIN -c "$TMPD" -q export network 2>/dev/null | awk -v sec="$s" -v q="'" -f "$TMPD/extract.awk" > "$TMPD/opts.txt"
+        : > "$TMPD/cmds"
+        while IFS= read -r line; do
+            kind=${line%% *}
+            rest=${line#* }
+            key=${rest%% *}
+            val=${rest#* }
+            case "$kind" in
+                option) printf 'set network.%s.%s=%s\n' "$s" "$key" "$val" >> "$TMPD/cmds" ;;
+                list)   printf 'add_list network.%s.%s=%s\n' "$s" "$key" "$val" >> "$TMPD/cmds" ;;
+            esac
+        done < "$TMPD/opts.txt"
+        [ ! -s "$TMPD/cmds" ] || $UCI_BIN -q batch < "$TMPD/cmds" || true
+        changed=1
+        touched="$touched reset:$s"
+    fi
+done
+
+if [ "$changed" -eq 1 ]; then
+    $UCI_BIN -q commit network 2>/dev/null || true
+    logger -t "$TAG" "removed/reset unauthorized config device sections:$touched (interface bindings not restricted)"
+fi
+exit 0

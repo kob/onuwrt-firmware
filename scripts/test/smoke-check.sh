@@ -228,6 +228,51 @@ else
   bad "LOID 预置/恢复裸调 glibc 程序 oamcfgCmd（loid0 滞留 mtk1111）"
 fi
 
+
+# OnuWRT 系统加固与溯源门禁（25.12 / 24.10 一致）
+grepv etc/passwd '^telnetadmin:' && grepv etc/shadow '^telnetadmin:' \
+  && ok "无 telnetadmin 后门账户（passwd/shadow 均无）" || bad "仍存在 telnetadmin 账户"
+grepq etc/shadow '^ctuser:\*:' && ok "ctuser 保留且密码锁死" || bad "ctuser 缺失或密码未锁定"
+! has vendorroot/usr/sbin/notelnetd && grepv vendorroot/etc/rc.d/rcS 'notelnetd' && grepv vendorroot/etc/rc.d/rcS ':2323 ' \
+  && ok "2323 免密 telnet 后门 notelnetd 二进制与 rcS 启动项均已移除" || bad "notelnetd 后门残留"
+grepq vendorroot/fhrom/fhshell/telnet_process.sh 'onuwrt-disable-telnet' && ! grepq vendorroot/fhrom/fhshell/telnet_process.sh 'telnetd -L' \
+  && ok "原厂 telnet_process.sh 已置为禁用桩（不启动 23 端口 telnetd）" || bad "telnet_process.sh 未禁用"
+
+grep -qxF "export PS1='\\u@\\h:\\w\\$ '" "$R/etc/profile" && grepq etc/profile 'ENV=/etc/shinit' \
+  && ok "profile 为纯官方无色带路径提示符" || bad "profile PS1 不是标准带路径样式"
+grepv etc/profile 'LD_LIBRARY_PATH' && grepv etc/profile 'export TZ=' \
+  && ok "profile 无全局 LD_LIBRARY_PATH / TZ 污染" || bad "profile 仍有全局 LD_LIBRARY_PATH 或 TZ"
+grepq etc/profile 'PATH="/usr/sbin:/usr/bin:/sbin:/bin:' \
+  && ok "profile PATH 系统目录优先（/sbin/reboot 不被 fhshell 抢占）" || bad "profile PATH 顺序异常"
+
+grepq etc/config/system "option hostname 'OnuWRT'" && grepq etc/config/system "option timezone 'CST-8'" \
+  && ok "主机名 OnuWRT 与时区 CST-8 已统一（config/system）" || bad "system hostname/timezone 不正确"
+
+FWVER=$(cat "$R/etc/xg040-build" 2>/dev/null || true)
+if [ -n "$FWVER" ] && grep -q "^FW_VERSION='${FWVER#OnuWRT }'" "$R/etc/onu-build-info" 2>/dev/null; then
+  ok "onu-build-info 与 xg040-build 版本号一致 ($FWVER)" || true
+else
+  bad "onu-build-info 或 FW_VERSION 缺失/不一致"
+fi
+grepq etc/openwrt_release "DISTRIB_DESCRIPTION='$FWVER'" && ok "openwrt_release DISTRIB_DESCRIPTION 已对齐固件版本" || bad "openwrt_release 未同步固件版本"
+grepq etc/banner "$FWVER" && grepq etc/banner 'Base:' && ok "banner 含固件版本与底座版本" || bad "banner 未含版本信息"
+grepq etc/init.d/onu-version 'cat /etc/xg040-build' && grepv etc/init.d/onu-version '\$STRING' \
+  && ok "onu-version 正确读取版本写入 kmsg/logger" || bad "onu-version 脚本逻辑异常"
+
+executable usr/sbin/onu-device-guard && [ -f "$R/usr/share/onu/device-baseline.uci" ] \
+  && ok "onu-device-guard 与白名单快照就位" || bad "onu-device-guard 或白名单缺失"
+if python3 - "$R/etc/init.d/network" <<'PYEOF'
+import sys
+lines = open(sys.argv[1], encoding="utf-8").read().splitlines()
+n = sum(1 for i, l in enumerate(lines) if l in ("start_service() {", "reload_service() {") and i + 1 < len(lines) and lines[i+1] == "\t/usr/sbin/onu-device-guard")
+sys.exit(0 if n == 2 else 1)
+PYEOF
+then ok "network start_service & reload_service 均已挂入 device guard"; else bad "network init 未正确挂入 device guard"; fi
+if bash "$FW/scripts/test/test-device-guard.sh" >/dev/null 2>&1; then
+  ok "onu-device-guard 模拟 uci 单测通过（禁 config device 新建/篡改，放行 interface 选口）"
+else
+  bad "onu-device-guard 单测失败（运行 scripts/test/test-device-guard.sh 查看详情）"
+fi
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
 [ "$fail" -eq 0 ] || exit 1
 echo "SMOKE_OK"

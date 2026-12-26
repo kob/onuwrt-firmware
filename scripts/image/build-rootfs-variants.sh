@@ -19,9 +19,11 @@ esac
 
 BAK_ONU=$(mktemp "$SDK/out/.onu.variant.XXXXXX")
 BAK_PON=$(mktemp "$SDK/out/.poninfo.variant.XXXXXX")
+BAK_BINFO=$(mktemp "$SDK/out/.binfo.variant.XXXXXX")
+cp -p "$R/etc/onu-build-info" "$BAK_BINFO"
 cp -p "$R/etc/config/onu" "$BAK_ONU"
 cp -p "$R/vendorroot/fhconf/poninfo" "$BAK_PON"
-trap 'cp -p "$BAK_ONU" "$R/etc/config/onu"; cp -p "$BAK_PON" "$R/vendorroot/fhconf/poninfo"; rm -f "$BAK_ONU" "$BAK_PON"' EXIT
+trap 'cp -p "$BAK_ONU" "$R/etc/config/onu"; cp -p "$BAK_PON" "$R/vendorroot/fhconf/poninfo"; cp -p "$BAK_BINFO" "$R/etc/onu-build-info"; rm -f "$BAK_ONU" "$BAK_PON" "$BAK_BINFO"' EXIT
 
 build() {
     mode="$1"; pm="$2"; out="$ART/rootfs-ponfix-$mode.sqfs"
@@ -29,6 +31,7 @@ build() {
     sed "/config key 'pon_mode'/,/^\$/ s/option value '[0-9]*'/option value '$pm'/" "$BAK_PON" > "$R/vendorroot/fhconf/poninfo"
     touch -r "$BAK_ONU" "$R/etc/config/onu"
     touch -r "$BAK_PON" "$R/vendorroot/fhconf/poninfo"
+    sed -i "s/^PON_VARIANT=.*/PON_VARIANT='$mode'/" "$R/etc/onu-build-info"
     rm -f "$out"
     mksquashfs "$R" "$out" -comp xz -b 131072 -all-root -noappend -mkfs-time 0 -quiet
     echo "$out size=$(stat -c%s "$out") md5=$(md5sum "$out" | cut -d' ' -f1)"

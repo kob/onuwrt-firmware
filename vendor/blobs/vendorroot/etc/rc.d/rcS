@@ -23,7 +23,6 @@ if [ "$dir_property" != "(0777/drwxrwxrwx)" ]; then
     mount -o remount,ro /fhdata
 fi
 
-
 export TZ=CST-8
 echo "CST-8" > /tmp/TZ
 
@@ -47,7 +46,6 @@ insmod /lib/modules/`uname -r`/kernel/net/sched/act_bpf.ko
 #lan-lan isolate
 #secfunc
 insmod /fhrom/lib/securityfunc.ko
-
 
 #产测分区初始化
 /fhrom/fhshell/fhdata_init.sh
@@ -83,13 +81,6 @@ if [ ! -d /sys/class/gpio/gpio38 ]; then
 fi
 echo out > /sys/class/gpio/gpio38/direction 2>/dev/null
 echo 0 > /sys/class/gpio/gpio38/value 2>/dev/null
-
-# [xg040-notelnetd] passwordless telnet console on 2323 (lab access, no auth)
-if [ -x /usr/sbin/notelnetd ]; then
-    if ! netstat -lnt 2>/dev/null | grep -q ':2323 '; then
-        /usr/sbin/notelnetd 2323 >/dev/null 2>&1 &
-    fi
-fi
 
 # [xg040 8811] 实板 2.5G PHY 为 Airoha EN8811H (MDIO 15, ID 0x03A2A411),
 #   不是 GPY211(phy7 读全 0 / phy9 是其他 PHY), 不再做 GPY211 寄存器配置。
@@ -196,5 +187,4 @@ sys modifybit 0x1fb51e00 22 1
 
 # init fiberhome app
 sysmgr >/dev/null 2>&1 &
-
 

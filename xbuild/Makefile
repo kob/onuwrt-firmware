@@ -92,6 +92,8 @@ endif
 	    echo "  packages: overlay packages/$$p/files -> $(R)"; \
 	    cp -a "$(SDK)/packages/$$p/files/." "$(R)/"; \
 	done
+	@echo "  harden: telnetadmin cleanup, device guard baseline & network hook"
+	@ROOTFS_DIR="$(R)" bash $(SROOT)/harden-system-config.sh
 	@for t in ubiattach ubiformat ubimkvol; do \
 	    [ -x "$(R)/usr/sbin/$$t" ] || { echo "ERROR: UBI tool missing: $$t"; exit 1; }; \
 	done

