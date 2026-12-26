@@ -273,6 +273,17 @@ if bash "$FW/scripts/test/test-device-guard.sh" >/dev/null 2>&1; then
 else
   bad "onu-device-guard 单测失败（运行 scripts/test/test-device-guard.sh 查看详情）"
 fi
+
+# sysupgrade stage2 ramfs 修复门禁
+grepv lib/upgrade/platform.sh "wc -c < .image. | tr" \
+  && ok "platform.sh 镜像大小计算不依赖 stage2 缺失的 tr" || bad "platform.sh 仍使用 wc|tr 会在 stage2 失败"
+grepq lib/upgrade/platform.sh '^RAMFS_COPY_BIN=.* /usr/bin/tr"' \
+  && ok "platform.sh RAMFS_COPY_BIN 已包含 /usr/bin/tr" || bad "RAMFS_COPY_BIN 缺少 /usr/bin/tr"
+grepq lib/upgrade/do_stage2 'if ! platform_do_upgrade "$IMAGE"; then' && grepq lib/upgrade/do_stage2 'Upgrade FAILED' \
+  && ok "do_stage2 升级失败时明确报错并停止，不再伪装 Upgrade completed" || bad "do_stage2 未检查 platform_do_upgrade 失败返回值"
+grepq etc/openwrt_release "DISTRIB_ID='OnuWRT'" \
+  && ok "openwrt_release DISTRIB_ID=OnuWRT（LuCI 底栏可区分）" || bad "openwrt_release DISTRIB_ID 未对齐 OnuWRT"
+grepq lib/upgrade/platform.sh "8/1" && ok "platform.sh FIT 头按大端字节精确解析（不依赖未加0x的hex或字节序猜测）" || bad "platform.sh FIT 头解析异常"
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
 [ "$fail" -eq 0 ] || exit 1
 echo "SMOKE_OK"
