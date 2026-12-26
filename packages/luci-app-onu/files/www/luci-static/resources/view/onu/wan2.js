@@ -8,7 +8,6 @@ var callConns = rpc.declare({ object: 'luci.onu', method: 'getWanConns', expect:
 var callSet = rpc.declare({ object: 'luci.onu', method: 'setWanConn', params: [ 'conn', 'key', 'value' ] });
 var callAdd = rpc.declare({ object: 'luci.onu', method: 'addWanConn', params: [ 'kind', 'fields' ] });
 var callDel = rpc.declare({ object: 'luci.onu', method: 'delWanConn', params: [ 'conn' ] });
-var callReboot = rpc.declare({ object: 'luci.onu', method: 'rebootNow', params: [ 'delay' ] });
 var callRedial = rpc.declare({ object: 'luci.onu', method: 'wanRedial' });
 
 // 断开/连接拨号: 直接写原厂模型 Enable 字段(cfgmgr 会即时停/起 pppoe-start 守护)
@@ -405,12 +404,6 @@ return view.extend({
 				'数据源为原厂 WAN 数据模型（InternetGatewayDevice.WANDevice.1），与原厂 Web 语义一致：可新建/删除连接，可分别设置封装类型、业务类型、IP 获取方式、VLAN、NAT、MTU、IPv6 与 LAN 端口绑定。',
 				' 保存只写模型；运行时（pppd/udhcpc）沿用缓存配置，改动完全生效需重启设备。'
 			]),
-			common.button('重启设备使配置生效', 'danger', function() {
-				if (!confirm('确认重启设备？')) return;
-				callReboot(3).then(function() {
-					ui.addNotification(null, E('p', {}, [ '设备将在 3 秒后重启' ]), 'info');
-				});
-			}),
 			newCard()
 		];
 

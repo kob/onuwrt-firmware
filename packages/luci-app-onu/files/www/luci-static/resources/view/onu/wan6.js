@@ -14,7 +14,6 @@ var callConns = rpc.declare({ object: 'luci.onu', method: 'getWanConns' });
 var callSet = rpc.declare({ object: 'luci.onu', method: 'setWanConn', params: [ 'conn', 'key', 'value' ] });
 var callAdd = rpc.declare({ object: 'luci.onu', method: 'addWanConn', params: [ 'kind', 'fields' ] });
 var callDel = rpc.declare({ object: 'luci.onu', method: 'delWanConn', params: [ 'conn' ] });
-var callReboot = rpc.declare({ object: 'luci.onu', method: 'rebootNow', params: [ 'delay' ] });
 var callRedial = rpc.declare({ object: 'luci.onu', method: 'wanRedial' });
 
 // 断开/连接拨号: 只停/起原厂 pppoe-start+pppd 会话 (模型 Enable 与 veip VLAN 接口保留)
@@ -437,12 +436,6 @@ return view.extend({
 				E('br'),
 				'各连接与新建表单默认折叠，点击标题行展开后显示全部参数。'
 			]),
-			common.button('重启设备使配置生效', 'danger', function() {
-				if (!confirm('确认重启设备？')) return;
-				callReboot(3).then(function() {
-					ui.addNotification(null, E('p', {}, [ '设备将在 3 秒后重启' ]), 'info');
-				});
-			}),
 			newCard()
 		];
 

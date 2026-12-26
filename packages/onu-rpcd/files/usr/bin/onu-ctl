@@ -2968,6 +2968,8 @@ auth_set)
 		glrun /userfs/bin/oamcfgCmd set loidPasswd0 "$_pw" >/dev/null 2>&1
 		glrun /userfs/bin/omcicfgCmd set loid_password "$_pw" >/dev/null 2>&1
 		cfgset InternetGatewayDevice.X_CT-COM_UserInfo.Password "$_pw" >/dev/null 2>&1
+		# [2026-12-27 反汇编实证] ponhw_get_loid_password(attr 5) 读的是 UserId(非 Password)，写入 buf+0x19 最长 12/13 字符
+		cfgset InternetGatewayDevice.X_CT-COM_UserInfo.UserId "$_pw" >/dev/null 2>&1
 		_out="$_out Password(legal_password+运行态)"
 	fi
 	if [ -n "$_pl" ]; then
@@ -3263,7 +3265,7 @@ auth_reregister)
     # fhoam 组包真正读 UserName(密码读 Password), 这里清掉占位/旧值并落盘到 cfgmgr
     cfgset InternetGatewayDevice.X_CT-COM_UserInfo.UserName "$_nl" >>"$_log" 2>&1
     _npw=$(cfgget InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password 2>/dev/null | tr -d '\r\n\t ')
-    case "$_npw" in ""|UCI_NULL|00000000) ;; *) cfgset InternetGatewayDevice.X_CT-COM_UserInfo.Password "$_npw" >/dev/null 2>&1 ;; esac
+    case "$_npw" in ""|UCI_NULL|00000000) ;; *) cfgset InternetGatewayDevice.X_CT-COM_UserInfo.Password "$_npw" >/dev/null 2>&1; cfgset InternetGatewayDevice.X_CT-COM_UserInfo.UserId "$_npw" >/dev/null 2>&1 ;; esac
     cfgset InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid "$_nl" >/dev/null 2>&1
     glrun /userfs/bin/oamcfgCmd set loid0 "$_nl" >/dev/null 2>&1
     printf "config register 'logic_id'\n\toption value '%s'\n" "$_nl" > /fhconf/register_config_ok 2>/dev/null
@@ -3387,13 +3389,12 @@ auth_reregister)
     soft)   _stages="app" ;;
     app)    _stages="app" ;;
     chain)  _stages="chain" ;;
-    reboot) _stages="reboot" ;;
+    reboot) _stages="app" ;;   # [2026-12-27] 重新注册彻底禁用整机重启档
     *)      _stages="app" ;;
   esac
-  # [2026-12-27 撤销 12-23 fix5] 实测证明 12-23 结论错误: fhoam 启动时只读一次 OAM 驱动 loid0
-  #   并缓存, 与 cfgmgr 是否推送无关(kill -9 后 procd 重拉, 驱动里预写的 LOID 保持不变并被使用)。
-  #   因此 auto+LOID 只需: 预写驱动 loid0 → 重启 fhoam 本体(procd 自动重拉) → 新 LOID 重新认证,
-  #   全程不重启整机。12-23 的 auto⇒reboot 正是"填 LOID 保存就整机重启"的直接根因。
+  # [2026-12-27 实证] fhoam/fhomci 的 LOID(Logical SN) 真源 = cfgmgr X_CT-COM_UserInfo.UserName,
+  #   密码真源 = UserId(ponhw_get_loid_password)。先写 UserName/UserId 清占位, 再只 kill fhoam/fhomci
+  #   真本体由 procd respawn 拉起即可重新认证, 全程不重启整机。
   _rereg_fast=0
   if [ "${2:-auto}" = "auto" ] && [ -n "$_l" ]; then
     _rereg_fast=1
@@ -3425,18 +3426,10 @@ auth_reregister)
         sleep 3
         _uplink_bringup ;;
       reboot)
-        if [ -n "$ONU_REREG_NO_REBOOT" ]; then
-          echo "$(_ts) [reboot] 兜底重启已关闭 (ONU_REREG_NO_REBOOT=1), 跳过" >> "$_log"
-          continue
-        fi
-        # [2026-09-26 z45] ⛔ NEED_REBOOT_CONFIRM 弹窗机制废除(用户定案: 初始状态填 LOID
-        #   要尽快完成注册, 弹窗只会把注册卡在半路)。显式 reboot 档 = 调用即意图 ⇒ 直接重启;
-        #   auto+LOID 的兜底重启在流程末尾(同样不再弹窗)。
-        #   /configs/onu_need_reboot 从此不再写出 ⇒ 前端轮询标记的弹窗逻辑成死路径(无害)。
-        sync
-        echo "$(_ts) [reboot] 整机重启重拉 (3s 后执行; 新 LOID 已记为 applied, 重启后开机注册生效) ..." >> "$_log"
-        ( sleep 3; reboot ) >/dev/null 2>&1 &
-        exit 0 ;;
+        # [2026-12-27] 彻底移除重新注册里的整机重启分支（LuCI 按钮或命令行均不再触发 reboot）
+        echo "$(_ts) [reboot] 整机重启档已禁用, 改走无重启 PON 应用重拉" >> "$_log"
+        _restart_pon_app >>"$_log" 2>&1 || true
+        _uplink_bringup ;;
     esac
     _wreg_n=12
     [ "$_rereg_fast" = 1 ] && _wreg_n=20   # 无重启路径多等一轮 (80s), 成功即止

@@ -743,7 +743,8 @@ methods.setAuth = {
 }
 
 methods.authReregister = {
-	call = function() return { output = ctl("auth_reregister") } end
+	-- [2026-12-27] 认证页「重新注册」按钮固定走 app 无重启档, 后端不接受也不传递 reboot
+	call = function() return { output = ctl("auth_reregister", "app") } end
 }
 
 methods.getAuthLog = {
