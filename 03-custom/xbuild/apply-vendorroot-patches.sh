@@ -3,12 +3,12 @@
 # 目标：staging rootfs 的 /vendorroot（或 --source 时的 02-vendorroot/files）
 # 补丁路径 a/package/onu-vendor-root/files/<rel> -> 在 vendorroot 根下用 -p5 落地 <rel>
 # 注意：git mv 后 git diff 生成的 5 个 "deleted file" patch 是移动痕迹，不是内容补丁，
-#       本脚本自动跳过（详见 04-patches/vendorroot/README.md）。
+#       本脚本自动跳过（详见 patches/vendorroot/README.md）。
 set -e
 XB=$(cd "$(dirname "$0")" && pwd)
 SDK=$(cd "$XB/../.." && pwd)
 CFG=${XBUILD_CONFIG:-$SDK/xbuild.config}
-PDIR="$SDK/04-patches/vendorroot"
+PDIR="$SDK/patches/vendorroot"
 DRY=0
 TARGET=""
 while [ $# -gt 0 ]; do
@@ -24,9 +24,10 @@ if [ -z "$TARGET" ]; then
 fi
 [ -d "$TARGET" ] || { echo "ERROR: vendorroot target missing: $TARGET"; exit 1; }
 
-pass=0; skip=0; fail=0
+pass=0; skip=0; fail=0; total=0
 for p in "$PDIR"/*.patch; do
     [ -f "$p" ] || continue
+    total=$((total+1))
     name=$(basename "$p")
     if grep -q '^+++ /dev/null' "$p"; then
         echo "  SKIP $name (git-move deletion artifact, no content change)"
@@ -46,5 +47,6 @@ for p in "$PDIR"/*.patch; do
         fail=$((fail+1))
     fi
 done
-echo "[xbuild] vendorroot patches: pass=$pass skip=$skip fail=$fail"
+echo "[xbuild] vendorroot patches: total=$total pass=$pass skip=$skip fail=$fail"
+[ "$total" -gt 0 ] || { echo "ERROR: $PDIR 未匹配到任何 .patch" >&2; exit 1; }
 [ "$fail" -eq 0 ]

@@ -1,5 +1,5 @@
 # XBuild — OpenWrt-style orchestrator for the 4-layer XG-040G SDK
-# 用法：./xbuild.sh menuconfig | prepare | apply-patches | compile | install | image | shell | info
+# 用法：./xbuild.sh menuconfig | prepare | compile | install | image | shell | info
 # 所有可选项来自 Config.in -> xbuild.config；新增层/包/补丁无需改此文件。
 
 XB  := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
@@ -13,7 +13,7 @@ export SDK XB IMG
 R := $(SDK)/$(CONFIG_L1_ARTIFACT)
 VARIANT := $(if $(CONFIG_PON_VARIANT_XGPON),xgpon,$(if $(CONFIG_PON_VARIANT_XEPON),xepon,both))
 
-.PHONY: all menuconfig oldconfig info prepare apply-patches compile install image mainimg flash cloud shell clean distclean
+.PHONY: all menuconfig oldconfig info prepare compile install image mainimg flash cloud shell clean distclean
 
 all: prepare compile install image
 
@@ -29,33 +29,16 @@ info:
 
 ## prepare: 只做校验/门禁，不改动 L1/L2 源文件
 prepare:
-	@echo "=== [prepare] L4 patch verify + layer gates ==="
+	@echo "=== [prepare] vendorroot patch verify + layer gates ==="
 	@[ -d "$(R)" ] || { echo "ERROR: staging rootfs missing: $(R)"; exit 1; }
-ifeq ($(CONFIG_PATCH_VERIFY),y)
-	@bash $(IMG)/verify-patches.sh || { echo "WARN: immortalwrt patch drift (see above; VERIFY_STRICT=1 to abort)"; }
 ifeq ($(CONFIG_PATCH_VENDORROOT),y)
 	@bash $(XB)/apply-vendorroot-patches.sh --dry-run --source || { echo "WARN: vendorroot patch drift"; }
-endif
 endif
 	@for p in $(foreach v,$(filter CONFIG_PACKAGE_%,$(.VARIABLES)),$(if $(filter y,$($(v))),$(patsubst CONFIG_PACKAGE_%,%,$(v)))); do \
 	    [ -d "$(SDK)/03-custom/packages/$$p" ] || { echo "ERROR: selected package missing: $$p"; exit 1; }; \
 	    echo "  OK package $$p"; \
 	done
 	@bash $(XB)/ensure-root-symlinks.sh --check-only "$(R)"
-
-## apply-patches: 显式重放 L4 补丁（默认不自动执行，避免误刷主线包）
-apply-patches:
-	@echo "=== [apply-patches] L4 ==="
-ifeq ($(CONFIG_PATCH_IMMORTALWRT),y)
-	@bash $(IMG)/apply-patches.sh
-else
-	@echo "  SKIP immortalwrt patches (CONFIG_PATCH_IMMORTALWRT=n)"
-endif
-ifeq ($(CONFIG_PATCH_VENDORROOT),y)
-	@bash $(XB)/apply-vendorroot-patches.sh "$(R)/vendorroot"
-else
-	@echo "  SKIP vendorroot patches (CONFIG_PATCH_VENDORROOT=n)"
-endif
 
 ## compile: 装配 rootfs staging（底座修整 + L2 同步 + L3 软链 + 门禁）
 compile:
@@ -86,6 +69,11 @@ endif
 	@# kmodloader 不能传参：移除这几个 modules.d 条目，改由 init.d/onu-nft-extra 早期加载。
 	@for m in nf-socket nf-tproxy nft-socket nft-tproxy; do rm -f "$(R)/etc/modules.d/$$m"; done
 	@echo "  modules.d: nf-socket/nf-tproxy/nft-socket/nft-tproxy removed (loaded by init.d/onu-nft-extra)"
+	@# 挂载统一走 OpenWrt block-mount（10-mount + S11fstab），文件系统 ko 由原厂 chroot 链加载；
+	@# 删除底座非标准直挂脚本，避免与 block hotplug 抢挂载/重复挂载。
+	@rm -f "$(R)/etc/hotplug.d/block/15-automount"
+	@echo "  mount: legacy 15-automount removed (keep block-mount 10-mount + fstab)"
+	@rm -f "$(R)/etc/rc.d/S11onu-nft-extra" "$(R)/etc/rc.d/K10onu-nft-extra"
 	@for p in $(foreach v,$(filter CONFIG_PACKAGE_%,$(.VARIABLES)),$(if $(filter y,$($(v))),$(patsubst CONFIG_PACKAGE_%,%,$(v)))); do \
 	    [ -d "$(SDK)/03-custom/packages/$$p/files" ] || continue; \
 	    echo "  L3: install package $$p files -> $(R)"; \
@@ -100,9 +88,7 @@ endif
 ## install: rc.d 服务链 + 版本戳（在 mksquashfs 之前）
 install:
 	@echo "=== [install] rc.d + version ==="
-	@if [ -d "$${RC_LINK_SRC:-$(SDK)/package/onu-vendor-blob-base/files/etc/rc.d}" ]; then \
-	    ROOTFS_DIR="$(R)" bash $(IMG)/ensure-rc-links.sh; \
-	  else echo "  SKIP ensure-rc-links.sh (cloud-only authority source absent; staging rc.d already populated)"; fi
+	@echo "  rc.d: generate service links from init.d START/STOP (auto-rc-links.sh)"
 	@ROOTFS_DIR="$(R)" bash $(IMG)/auto-rc-links.sh
 	@ROOTFS_DIR="$(R)" MODEL="$(or $(MODEL),xg040g)" bash $(IMG)/gen-version.sh
 

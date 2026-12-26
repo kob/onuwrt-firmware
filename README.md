@@ -87,7 +87,7 @@ onuwrt-kbuild ──────(Release: kbuild-6.6.23.tar.gz + nf_tproxy_shim.
 `image/` 脚本：
 
 - `build-rootfs-variants.sh`：按模式（`xepon=2` / `xgpon=4`）改 `etc/config/onu` 与 `vendorroot/fhconf/poninfo`，再用 `mksquashfs -comp xz -b 131072 -all-root -noappend -mkfs-time 0` 生成可复现镜像；
-- `ensure-rc-links.sh` / `auto-rc-links.sh`：按 init.d 的 `START=`/`STOP=` 补齐 `/etc/rc.d` 链；
+- `auto-rc-links.sh`：按 init.d 的 `START=`/`STOP=` 补齐 `/etc/rc.d` 链；
 - `gen-version.sh` + `model-version-table.conf`：按型号写 `/etc/xg040-build` 与 `/etc/xg040-cfgver`；
 - `build-image.sh`：mainimg 合成——按 PON 模式取 `blobs/kernel-<mode>`（6MB FIT）+ `rootfs-ponfix-<mode>.sqfs`（4K 对齐后零填充到 40MB 槽），输出 `image/base-artifact/onu-mainimg-40m-<mode>.bin`（48,234,496 B）；
 - `verify-patches.sh`：校验底座源补丁是否仍可贴到官源（委托 `onuwrt-baserootfs` 的 `apply-overlay.sh --check`）。
