@@ -1,0 +1,199 @@
+#!/bin/sh
+
+#描述：厂家提供HTTP和FTP 协议的文件下载/上传测速命令或系统接口
+#接口方式：命令行调用或系统调用
+#接口要求：提供插件可调用的命令或可调用的接口，支持获取测速结果。测速能力分别按不同网关类型的网关达到QoE 测速能力要求，具体见下表。
+#接口参数：时间参数用-C（可选参数），方向参数用-t，发起线程数用-m指定，具体上传下载协议由URI判断：http://、https://、ftp://或者sftp://，不指定上传文件，该文件由厂家生成，下载
+#命令行名称：ct_HTTPTest
+#返回结果：终端打印输出
+#下载:
+#SUCCESS_RATE=100  //下载成功率，（下载成功次数/下载总次数）*100，下载总次数为开启线程数，每个线程尝试下载一次，下载成功次数为下载成功的线程数  单位%
+#DNS_PARSE_TIME=2  //DNS解析时延，解析目标地址所花费的时长，如果下载地址为ip端口，则值为UNKNOWN  单位ms
+#TCP_CONNECT_TIME=2  //TCP连接时延，成功连接的TCP的平均时延  单位ms
+#CONNECT_TIME=3  //连接时长，连接服务器开始到连接成功所花费的时长  单位ms
+#FIRST_PACK_TIME=4  //首包到达时长，从客户端请求资源开始到成功读取资源的第一个字节所花费的时长  单位ms
+#TOTAL_TIME=2  //HTTP下载总时长 单位ms
+#AVGT_SPEED=23  //下行平均速率，（下载总比特数/下载总时长） 单位Mbps
+#REALT_SPEED=6.8|12.9|3.6|4.9|2.0|5.9|3.7|9.5|6.5|7.3|10.3  //每秒下行包流量总和的字符串以|拼接，最多采样20次，每秒采集一次，时间未到20秒的以实际时间为准，超过20秒取前20秒采样率，如果开启多线程测速，则该采样率为多线程测速的采样值的平均数  单位Mbps
+#START_THREADS=10  //并发测速的TCP线程数
+#SUCCESS_THREADS=6  //成功连接的TCP线程数
+#
+#上传:
+#SUCCESS_RATE=100   //上传成功率，（上传成功次数/上传总次数）*100，下载总次数为开启线程数，每个线程尝试下载一次，下载成功次数为下载成功的线程数 单位%
+#DNS_PARSE_TIME=1  //解析时长，解析FTP目标地址所花费的时长，如果上传地址为ip端口，则值为UNKNOWN  单位ms
+#CONNECT_TIME=2  //连接时长，从客户端连接服务器开始到连接成功所花费的时长 单位ms
+#TOTAL_TIME=30  //上传总时长  单位ms
+#AVGT_SPEED=1.23 //上行平均速率，FTP上传总比特数/FTP上传总时长  单位Mbps
+#REALT_SPEED=6.8|12.9|3.6|4.9|2.0|5.9|3.7|9.5|6.5|7.3|10.3  //每秒上行包流量总和的字符串以|拼接，最多采样20次，每秒采集一次，时间未到20秒的以实际时间为准，超过20秒取前20秒采样率，如果开启多线程测速，则该采样率为多线程测速的采样值的平均数  单位Mbps
+#START_THREADS=10  //并发测速的TCP线程数
+#SUCCESS_THREADS=6  //成功连接的TCP线程数
+#
+#例子1：下载测试
+#ct_HTTPTest -C 20 -t download -m 10 http://10.46.50.205:8084/webfs/upload/testfile
+#ct_HTTPTest -C 20 -t download -m 10 ftp://test:test@10.46.51.212/testupload/testdown
+#例子2：上传测试
+#ct_HTTPTest -C 20 -t upload -m 10  http://10.46.50.205:8084/webfs/upload/testfile
+#ct_HTTPTest -C 20 -t upload -m 10 ftp://test:test@10.46.51.212/testupload/testupload
+
+do_usage() {
+    echo "Usage:"
+    echo "    ct_HTTPTest [-C TIME] [-t DIRECTION] [-m THREADS] http:// (https:// ftp:// sftp:// )"
+    echo "Description:"
+    echo "    TIME,	the time of download or upload. default 10s"
+    echo "    DIRECTION,	download or upload. default download"
+	echo "    THREADS,	the num of threads. default 4"
+    exit 0
+}
+
+do_init() {
+	TIME=10
+	DIRECTION="download"
+	THREADS=4
+	FTPMODE="pasv"
+}
+
+if [ $# -eq 0 ]; then #没有参数
+	do_usage
+fi
+
+do_init ;
+TIMEOUT=25
+COUNT=0
+
+while getopts 'C:t:m:s:h' OPT; do
+    case $OPT in
+        C)
+            TIME=$OPTARG;;
+        t)
+            DIRECTION="$OPTARG";;
+        m)
+            THREADS=$OPTARG;;
+		s)
+            FTPMODE=$OPTARG;; #默认为被动模式
+		h)
+            do_usage;;
+        ?)
+           do_usage;;
+    esac
+done
+
+shift $(($OPTIND - 1))  #使用shift进行位移，抹去选项参数
+
+URL=$1
+HTTP=$(echo $URL | grep "^http://")
+HTTPS=$(echo $URL | grep "^https://")
+FTP=$(echo $URL | grep "^ftp://")
+SFTP=$(echo $URL | grep "^sftp://")
+
+if [ -z $HTTP ] && [ -z $HTTPS ] && [ -z $FTP ] && [ -z $SFTP ] #判断URL的合法性
+then
+	echo "URL is invalid."
+	do_usage ;#不包含
+else
+	if [ $DIRECTION = "download" ]; then
+		/fhrom/bin/httpget -d 0 -C $TIME -m $THREADS $URL
+	elif [ $DIRECTION = "upload" ]; then
+		/fhrom/bin/httpget -d 1 -C $TIME -m $THREADS $URL
+	fi
+fi
+
+TIMEOUT=`expr $TIME + 5 `
+
+while :
+do
+	status=$(uci -c /var/ get httpget_data.FAILURE_CODE.value 2>/dev/null) #判断httpget是否执行完成
+	if [ $status != "START" ] ; then
+	
+		RETURN_CODE=$(uci -c /var/ get httpget_data.RETURN_CODE.value 2>/dev/null)
+		if [ -n "RETURN_CODE" ]; then
+			echo "RETURN_CODE=${RETURN_CODE}"
+		else
+			echo "RETURN_CODE="
+		fi
+		
+		SUCCESS_RATE=$(uci -c /var/ get httpget_data.SUCCESS_RATE.value 2>/dev/null)
+		if [ -n "SUCCESS_RATE" ]; then
+			echo "SUCCESS_RATE=${SUCCESS_RATE}"
+		else
+			echo "SUCCESS_RATE="
+		fi
+		
+		DNS_PARSE_TIME=$(uci -c /var/ get httpget_data.DNS_PARSE_TIME.value 2>/dev/null)
+		if [ -n "DNS_PARSE_TIME" ]; then
+			echo "DNS_PARSE_TIME=${DNS_PARSE_TIME}"
+		else
+			echo "DNS_PARSE_TIME="
+		fi
+		
+		TCP_CONNECT_TIME=$(uci -c /var/ get httpget_data.TCP_CONNECT_TIME.value 2>/dev/null)
+		if [ -n "TCP_CONNECT_TIME" ]; then
+			echo "TCP_CONNECT_TIME=${TCP_CONNECT_TIME}"
+		else
+			echo "TCP_CONNECT_TIME="
+		fi
+		
+		CONNECT_TIME=$(uci -c /var/ get httpget_data.CONNECT_TIME.value 2>/dev/null)
+		if [ -n "CONNECT_TIME" ]; then
+			echo "CONNECT_TIME=${CONNECT_TIME}"
+		else
+			echo "CONNECT_TIME="
+		fi
+		
+		if [ $DIRECTION = "download" ]; then
+			FIRST_PACK_TIME=$(uci -c /var/ get httpget_data.FIRST_PACK_TIME.value 2>/dev/null)
+			if [ -n "FIRST_PACK_TIME" ]; then
+				echo "FIRST_PACK_TIME=${FIRST_PACK_TIME}"
+			else
+				echo "FIRST_PACK_TIME="
+		fi
+		fi
+		
+		TOTAL_TIME=$(uci -c /var/ get httpget_data.TOTAL_TIME.value 2>/dev/null)
+		if [ -n "TOTAL_TIME" ]; then
+			echo "TOTAL_TIME=${TOTAL_TIME}"
+		else
+			echo "TOTAL_TIME="
+		fi
+		
+		AVGT_SPEED=$(uci -c /var/ get httpget_data.AVGT_SPEED.value 2>/dev/null)
+		if [ -n "AVGT_SPEED" ]; then
+			echo "AVGT_SPEED=${AVGT_SPEED}"
+		else
+			echo "AVGT_SPEED="
+		fi
+		
+		REALT_SPEED=$(uci -c /var/ get httpget_data.REALT_SPEED.value 2>/dev/null)
+		if [ -n "REALT_SPEED" ] && [ $REALT_SPEED != "0" ]; then
+			echo "REALT_SPEED=${REALT_SPEED}"
+		else
+			echo "REALT_SPEED="
+		fi
+		
+		START_THREADS=$(uci -c /var/ get httpget_data.START_THREADS.value 2>/dev/null)
+		if [ -n "START_THREADS" ]; then
+			echo "START_THREADS=${START_THREADS}"
+		else
+			echo "START_THREADS="
+		fi
+		
+		SUCCESS_THREADS=$(uci -c /var/ get httpget_data.SUCCESS_THREADS.value 2>/dev/null)
+		if [ -n "SUCCESS_THREADS" ]; then
+			echo "SUCCESS_THREADS=${SUCCESS_THREADS}"
+		else
+			echo "SUCCESS_THREADS="
+		fi
+		
+		break
+	fi
+	
+	sleep 1
+	COUNT=`expr $COUNT + 1 `
+	if [ $COUNT -eq $TIMEOUT ]; then
+		echo "exec timeout"
+		break;
+	fi
+done
+
+
+
+

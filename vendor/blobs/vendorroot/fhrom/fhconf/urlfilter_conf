@@ -1,0 +1,38 @@
+
+config key 'Enable'
+	option value '0'
+	option encryflag '0'
+
+config key 'URL'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'MAC'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'Name'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'BlockedTimes'
+	option value '0'
+	option encryflag '0'
+
+config key 'Mode'
+        option value '0'
+        option encryflag '0'
+
+config key 'URLList'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'WeekDays'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'Time'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+

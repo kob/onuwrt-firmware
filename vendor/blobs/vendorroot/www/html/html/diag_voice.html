@@ -1,0 +1,155 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+            document.write("<script src='..\/js\/diag_voice.js?v="+Math.random()+"'><\/script>");
+        </script>
+    </head>
+    <body class='main_config_body'>
+        <div class="main_header">
+            <p class="main_header_title">语音诊断</p>
+            <p class="main_header_hint" id="main_header_hint"></p>
+        </div>
+        <form id="diagvoice_form">
+            <br/>
+            <br/>
+            <div class="main_content">
+                <div class="main_item" id="line_test_item" style="display:none">
+                    <div class="main_item_name">启动线路测试</div>
+                    <div class="main_item_content">
+                        <input  type='button' class="input_button" onClick='startPing(1,1)' value='线路1测试'>&nbsp;
+                    </div>
+                    <div class="main_item_content line2_item" style="display:none;">
+                        <input  type='button' class="input_button" onClick='startPing(1,2)' value='线路2测试'>&nbsp;
+                    </div>
+                    <div class="main_item_content line3_item" style="display:none;">
+                        <input  type='button' class="input_button" onClick='startPing(1,3)' value='线路3测试'>&nbsp;
+                    </div>
+                    <div class="main_item_content line4_item" style="display:none;">
+                        <input  type='button' class="input_button" onClick='startPing(1,4)' value='线路4测试'>&nbsp;
+                    </div>
+                </div>
+                <div id="resultDiv2" style='display: none'>
+                    <div class="main_item">
+                        <div class="main_item_name">外线电压</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="voice_Voltage" name="voice_Voltage"/>
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">振铃阻抗</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="voice_Resistance" name="voice_Resistance"/>
+                        </div>
+                    </div>
+                </div>
+                <div id='resultDiv1' style='display: none'>
+                    <pre  style="HEIGHT: 50px; width: 600px; font-size: 13px" readonly id="Ping_result_iframe">        
+                    </pre>
+                </div>
+
+                <div class="main_item"><b>线路1</b></div>
+                <div class="main_item">
+                    <div class="main_item_name">呼叫号码</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="voice_number_1"/>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">启用拨号确认</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="voice_number_confirm_1"/>
+                    </div>
+                </div>
+                <div class="main_save">
+                    <input  type='button' onClick='startPing(2,1)' id="voice_test_1" value='模拟主叫通话测试'>
+                </div>
+
+                <div class="main_item line2_item" style="display:none;"><b>线路2</b></div>
+                <div class="main_item line2_item" style="display:none;">
+                    <div class="main_item_name">呼叫号码</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="voice_number_2"/>
+                    </div>
+                </div>
+                <div class="main_item line2_item" style="display:none;">
+                    <div class="main_item_name">启用拨号确认</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="voice_number_confirm_2"/>
+                    </div>
+                </div>
+                <div class="main_save line2_item" style="display:none;">
+                    <input  type='button' onClick='startPing(2,2)' id="voice_test_2" value='模拟主叫通话测试'>
+                </div>
+
+                <div class="main_item line3_item" style="display:none;"><b>线路3</b></div>
+                <div class="main_item line3_item" style="display:none;">
+                    <div class="main_item_name">呼叫号码</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="voice_number_3"/>
+                    </div>
+                </div>
+                <div class="main_item line3_item" style="display:none;">
+                    <div class="main_item_name">启用拨号确认</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="voice_number_confirm_3"/>
+                    </div>
+                </div>
+                <div class="main_save line3_item" style="display:none;">
+                    <input  type='button' onClick='startPing(2,3)' id="voice_test_3" value='模拟主叫通话测试'>
+                </div>
+
+                <div class="main_item line4_item" style="display:none;"><b>线路4</b></div>
+                <div class="main_item line4_item" style="display:none;">
+                    <div class="main_item_name">呼叫号码</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="voice_number_4"/>
+                    </div>
+                </div>
+                <div class="main_item line4_item" style="display:none;">
+                    <div class="main_item_name">启用拨号确认</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="voice_number_confirm_4"/>
+                    </div>
+                </div>
+                <div class="main_save line4_item" style="display:none;">
+                    <input  type='button' onClick='startPing(2,4)' id="voice_test_4" value='模拟主叫通话测试'>
+                </div>
+
+                <br/><br/>
+                <table id='resultDiv4' class="nobordertable" cellpadding="0" cellspacing="0" width='500px' height='280px' style='display: none'>
+                    <tr>
+                        <td width="150"><b>模拟主叫通话测试结果:</b></td>
+                    </tr>        
+                    <tr><td id='voice_result1'>端口空闲</td></tr>
+                    <tr><td id='voice_result2'>摘机</td></tr>
+                    <tr><td id='voice_result3'>放拨号音</td></tr>
+                    <tr><td id='voice_result4'>收号</td></tr>
+                    <tr><td id='voice_result5'>收号完成</td></tr>
+                    <tr><td id='voice_result6'>听回铃音</td></tr>
+                    <tr><td id='voice_result7'>通话状态</td></tr>
+                    <tr><td id='voice_result8'>测试结束</td></tr>    
+                    <tr id='conclusion'>
+                        <td style="color:red;width:150px;">仿真结果:</td>
+                        <td id='voice_Conresult' style="color:red;"></td>
+                    </tr>            
+                    <tr id='failreason'>
+                        <td style="color:red;width:150px;">主叫仿真失败原因:</td>
+                        <td id='voice_reason' style="color:red;"></td>
+                    </tr>            
+                </table>
+                <div id='resultDiv3' style='display: none'>
+                    <pre  style="HEIGHT: 50px; width: 600px; font-size: 13px" readonly id="Conclusion_result_iframe">
+                    </pre>
+                </div>
+                <div id='resultDiv5' style='display: none'>
+                    <p><span style="color:red;">语音未注册上，无法进行模拟主叫通话测试</span></p>
+                </div>    
+            </div>
+        </form>
+    </body>
+</html>

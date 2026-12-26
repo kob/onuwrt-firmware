@@ -1,0 +1,7 @@
+
+config interface 'fileid'
+	option deviceinfo '10gpon'
+
+config interface 'encrymode'
+	option value '2'
+

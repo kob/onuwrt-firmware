@@ -1,0 +1,21 @@
+
+config key 'InternetGatewayDevice_WANDevice_1_WANConnectionDevice_4_WANPPPConnection_1_'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'InternetGatewayDevice_WANDevice_1_WANConnectionDevice_5_WANPPPConnection_1_'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'InternetGatewayDevice_WANDevice_1_WANConnectionDevice_2_WANPPPConnection_1_'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'InternetGatewayDevice_WANDevice_1_WANConnectionDevice_4_WANIPConnection_1_'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'InternetGatewayDevice_WANDevice_1_WANConnectionDevice_6_WANIPConnection_1_'
+	option value 'UCI_NULL'
+	option encryflag '0'
+

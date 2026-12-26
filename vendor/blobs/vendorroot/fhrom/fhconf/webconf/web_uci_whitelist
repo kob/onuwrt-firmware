@@ -1,0 +1,20 @@
+{
+    "0": {
+        "all": [
+            "/var/web_register_file",
+            "/var/web_itms_info"
+        ]
+    },
+    "1":{
+        "all": []
+    },
+    "2":{
+        "all": []
+    },
+    "3":{
+        "all": []
+    },
+    "4":{
+        "all": []
+    }
+}

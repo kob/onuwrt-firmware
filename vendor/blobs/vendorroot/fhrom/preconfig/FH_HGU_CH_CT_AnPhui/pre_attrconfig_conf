@@ -1,0 +1,20 @@
+config interface 'fileid'
+        option deviceinfo 'atos'
+		
+config obj 'InternetGatewayDevice__DeviceInfo__X_CT111COM_Location__'
+        option hide '0'		
+		
+config param 'InternetGatewayDevice__Services__X_CT111COM_IPTV__STBMAC'
+        option key '0'
+		
+config obj 'InternetGatewayDevice__NetMonitorDiagnostics__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__DeviceConfig__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__LANConfigSecurity__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__LANDevice__1__X_CT111COM_LANMAC__'
+        option hide '0'

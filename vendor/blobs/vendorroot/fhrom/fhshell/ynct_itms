@@ -1,0 +1,11 @@
+#!/bin/sh
+
+UserName=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.UserName |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+UserId=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.UserId |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+Result=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.Result |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+Status=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+echo "UserName:$UserName"
+echo "UserId:$UserId"
+echo "Status:$Status"
+echo "Result:$Result"

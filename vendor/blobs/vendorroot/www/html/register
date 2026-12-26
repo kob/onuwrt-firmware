@@ -1,0 +1,380 @@
+#!/bin/sh
+echo -e "Content-type: text/html; charset=utf-8\n\n"
+echo 
+
+area=`uci -c /fhdata get sysinfo_conf.area_code.value`
+operators_code_ex=`uci -c /fhrom/fhconf get fiberweb_conf.operators_code_ex.value 2>/dev/null`
+
+RESULT=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.Result | grep 'value' |cut -d '=' -f 2`	
+SIGNALSTATUS=`cfg_cmd get InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.fiber_state | grep 'value' |cut -d '=' -f 2`
+PONMODE=`cfg_cmd get InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.WANAccessType | grep 'value' |cut -d '=' -f 2`
+EPONPOWER=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_EponInterfaceConfig.RXPower | grep 'value' |cut -d '=' -f 2`
+GPONPOWER=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.RXPower | grep 'value' |cut -d '=' -f 2`
+STATUS=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.Status | grep 'value' |cut -d '=' -f 2`
+EXISTS_INST=0
+USERLOID=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.UserName | grep 'value' |cut -d '=' -f 2`	
+USERID=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.UserId | grep 'value' |cut -d '=' -f 2`	
+JLMM_STR=`echo bkU3akElNW0K | openssl base64 -d`
+if [ "$area" == "Jilin" ]; then	
+	get_str=
+	TELEPASSWD=`cfg_cmd get InternetGatewayDevice.DeviceInfo.X_CT-COM_TeleComAccount.Password | grep 'value' |cut -d '=' -f 2  | sed 's/&$//'`
+	TELEPASSWD=`echo "$TELEPASSWD" | sed 's/!/321telecomadmin123/g'`
+	TELEPASSWD=`echo "$TELEPASSWD" | sed 's/#/321useradmin123/g'`
+	calWanParameterIndex()
+	{
+		inst1=${1}
+		inst2=${2}
+		L3Type=${3}
+		Enable_index=`cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.${inst1}.WAN${L3Type}Connection.${inst2}.Enable | grep 'error code' |cut -d '=' -f 2`
+		if [ "$Enable_index" == " -1" ]; then
+		   EXISTS_INST=0
+		else
+			EXISTS_INST=1
+			Name_index=`cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.${inst1}.WAN${L3Type}Connection.${inst2}.Name | grep 'value' |cut -d '=' -f 2`
+			IPv4_index=`cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.${inst1}.WAN${L3Type}Connection.${inst2}.ConnectionStatus | grep 'value' |cut -d '=' -f 2`
+			IPv6_index=`cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.${inst1}.WAN${L3Type}Connection.${inst2}.X_CT-COM_IPv6ConnStatus | grep 'value' |cut -d '=' -f 2`
+		fi
+	}
+	
+	if [ "${REQUEST_METHOD}" == "POST" ]; then
+		LINE=`./cgi-bin/getpostdata.cgi $CONTENT_LENGTH`
+		[ "x$LINE" == "x" ] && READERR=1
+		[ "x$LINE" != "x" ] && LINE=`./cgi-bin/urldecode.cgi $LINE`
+		QUERY_STRING=$LINE		
+		if [ "x$QUERY_STRING" != "x" ]; then
+			for paramIndex in 1 2 3 4
+			do
+				CGIParam=`echo "$QUERY_STRING&" | cut -d '&' -f ${paramIndex}`
+				if [ "$CGIParam" == "query" ]; then
+					get_str=1
+				fi	
+				if [ "$CGIParam" == "queryInternet" ]; then
+					get_str=2
+				fi				
+				par=`echo "$CGIParam" | cut -d '=' -f 1`
+				val=`echo "$CGIParam" | cut -d '=' -f 2`
+				if [ -z "$val" ]; then
+					val="NULL"
+				fi
+				if [ "$val" != "" -a -n "$val" ]; then
+					case $par
+					in
+					"username")
+					USER=$val
+					;;
+					"passwd")
+					PASSWORD=$val
+					;;
+					"loid")
+					LOID=$val
+					;;
+					"area")
+					Area=$val
+					;;
+					esac
+				fi
+			done
+		fi
+	elif [ "${REQUEST_METHOD}" == "GET" ]; then
+		if [ -n "$QUERY_STRING" ]; then	
+			for paramIndex in 1 2 3 4
+			do
+				CGIParam=`echo "$QUERY_STRING&" | cut -d '&' -f ${paramIndex}`
+				if [ "$CGIParam" == "query" ]; then
+					get_str=1
+				fi	
+				if [ "$CGIParam" == "queryInternet" ]; then
+					get_str=2
+				fi								
+				par=`echo "$CGIParam" | cut -d '=' -f 1`
+				val=`echo "$CGIParam" | cut -d '=' -f 2`
+				if [ -z "$val" ]; then
+					val="NULL"
+				fi
+				if [ "$val" != "" -a -n "$val" ]; then
+					case $par
+					in
+					"username")
+					USER=$val
+					;;
+					"passwd")
+					PASSWORD=$val
+					;;
+					"loid")
+					LOID=$val
+					;;
+					"area")
+					Area=$val
+					;;
+					esac
+				fi
+			done
+		fi
+	fi
+
+	if [ "$Area" == "JL" -a "$USER" == "telecomadmin" -a "$PASSWORD" == "$JLMM_STR" -a "$LOID" != "" -a "$LOID" != "NULL" ]; then
+		regstatus=11
+		RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.UserName $LOID 2>/dev/null`
+		if [ "$operators_code_ex" != "FTTR_SUB" ]; then
+		RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.Status "99" 2>/dev/null`
+		RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.Result "99" 2>/dev/null`
+                RETURNSTR=`ubus call tr069 register_inform "{'register_username':\"$LOID\", 'register_password':\"\"}" 2>/dev/null`
+		fi
+		iptime1=`cat /proc/uptime | awk '{ print$1}' | cut -d '.' -f 1`
+		echo "iptime1=$iptime1" > /var/iptime
+	elif [ "$Area" == "JL" -a "$USER" == "telecomadmin" -a "$PASSWORD" == "$TELEPASSWD" -a "$get_str" == "1" ]; then
+		if [ "$STATUS" == "1" -o "$STATUS" == "2" -o "$STATUS" == "3" -o "$STATUS" == "4" -o "$STATUS" == "5" ]; then
+			regstatus=22
+		elif [ "$STATUS" == "0" -a "$RESULT" == "99" ]; then
+			regstatus=23
+		elif [ "$STATUS" == "0" -o "$STATUS" == "99" ] && [ "$RESULT" == "0" ]; then
+			regstatus=23
+		elif [ "$STATUS" == "0" -o "$STATUS" == "99" ] && [ "$RESULT" == "1" ]; then
+			regstatus=24		
+		elif [ "$STATUS" == "0" -o "$STATUS" == "99" ] && [ "$RESULT" == "2" ]; then
+			regstatus=22	
+		elif [ "$STATUS" == "99" -a "$RESULT" == "99" ] && [ "$USERLOID" == "" -o "$USERLOID" == "NULL" ]; then
+			regstatus=25	
+		elif [ "$STATUS" == "99" -a "$RESULT" == "99" -a "$USERLOID" != "" -a "$USERLOID" != "NULL" ]; then
+			iptime=0
+			iptime2=`cat /proc/uptime | awk '{ print$1}' | cut -d '.' -f 1`
+			if [ -f /var/iptime ]; then
+				iptime1=`cat "/var/iptime" | grep 'iptime1' |cut -d '=' -f 2`	
+				if [ "$iptime1" != "0" -a "$iptime1" != "" ]; then
+					iptime=`expr $iptime2 - $iptime1`
+				fi
+			fi
+			if [ "$iptime" -gt "600" ]; then
+				regstatus=22
+			else
+				regstatus=23
+			fi
+		else
+			regstatus=22
+		fi
+	elif [ "$Area" == "JL" -a "$USER" == "telecomadmin" -a "$PASSWORD" == "$TELEPASSWD" -a "$get_str" == "2" ]; then
+		INTERNET_wan_str=
+		for inst1 in 1 2 3 4 5 6 7 8; do
+			for inst2 in 1 2; do	
+			    calWanParameterIndex ${inst1} ${inst2} "IP"
+				if [ "1" == "$EXISTS_INST" ]; then
+					CHECKRESULT=`echo "$Name_index" | grep "INTERNET"`	
+					if [ "" != "$CHECKRESULT" ]; then
+						INTERNET_wan_str=${INTERNET_wan_str}"${inst1}&${inst2}&IP&"
+						if [ "$IPv4_index" == "Connected" ] || [ "$IPv6_index" == "Connected" ]; then
+							regstatus=33
+						else
+							regstatus=32
+						fi
+					fi
+				fi		
+			    calWanParameterIndex ${inst1} ${inst2} "PPP"
+				if [ "1" == "$EXISTS_INST" ]; then
+					CHECKRESULT=`echo "$Name_index" | grep "INTERNET"`	
+					if [ "" != "$CHECKRESULT" ]; then
+						INTERNET_wan_str=${INTERNET_wan_str}"${inst1}&${inst2}&PPP&"
+						if [ "$IPv4_index" == "Connected" ] || [ "$IPv6_index" == "Connected" ]; then
+							regstatus=33
+						else
+							regstatus=32
+						fi
+					fi
+				fi	
+			done
+		done
+
+		if [ "$INTERNET_wan_str" == "" ]; then
+			regstatus=31	
+		fi
+	fi
+	if [ "$regstatus" == "11" ]; then	
+		echo "<html><head>
+		<meta http-equiv=\"Content-Type\" content=\"text/html; charset=gb2312\">
+		</head>
+		<body>
+		设置成功
+		</body>
+		</html>"
+	elif [ "$regstatus" == "22" ]; then	
+		echo "<html><head>
+		<meta http-equiv=\"Content-Type\" content=\"text/html; charset=gb2312\">
+		</head>
+		<body>
+		注册失败
+		</body>
+		</html>"
+	elif [ "$regstatus" == "23" ]; then	
+		echo "<html><head>
+		<meta http-equiv=\"Content-Type\" content=\"text/html; charset=gb2312\">
+		</head>
+		<body>
+		注册中
+		</body>
+		</html>"
+	elif [ "$regstatus" == "24" ]; then	
+		echo "<html><head>
+		<meta http-equiv=\"Content-Type\" content=\"text/html; charset=gb2312\">
+		</head>
+		<body>
+		注册成功
+		</body>
+		</html>"
+	elif [ "$regstatus" == "25" ]; then	
+		echo "<html><head>
+		<meta http-equiv=\"Content-Type\" content=\"text/html; charset=gb2312\">
+		</head>
+		<body>
+		未注册
+		</body>
+		</html>"
+	elif [ "$regstatus" == "31" ]; then	
+		echo "<html><head>
+		<meta http-equiv=\"Content-Type\" content=\"text/html; charset=gb2312\">
+		</head>
+		<body>
+		未开通上网业务
+		</body>
+		</html>"
+	elif [ "$regstatus" == "32" ]; then	
+		echo "<html><head>
+		<meta http-equiv=\"Content-Type\" content=\"text/html; charset=gb2312\">
+		</head>
+		<body>
+		正在拨号中
+		</body>
+		</html>"
+	elif [ "$regstatus" == "33" ]; then	
+		echo "<html><head>
+		<meta http-equiv=\"Content-Type\" content=\"text/html; charset=gb2312\">
+		</head>
+		<body>
+		已拨号上网
+		</body>
+		</html>"		
+	else
+		echo "<html><head>
+		<meta http-equiv=\"Content-Type\" content=\"text/html; charset=gb2312\">
+		</head>
+		<body>
+		鉴权失败
+		</body>
+		</html>"		
+	fi
+else
+if [ "${REQUEST_METHOD}" == "POST" ]; then
+	LINE=`./cgi-bin/getpostdata.cgi $CONTENT_LENGTH`
+	[ "x$LINE" == "x" ] && READERR=1
+	[ "x$LINE" != "x" ] && LINE=`./cgi-bin/urldecode.cgi $LINE`
+	QUERY_STRING=$LINE
+	if [ "x$QUERY_STRING" != "x" ]; then
+		for paramIndex in 1 2 3 4
+		do
+			CGIParam=`echo "$QUERY_STRING&" | cut -d '&' -f ${paramIndex}`
+			par=`echo "$CGIParam" | cut -d '=' -f 1`
+			val=`echo "$CGIParam" | cut -d '=' -f 2`
+			if [ -z "$val" ]; then
+				val="NULL"
+			fi
+			if [ "$val" != "" -a -n "$val" ]; then
+				case $par
+				in
+				"UserName")
+				USER=$val
+				;;
+				"UserID")
+				PASSWORD=$val
+				;;
+				esac
+			fi
+		done
+	fi
+elif [ "${REQUEST_METHOD}" == "GET" ]; then
+	if [ -n "$QUERY_STRING" ]; then
+		for paramIndex in 1 2 3 4
+		do
+			CGIParam=`echo "$QUERY_STRING&" | cut -d '&' -f ${paramIndex}`
+			par=`echo "$CGIParam" | cut -d '=' -f 1`
+			val=`echo "$CGIParam" | cut -d '=' -f 2`
+			if [ "$val" != "" ]; then
+				case $par
+				in
+				"UserName")
+				USER=$val
+				;;
+				"UserID")
+				PASSWORD=$val
+				;;
+				esac
+			fi
+		done
+	fi
+fi
+
+
+if [ "$PONMODE" == "GPON" ]; then
+    RPOWER=$GPONPOWER
+else
+    RPOWER=$EPONPOWER
+fi
+
+var1=`echo $RPOWER | awk '{print $0/10000}'`
+var2=`echo $var1 | awk '{print log($0)/log(10)}'`
+RPOWER=`echo $var2 | awk '{print 10*$0}' | cut -d '-' -f 2`
+
+
+if [ "$PONMODE" == "GPON" ]; then
+	a=$RPOWER; b=8.000000; c=28.000000;
+else
+	a=$RPOWER; b=4.000000; c=28.000000;
+fi
+
+
+
+
+float_cmp() 
+{	
+	echo "$1 $2 $3"|awk '	
+	{	 		
+		if ($1 < $2 || $1 > $3) 			
+		{printf "1"}
+		else 			
+		{printf "-1"}		
+	}'
+}
+
+repower=`float_cmp $a $b $c`
+
+
+if [ "$RESULT" == "1" ]; then
+	keyresult=1
+	LOID=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.UserName | grep 'value' |cut -d '=' -f 2`
+	info="烽火光猫：注册失败，之前光猫已经注册！注册账号为 $LOID"
+elif [ "$SIGNALSTATUS" == "0" ]; then
+	keyresult=2
+	info="烽火光猫：注册失败，光猫光纤信号灯不正常！"
+elif [ $repower -eq 1 ];then
+	keyresult=3	
+	info="烽火光猫：注册失败，光猫G/E灯不正常！"	
+elif [ "$USER" == "" -o "$USER" == "NULL" ]; then
+	keyresult=4
+	info="烽火光猫：注册失败，其他错误信息！"
+else
+	keyresult=0
+	info="烽火光猫：注册受理成功，注册中!"
+	RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.UserName $USER 2>/dev/null`
+	RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.UserId "$PASSWORD" 2>/dev/null`
+
+	if [ "$operators_code_ex" != "FTTR_SUB" ]; then
+		RETURNSTR=`ubus call tr069 register_inform "{'register_username':\"$USER\", 'register_password':\"$PASSWORD\"}" 2>/dev/null`
+		RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.Status "99" 2>/dev/null`
+		RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.Result "99" 2>/dev/null`
+	fi
+fi
+
+echo "
+[
+  {\"flag\":\"$keyresult\",
+  \"content\":\"$info\"}
+]"
+
+fi 

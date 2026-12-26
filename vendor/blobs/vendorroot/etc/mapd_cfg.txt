@@ -1,0 +1,1 @@
+/var/mapd_cfg.txt

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/universalService.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form>
+        <label><b>BUCPE预配置信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3" border="1px">
+            <tbody>
+                <tr>
+                    <td width="38%">参数</td>
+                    <td width="62%">预配置值</td>
+                </tr>
+                <tr>
+                    <td>设备UUID</td>
+                    <td id="UUID">--</td>
+                </tr>
+                <tr>
+                    <td>注册ID</td>
+                    <td id="RegID">--</td>
+                </tr>
+                <tr>
+                    <td>管理平台主域名</td>
+                    <td id="MgtURL">--</td>
+                </tr>
+                <tr>
+                    <td>管理平台备用域名</td>
+                    <td id="MgtURLBU">--</td>
+                </tr>
+                <tr>
+                    <td>上报路径(主用)</td>
+                    <td id="ReportURL">--</td>
+                </tr>
+                <tr>
+                    <td>上报路径(备用)</td>
+                    <td id="ReportURLBU">--</td>
+                </tr>
+                <tr>
+                    <td>默认上报周期(min)</td>
+                    <td id="ReportCyc">--</td>
+                </tr>
+                <tr>
+                    <td>默认任务执行周期(h)</td>
+                    <td id="TaskCyc">--</td>
+                </tr>
+                <tr>
+                    <td>主用测速路径前缀</td>
+                    <td id="SpeedURL">--</td>
+                </tr>
+                <tr>
+                    <td>备用测速路径前缀</td>
+                    <td id="SpeedURLBU">--</td>
+                </tr>
+                <tr>
+                    <td>Traceroute测试域名</td>
+                    <td id="TraceURL">--</td>
+                </tr>
+                <tr>
+                    <td>管理平台时间服务</td>
+                    <td id="MgtTime">--</td>
+                </tr>
+            </tbody>
+        </table>
+        <br><br>
+        <label><b>设备信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3" border="1px">
+            <tbody>
+                <tr>
+                    <td width="38%">设备厂商标识</td>
+                    <td width="62%" id='device_vendor'>--</td>
+                </tr>
+                <tr>
+                    <td width="38%">运营商标识</td>
+                    <td width="62%" id='device_operator'>--</td>
+                </tr>
+                <tr>
+                    <td width="38%">设备型号</td>
+                    <td width="62%" id='ModelStr'>--</td>
+                </tr>
+                <tr>
+                    <td>设备序列号</td>
+                    <td id="SerialNum">--</td>
+                </tr>
+                <tr>
+                    <td>软件版本号</td>
+                    <td id="SoftVer">--</td>
+                </tr>
+                <tr>
+                    <td>WAN MAC</td>
+                    <td id="WANMAC">--</td>
+                </tr>
+                <tr>
+                    <td>设备MAC</td>
+                    <td id="DevMAC">--</td>
+                </tr>
+                <tr>
+                    <td>上联口类型</td>
+                    <td id="Uplink">--</td>
+                </tr>
+                <tr>
+                    <td>协议版本</td>
+                    <td id="protocolVer">1.0</td>
+                </tr>
+                <tr>
+                    <td>设备当前时间</td>
+                    <td id="DeviceTime">--</td>
+                </tr>
+                <tr>
+                    <td>上报状态</td>
+                    <td id="informFlag">--</td>
+                </tr>
+            </tbody>
+        </table>
+        <br><br>
+        <label><b>OLT位置信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3" border="1px">
+            <tbody>
+                <tr>
+                    <td width="38%">坐标经度值(度)</td>
+                    <td width="62%" id='oltlongitude'>--</td>
+                </tr>
+                <tr>
+                    <td>坐标纬度值(度)</td>
+                    <td id="oltlatitude">--</td>
+                </tr>
+                <tr>
+                    <td>坐标海拔高度(米)</td>
+                    <td id="oltelevation">--</td>
+                </tr>
+                <tr>
+                    <td>水平误差(米)</td>
+                    <td id="olthorizontalerror">--</td>
+                </tr>
+                <tr>
+                    <td>垂直误差(米)</td>
+                    <td id="oltaltitudeerror">--</td>
+                </tr>
+                <tr>
+                    <td>区域代码</td>
+                    <td id="oltareacode">--</td>
+                </tr>
+                <tr>
+                    <td>测量签名生成时间</td>
+                    <td id="olttimestamp">--</td>
+                </tr>
+                <tr>
+                    <td>测量信息校验码</td>
+                    <td id="oltGISDigest">--</td>
+                </tr>
+                <tr id="oltStatus" style="display:none">
+                    <td>上报状态</td>
+                    <td id="oltinformStatus">--</td>
+                </tr>
+            </tbody>
+        </table>
+        <br><br>
+        <label><b>网关位置信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3" border="1px">
+            <tbody>
+                <tr>
+                    <td width="38%">坐标经度值(度)</td>
+                    <td width="62%" id='gwlongitude'>--</td>
+                </tr>
+                <tr>
+                    <td>坐标纬度值(度)</td>
+                    <td id="gwlatitude">--</td>
+                </tr>
+                <tr>
+                    <td>坐标海拔高度(米)</td>
+                    <td id="gwelevation">--</td>
+                </tr>
+                <tr>
+                    <td>水平误差(米)</td>
+                    <td id="gwhorizontalerror">--</td>
+                </tr>
+                <tr>
+                    <td>垂直误差(米)</td>
+                    <td id="gwaltitudeerror">--</td>
+                </tr>
+                <tr>
+                    <td>区域代码</td>
+                    <td id="gwareacode">--</td>
+                </tr>
+                <tr>
+                    <td>测量签名生成时间</td>
+                    <td id="gwtimestamp">--</td>
+                </tr>
+                <tr>
+                    <td>测量信息校验码</td>
+                    <td id="gwGISDigest">--</td>
+                </tr>
+                <tr id="gateStatus" style="display:none">
+                    <td>上报状态</td>
+                    <td id="gateinformStatus">--</td>
+                </tr>
+            </tbody>
+        </table>
+    </form>
+</body>
+
+</html>

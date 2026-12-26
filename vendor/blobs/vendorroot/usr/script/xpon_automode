@@ -1,0 +1,18 @@
+#!/bin/sh
+### Functions for xpon
+### Define function name start with xpon_*, for example xpon_start_omci
+
+. /usr/script/lib_xpon
+
+PROFILE_CFG=/userfs/profile.cfg
+if [ -f $PROFILE_CFG ] ; then
+    . $PROFILE_CFG
+fi
+
+AUTOMODE=`/userfs/bin/tcapi get XPON_LinkCfg MixAuto`
+
+
+#xgpon<->xepon_asy automode 
+if [ "$AUTOMODE" == "2" ] ;then
+reload $1
+fi

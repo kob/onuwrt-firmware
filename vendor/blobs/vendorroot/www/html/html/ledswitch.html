@@ -1,0 +1,33 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/ledswitch.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">设备指示灯开关配置</p>
+        <p class="main_header_hint">在本页面，您可以设置设备的指示灯开关。</p>
+    </div>
+    <form>
+        <div class="main_content">
+            <div class="main_item">
+                <div class="main_item_name">指示灯控制</div>
+                <div class="main_item_content">
+                    <input type="radio" name="led_switch" id="led_switch" value="ON" /><span i18n="turnon"></span>&nbsp;&nbsp;
+                    <input type="radio" name="led_switch" id="led_switch" value="OFF" /><span i18n="turnoff"></span>
+                </div>
+            </div>
+        </div>
+    </form>
+</body>
+
+</html>

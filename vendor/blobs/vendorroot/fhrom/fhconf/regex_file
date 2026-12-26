@@ -1,0 +1,9 @@
+config key 'filter1'
+	option value '1|0|true|false'
+	option encryflag '0'
+	option type '2'
+	
+config key 'filter2'
+	option value '(0:4294967295]'
+	option encryflag '0'
+	option type '3'

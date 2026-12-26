@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <META http-equiv="pragma" content="no-cache" />
+    <META http-equiv="Content-Language" content="zh-cn">
+    <META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+</head>
+<script type="text/javascript" language="javascript">
+    var upgradeTimer = null;
+    var orgUpgState = "0";
+    var curUpgrade = "0";
+    var isUpdate = 0;
+    function getUpgradeStatus() {
+        $.ajax({
+            url: "./cgi-bin/get_upgrade_status.cgi",
+            method: "GET",
+            dataType: 'json',
+            cache: false,
+            async: false,
+            success: function (data) {
+                if (data && data.upgrade_status) {
+                    curUpgrade = data.upgrade_status;
+                    if (orgUpgState != curUpgrade) {
+                        isUpdate = 1;
+                    }
+                    if (isUpdate == 1 && curUpgrade == "0") {
+                        clearTimeout(upgradeTimer);
+                        showhide();
+                    }
+                }
+            },
+            error: function () {
+                if (isUpdate == 1) {
+                    clearTimeout(upgradeTimer);
+                    showhide();
+                }
+            }
+        });
+    }
+    function formload() {
+        //with ( document.forms[0] )
+        document.getElementById('a').style.display = "";
+        document.getElementById('c').style.display = "";
+        document.getElementById('b').style.display = "none";
+        document.getElementById('d').style.display = "none";
+        upgradeTimer = setInterval("getUpgradeStatus()", 1000);
+    }
+
+    function showhide() {
+        document.getElementById('b').style.display = "";
+        document.getElementById('a').style.display = "none";
+        document.getElementById('c').style.display = "none";
+        document.getElementById('d').style.display = "none";
+        setTimeout("finish()", 1000 * 90);
+    }
+
+    function finish() {
+        document.getElementById('b').style.display = "none";
+        document.getElementById('a').style.display = "none";
+        document.getElementById('c').style.display = "none";
+        document.getElementById('d').style.display = "";
+    }
+</script>
+
+<body onload='formload()'>
+    <form>
+        <div id='a'>
+            <table align=center>
+                <tbody>
+                    <tr>
+                        <td height='80' style='font-size:48px'>终端正在进行版本升级，请勿下电。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <br>
+        </div>
+        <div id='b'>
+            <table align=center>
+                <tbody>
+                    <tr>
+                        <td height='80' style='font-size:48px'>终端正在重启，请稍等。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <br>
+        <div id='d'>
+            <table align=center>
+                <tbody>
+                    <tr>
+                        <td height='80' style='font-size:48px'>终端升级成功，可正常使用业务，谢谢您的耐心等待。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <br>
+        <div id='c'>
+            <table>
+                <tbody>
+                    <tr>
+                        <td>
+                            <font color='red'>提示:</font>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>ITMS平台正在对设备进行远程升级，且系统启动后自动配置业务（10分钟内），请注意以下几点：</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <font size='2'>1、在升级过程中，不要下电。</font>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <font size='2'>2、在升级过程中，不要拔插光纤。</font>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <font size='2'>3、在升级过程中不要关闭该页面。</font>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </form>
+</body>
+
+</html>

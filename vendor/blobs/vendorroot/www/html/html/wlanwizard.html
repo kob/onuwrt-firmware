@@ -1,0 +1,98 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <title>中国电信智能网关</title>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+            document.write("<script src='..\/js\/wlanwizard.js?v=" + Math.random() + "'><\/script>");
+        </script>
+    </head>
+    <body>
+        <div id="first_div">
+            <div id="register_div" style="height: 500px;">
+                <TABLE cellSpacing=0 cellPadding=0 align=middle width=808 border=0>
+                    <TABLE cellSpacing=0 cellPadding=0 width=96% height=15% border=0>
+                        <TR>
+                        <TD align=right><A href="../index.html"><FONT size=2 color=#000000>返回登录页面</FONT></A></TD>
+                        </TR>
+                    </TABLE>
+                    <TABLE cellSpacing=0 cellPadding=0 width=83% border=0 height=80% style="margin: auto;">
+                        <tr height=12%>
+                            <td width=35% style="text-align:right;"><span id="ssid1_ssid_span">2.4G SSID 名称：</span></td>
+                            <td>
+                                <div>
+                                    <input type="text" maxlength="32" placeholder="SSID" name="data.SSID" id="SSID24G" class="input_text input_text_wifi" autocomplete="off">
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="BeaconType" height=15% style="display:none;">
+                            <td style="text-align:right;"><span id="ssid1_mmstr_span">2.4G SSID 密钥：</span></td>
+                            <td>
+                                <div class="main_item_content">
+                                    <div class="password_content password_content_wifi">
+                                        <input type="password" maxlength="63" autocomplete="off"  name="data.PreSharedKey" id="wlsecurity_WPAkeys">
+                                        <div class="password_switch password_switch_unfocus"></div>
+                                        <div id="password_tips" style="margin-top: 10px">
+                                            <span></span><span></span><span></span><span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr style="height: 20px;">
+                            <td></td>
+                            <td class="note" style="color:red;text-align:cenetr;"></td>
+                        </tr>
+                        <tr style="height: 20px;">
+                            <td></td>
+                            <td class="note_same" style="color:red;text-align:cenetr;"></td>
+                        </tr>
+                        <tr class="5g_tr" height=12% style="display:none;">
+                            <td style="text-align:right; width: 200px;">5G SSID 名称：</td>
+                            <td>
+                                <div>
+                                    <input type="text" maxlength="32" placeholder="SSID" name="data.SSID" id="SSID5G" class="input_text input_text_wifi" autocomplete="off">
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="5g_tr BeaconType5g" height=15% style="display:none;">
+                            <td style="text-align:right;">5G SSID 密钥：</td>
+                            <td>
+                                <div class="password_content password_content_wifi">
+                                    <input type="password" autocomplete="off" maxlength="64" id="wlsecurity_WPAkeys_5g">
+                                    <div class="password_switch password_switch_unfocus"></div>
+                                    <div id="password_tips_5g" style="margin-top: 10px">
+                                        <span></span><span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr style="height: 30px;">
+                            <td></td>
+                            <td class="5g_tr note_5g" style="color:red;text-align:cenetr;"></td>
+                        </tr>
+                        <tr style="height: 70px;">
+                            <td></td>
+                            <td class="note_key" style="color:red;text-align:cenetr;"></td>
+                        </tr>
+                        <tr>
+                            <td align=middle colSpan=2 height=35>
+                                <input type="button" class="input_button2" id="save_button" value="保存" style="width:100px"/>
+                            </td>
+                        </tr>
+                    </TABLE>
+                </TABLE>
+            </div>
+        </div>
+        <div id='loading_window_div' style='display:none'>
+            <div id="loading_window_content_div">
+                loading......
+            </div>
+        </div>
+
+    </body>
+</html>

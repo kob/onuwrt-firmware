@@ -1,0 +1,45 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/other.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form id="services_form">
+        <div class="main_content">
+            <div class="main_item">
+                <div class="main_item_name">强弹开关：</div>
+                <div class="main_item_content">
+                    <input type="radio" name="force" id="services_ForceDisable" value="0" />开启&nbsp;&nbsp;
+                    <input type="radio" name="force" id="services_ForceEnable" value="1" />关闭
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">接入限制</div>
+                <div class="main_item_content">
+                    <input type="radio" name="access" id="access_enable" value="1" />启用&nbsp;&nbsp;
+                    <input type="radio" name="access" id="access_disable" value="0" />关闭
+                </div>
+            </div>
+            <div class="main_item" id="services_Number">
+                <div class="main_item_name">多终端上网数量</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="terminal_number"
+                        name="terminal_number" />
+                    <input type="button" class="input_button input_button_height30" value="保存"
+                        onclick="saveApply(true, this)" />
+                </div>
+            </div>
+        </div>
+    </form>
+</body>
+
+</html>

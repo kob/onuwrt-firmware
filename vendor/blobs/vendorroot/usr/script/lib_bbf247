@@ -1,0 +1,74 @@
+#!/bin/sh
+### Init for bbf247
+
+PROFILE_CFG=/userfs/profile.cfg
+if [ -f $PROFILE_CFG ] ; then
+    . $PROFILE_CFG
+fi
+
+echo "***********BBF247 INIT*************"
+insmod /lib/modules/bbf247.ko
+echo "sleep 20"
+sleep 20
+#/usr/bin/ponvlancmd disabledefrule 11
+sleep 0.2
+/usr/bin/xponigmpcmd port index 1
+/usr/bin/xponigmpcmd port fastleave 1
+#sleep 0.2
+#/usr/bin/xponigmpcmd port index 5
+#/usr/bin/xponigmpcmd port fastleave 1
+sleep 0.2
+#echo "set igmp v1 discard, bit mask:0x400"
+/usr/bin/xponigmpcmd flag 578
+sleep 0.1
+/userfs/bin/hw_nat -N 1
+/userfs/bin/hw_nat -U 1000 1000 1000 1000
+#echo "set L2B: sys memwl bfb50e88 2077f"
+sleep 0.2
+if [ "$TCSUPPORT_CPU_EN7580" != "" ] ;then
+    echo "BBF 247 PPE:10G L2B"
+    sys memwl bfb50e88 2077f
+elif [ "$TCSUPPORT_CPU_EN7581" != "" ] ;then
+    echo "BBF 247 PPE:10G L2B"
+    sys memwl 1fb50e88 2077f
+    #sys memwl 1fb51e88 2077f
+    sys memwl 1fb51e8c 0
+elif [ "$TCSUPPORT_CPU_EN7528" != "" ] ;then
+    echo "BBF 247 FE:1G L2B"
+    sys memwl bfb50280 0
+elif [ "$TCSUPPORT_CPU_EN7523" != "" ] ;then
+    echo "BBF 247 FE:1G L2B"
+    sys memwl 1fb50280 0
+fi
+sleep 0.1
+#echo "ifconfig eth0.1 mtu 2000"
+ifconfig eth0.1 mtu 2000
+sleep 0.1
+#echo "ifconfig eth1 mtu 2000"
+ifconfig eth1 mtu 2000
+#echo "set pon bridge wanIf"
+echo bridge pon > /proc/tc3162/pon_bridge_wanIf
+sleep 0.1
+#echo "brctl delif br0 eth0.2"
+brctl delif br0 eth0.2
+#echo "brctl delif br0 eth0.3"
+brctl delif br0 eth0.3
+sleep 0.1
+#echo "brctl delif br0 eth0.4"
+brctl delif br0 eth0.4
+#echo "brctl delif br0 eth1"
+brctl delif br0 eth1
+sleep 0.1
+#echo "brctl addif br0 pon"
+brctl addif br0 pon
+sleep 0.1
+#echo "set enable 0 > /proc/gpon_flow/debug"
+echo set enable 0 > /proc/gpon_flow/debug
+#echo "BSP test, start omci"
+sleep 0.2
+/userfs/bin/ponmgr_cfg &
+sleep 1
+/userfs/bin/omci &
+sleep 1
+/userfs/bin/omci set onu_ready
+echo "***********BBF247 END*************"

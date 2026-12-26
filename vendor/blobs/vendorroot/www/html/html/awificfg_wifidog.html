@@ -1,0 +1,51 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+	<head>
+		<meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+		<meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script>
+             document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+        </script>
+		<script type="text/javascript" src="../js/awificfg_wifidog.js"></script>
+	</head>
+	<body class='main_config_body'>
+		<form>
+			<table border='0' cellspacing='0px' cellpadding='0' width='300px' height='200px'>
+				<tr id='Reg_server'>
+					<td><label class="" key="">注册服务器</label></td>
+					<td><input type='text' id='server'></td>
+				</tr>
+				<tr id='Reg_port'>
+					<td><label class="" key="">注册端口</label></td>
+					<td><input type='text' id='port'></td>
+				</tr>
+				<tr>
+					<td><label class="" key="">认证服务器</label></td>
+					<td><input type='text' id='authserver'></td>
+				</tr>
+				<tr>
+					<td><label class="" key="">认证端口</label></td>
+					<td><input type='text' id='authport'></td>
+				</tr>
+				<tr id='Auth_path'>
+					<td><label class="" key="">认证Path</label></td>
+					<td><input type='text' id='authpath'></td>
+				</tr>				
+				<tr id='Portal_server'>
+					<td><label class="" key="">Portal服务器</label></td>
+					<td><input type='text' id='portalserver'></td>
+				</tr>
+				<tr id='Portal_port'>
+					<td><label class="" key="">Portal端口</label></td>
+					<td><input type='text' id='portalport'></td>
+				</tr>
+				<tr id='Portal_path'>
+					<td><label class="" key="">Portal Path</label></td>
+					<td><input type='text' id='portalpath'></td>
+				</tr>					
+			</table>
+			<br>
+			<input type='button' id='SaveApply_button' onclick='SaveApply()'  value="保存">
+		<form>
+	</body>
+</html>

@@ -1,0 +1,38 @@
+#!/bin/sh
+
+fpath=/var/run
+interface_name="$1"
+tty_device="$2"
+RM="rm -f"
+local_IP_address="0.0.0.0"
+remote_IP_address="$5"
+DNS1="$7"
+DNS2="$8"
+snid="$9"
+
+export PATH=/home/bin:/home/scripts:/opt/bin:/bin:/sbin:/usr/bin:/usr/local/jamvm/bin:/opt/scripts:/usr/sbin:/opt/bin:/opt/sbin:/opt/usr/bin:/opt/usr/sbin:/fhrom/bin
+export LD_LIBRARY_PATH=/lib:/lib/gpl:/lib64/gpl:/lib64:/fhrom/lib
+if [ $snid -gt 50 ] && [ $snid -lt 100 ]; then
+	ubus call vpn pppd_notify "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"ip\":\"$local_IP_address\",\"route\":\"$remote_IP_address\",\"dns1\":\"$DNS1\",\"dns2\":\"$DNS2\",\"snid\":\"$snid\"}"
+	date >> /var/ubus_message
+	echo "ubus call vpn down "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"ip\":\"$local_IP_address\",\"route\":\"$remote_IP_address\",\"dns1\":\"$DNS1\",\"dns2\":\"$DNS2\",\"snid\":\"$snid\"}"" >> /var/ubus_message
+	exit 0
+fi
+iptables -t nat -D POSTROUTING -o ${interface_name} -j MASQUERADE
+if [ "$tty_device" == "br0" ]; then
+	iptables -D INPUT -i ${interface_name} -j ACCEPT
+	iptables -D FORWARD -i ${interface_name} -j ACCEPT
+	exit 0
+fi
+#dbus-send --session --type=method_call --print-reply --dest=com.fiberhome.servicemgr /fiberhomeBS/pppoeObject pppoe.interface.handle_pppoe_notify string:"$interface_name" string:"$tty_device" string:"0.0.0.0" string:"$remote_IP_address" string:"$DNS1" string:"$DNS2"
+
+#do mss job in wancc
+#iptables -D FORWARD  -i  ${interface_name}  -p tcp --tcp-flags SYN,RST  SYN -m tcpmss --mss 1300:1536 -j TCPMSS --set-mss 1412
+#iptables -D  FORWARD -o ${interface_name} -p tcp --tcp-flags SYN,RST  SYN -m tcpmss --mss 1300:1536 -j TCPMSS --set-mss 1412
+#iptables -D  OUTPUT -o ${interface_name} -p tcp --tcp-flags SYN,RST  SYN -m tcpmss --mss 1300:1536 -j TCPMSS --set-mss 1412
+
+ubus call pppoe notify "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"ip\":\"$local_IP_address\",\"route\":\"$remote_IP_address\",\"dns1\":\"$DNS1\",\"dns2\":\"$DNS2\",\"snid\":\"$snid\"}"
+
+date >> /var/ubus_message
+echo "ubus call pppoe down "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"ip\":\"$local_IP_address\",\"route\":\"$remote_IP_address\",\"dns1\":\"$DNS1\",\"dns2\":\"$DNS2\",\"snid\":\"$snid\"}"" >> /var/ubus_message
+

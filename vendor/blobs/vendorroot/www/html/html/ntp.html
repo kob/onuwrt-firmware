@@ -1,0 +1,105 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/ntp.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">时间服务器</p>
+        <p class="main_header_hint">在本页面，您可以设置网关的时间，使之与网络时间服务器同步。</p>
+    </div>
+    <form id="ntp_form">
+        <div class="main_content">
+            <div class="main_item">
+                <div class="main_item_name">当前系统时间</div>
+                <div class="main_item_content">
+                    <label id="SystemTime_label"></label>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">自动同步网络时间</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="NtpEnable_checkbox" />&nbsp;
+                </div>
+            </div>
+            <div id="setting_div" style="display:none">
+                <div class="main_item">
+                    <div class="main_item_name">时间同步通道</div>
+                    <div class="main_item_content">
+                        <select id="NtpType_select" class="select_short">
+                            <option value='0'>上网通道</option>
+                            <option value='1'>语音通道</option>
+                            <option value='2'>管理通道</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">时间同步间隔</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text input_short" autocomplete="off" id="NtpInterval_text"
+                            name="NtpInterval_text" />(0,3600s-604800s)
+                    </div>
+                    <div id="NtpInterval_error" class="main_item_error_hint_extra"></div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">第一NTP时间服务器</div>
+                    <div class="main_item_content">
+                        <select id="SntpServer1_select" name="server" class="select_short">
+                        </select>
+                        <input type="text" class="input_text input_short" autocomplete="off" id="Server1Other_text"
+                            name="Server1Other_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">第二NTP时间服务器</div>
+                    <div class="main_item_content">
+                        <select id="SntpServer2_select" name="server" class="select_short">
+                        </select>
+                        <input type="text" class="input_text input_short" autocomplete="off" id="Server2Other_text"
+                            name="Server2Other_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">第三NTP时间服务器</div>
+                    <div class="main_item_content">
+                        <select id="SntpServer3_select" name="server" class="select_short">
+                        </select>
+                        <input type="text" class="input_text input_short" autocomplete="off" id="Server3Other_text"
+                            name="Server3Other_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">第四NTP时间服务器</div>
+                    <div class="main_item_content">
+                        <select id="SntpServer4_select" name="server" class="select_short">
+                        </select>
+                        <input type="text" class="input_text input_short" autocomplete="off" id="Server4Other_text"
+                            name="Server4Other_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">第五NTP时间服务器</div>
+                    <div class="main_item_content">
+                        <select id="SntpServer5_select" name="server" class="select_short">
+                        </select>
+                        <input type="text" class="input_text input_short" autocomplete="off" id="Server5Other_text"
+                            name="Server5Other_text" />
+                    </div>
+                </div>
+            </div>
+            <div class="main_save">
+                <input type="button" class="input_button" style="width:180px;" value="保存" onclick="saveApply()" />
+            </div>
+    </form>
+</body>
+
+</html>

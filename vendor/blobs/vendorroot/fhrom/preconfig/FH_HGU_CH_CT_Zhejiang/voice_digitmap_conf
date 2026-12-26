@@ -1,0 +1,3 @@
+config key 'dig_map'
+        option value '[*#][0-9*#].[T#]|[09][*]6xx|[09][*#][0-9*#].[T#]|00xxx.T|010[189]x.T|010[0234567]xxxxxxx|01[12679]x.T|01[3458]xxxxxxxxx|02x[19]x.T|02x[02345678]xxxxxxx|0[345678]xx[19]x.T|0[345678]xx[02345678]xxxxxxx|[09]9x.T|10[1-9]xx.T|100[015678]x|100[2349]x.T|11[02479]|11[13568]x.T|12[0268]|12[134579]x.T|1[3458]xxxxxxxxx|16x.T|1[79]xx.T|17[0-8]xxxxxxxx|2017xxxxxxx|[2345678]xxxxxxx|[48]00xxxxxxx|600x.T|9x.T|[2345678]xxxxxx|0[345678]xx[02345678]xxxxxx|x.T'
+		option encryflag '0'

@@ -1,0 +1,53 @@
+
+config key 'Enable'
+	option value '0'
+	option encryflag '0'
+
+config key 'AppId'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'Name'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'BlockedTimes'
+	option value '0'
+	option encryflag '0'
+
+config key 'Mode'
+    option value '0'
+    option encryflag '0'
+
+config key 'DomainList'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'DestIPList'
+	option value 'UCI_NULL'
+	option encryflag '0'
+	
+config key 'MACList'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'DomainAction'
+    option value '0'
+    option encryflag '0'
+		
+config key 'DestIPAction'
+    option value '0'
+    option encryflag '0'		
+	
+config key 'WeekDays'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'Time'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'SignalEnable'
+	option value '0'
+	option encryflag '0'
+

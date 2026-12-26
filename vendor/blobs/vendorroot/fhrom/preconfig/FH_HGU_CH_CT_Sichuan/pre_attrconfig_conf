@@ -1,0 +1,190 @@
+config interface 'fileid'
+        option deviceinfo 'atos'
+	
+config obj 'InternetGatewayDevice__Services__VoiceService__1__VoiceProfile__1__'
+    option precheck '1'
+
+config param 'InternetGatewayDevice__X_CT111COM_UserInfo__UserId'
+        option key '5'
+
+config param 'InternetGatewayDevice__X_CT111COM_UserInfo__UserName'
+        option key '5'
+		
+config param 'InternetGatewayDevice__X_CT111COM_UserInfo__IMSID'
+        option key '5'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_SXF_IpMacReport'
+        option key '5'		
+		
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Name'
+        option key '1'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Password'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__URL'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__Username'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__Password'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformEnable'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformInterval'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformTime'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__ConnectionRequestUsername'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__ConnectionRequestPassword'
+        option key '1'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__AllWirelessChannelEnable'
+        option hide '0'		
+		
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__AllWirelessChannel'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__BestWirelessChannelEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__BestWirelessChannel'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WirelessChannelNumberEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WirelessChannelNumber'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WirelessBandwidthEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WirelessBandwidth'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WirelessPowerEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WirelessPower'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__QoSTypeEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__QoSType'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WirelessTypeEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WirelessType'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WorkingTimeEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__WorkingTime'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__PluginUpNumberEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__PluginUpNumber'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__PluginAllNumberEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__PluginAllNumber'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__LANxStateEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__LANxState'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__LANxWorkBandwidthEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__LANxWorkBandwidth'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__DevicePacketLossEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__DevicePacketLoss'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__TransceiverTypeEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__TransceiverType'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__TransceiverSerialEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__TransceiverSerial'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__VoiceInfoEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__VoiceInfo'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__VoiceStateEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__VoiceState'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__PluginUpNumberEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__PluginUpNumber'
+        option hide '0'			
+		
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__MACUpdataEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__MACUpdata'
+        option hide '0'	
+		
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__MACDowndataEnable'
+        option hide '0'	
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__MACDowndata'
+        option hide '0'	
+		
+config obj 'InternetGatewayDevice__SC_CT111COM__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__X_CT111COM_VXLAN__'
+        option hide '0'
+		
+config obj 'InternetGatewayDevice__WANDevice__1__X_OtherToneCongfig__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__WANDevice__1__X_LANBindingConfig__'
+        option hide '0'
+		
+config obj 'InternetGatewayDevice__WANDevice__1__X_ToneState__'
+        option hide '0'
+		
+config obj 'InternetGatewayDevice__X_CT111COM_WLANConfiguration__'
+        option hide '0'
+
+config param 'InternetGatewayDevice__DeviceInfo__ServiceInfo'
+	option hide '0'
+
+

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <title>中国电信智能网关</title>
+    <link href="../css/login.css" rel="stylesheet">
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script src="../js/xhr.js"></script>
+    <script src="../js/util_functions.js"></script>
+    <script src="../js/util_global_vars.js"></script>
+    <style type="text/css">
+        //POL Blue Style
+        .pol_blue_form ul 
+        {
+            list-style-type:none;
+            font-size:12px;
+        }
+        .pol_blue_form li
+        {
+            margin-top:10px;
+        }
+        .dl_text
+        {
+            width:115px;
+            border:1px #87a6c3 solid;
+            background:#edeced;
+        }
+        .pol_blue_form td 
+        {
+            font-size:12px;
+        }
+        .an
+        {
+            background:url(../image/dl.jpg);
+            width:58px;
+            height:16px;
+            margin:0px;
+            padding:0px;
+            border:0px;
+            font-size:12px;
+        }
+        .pol_blue_form
+        {
+            margin-top:10%;
+        }
+    </style>
+</head>
+
+<body style="display: none;">
+    <div style="display:none" id="login_common">
+        <div class="wraplogin">
+            <div id="top" style="width:100%;"></div>
+            <div class="logincenter">
+                <div class="login_word2">
+                    <li class="title_index" id="login_title">欢迎使用天翼宽带家庭网关</li>
+                    <li class="content_word">请输入用户名、密码登录</li>
+                    <div class="w_text">
+                        <div style="height:70px; width:400px; position:relative; left:-40px;">
+                            <div style="height:22px; width:inherit;">
+                                <span style="float:left; width:15%; font-size: 12px; font-family: SimSun;"
+                                    align="left">用户:&nbsp;&nbsp;</span>
+                                <span style="float:left; width:50%"><input name="user_name" id="user_name"
+                                        value="useradmin" class="board" size="20" type="text"></span>
+                            </div>
+                            <div style="clear:both;"></div>
+                            <div style="display:none">
+                                <span style="float:left; width:15%; font-size: 12px; font-family: SimSun;"
+                                    align="left">密码:&nbsp;&nbsp;</span>
+                                <span style="float:left; width:40%"><input name="uuu" id="uuu" class="board" size="20"
+                                        type="password" autocomplete="off"></span>
+                            </div>
+                            <div style="height:22px; width:inherit;">
+                                <span style="float:left; width:15%; font-size: 12px; font-family: SimSun;"
+                                    align="left">密码:&nbsp;&nbsp;</span>
+                                <span style="float:left; width:40%"><input name="loginpp" id="loginpp" class="board" autocomplete="off"
+                                        size="20" type="password"></span>
+                                <span id="login_error_hint" align="left" style="float:left; width:45%;display:none;">
+                                    <font color="red">密码输入错误，请重新输入</font>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="login_button2">
+                            <span style="float:left;"><input id="login_btn" onclick="onlogin(1)" value="登录"
+                                    type="button"></span>
+                            <span style="float:left;"><input id="reset_btn" style="float:left;margin-left: 30px;"
+                                    onclick="onlogin(2)" value="取消" type="reset"></span>
+                            <span id="Gansu_register" style="float: left;"><input id="register_btn"
+                                    style="margin-left: 25px;" onclick="onlogin(3)" value="设备注册" type="button"></span>
+                            <span id="Gansu_restore" style="float:left;display:none;"><input id="restore_button"
+                                    type="button" onclick='onlogin(4)' value="恢复出厂设置" /></span>
+                            <span id="hainan_route" style="float:left;display:none;"><input id="hainan_route_button"
+                                    style="margin-left: 20px;" type="button" onclick='onlogin(5)' value="路由配置" /></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div align="center" style="display:none" id="login_pol">
+        <div class="pol_blue_form">
+            <table background="../image/back.gif" width="640px;" height="323px;" align="center" cellpadding="0px" cellspacing="0px;">
+                <tr>
+                    <td width="50%"></td>
+                    <td width="50%">
+                        <table width="100%">
+                            <tr height="25px"><td></td></tr>
+                            <tr>
+                                <td align="right">用户名</td>
+                                <td>
+                                    <input type="text" class="dl_text" name="user_name_pol" id="user_name_pol" value="useradmin" />
+                                </td>
+                            </tr> 
+                            <tr>
+                                <td align="right">密&nbsp;&nbsp;码</td>
+                                <td>
+                                    <input type="password" class="dl_text" name="loginpp_pol" id="loginpp_pol" autocomplete="off" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="right"></td>
+                                <td>
+                                    <span id="login_error_hint_pol" style="display:none;">
+                                        <font color='red'>密码输入错误，请重新输入</font>
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr height="8px"></tr>
+                            <tr>
+                                <td colspan="2" align="left" style="padding-left:60px;">
+                                    <input type="button" name="login" value="登录" class="an" id="login_btn_pol" onclick="onlogin(1)" />
+                                    <input type="reset" name="reset" value="重置" class="an" id="reset_btn_pol" onclick='onlogin(2)' />
+                                    <input id="register_btn_pol" type="button" name="register_btn_pol" onclick='onlogin(3)' value="LOID注册" class="an" />
+                                </td>
+                            </tr> 
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+<script type="text/javascript" src="/plugins/polyfill" data-main="/js/login.js"></script>
+</body>
+
+</html>

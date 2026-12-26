@@ -1,0 +1,440 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+            document.write("<script src='..\/js\/broadband.js?v="+Math.random()+"'><\/script>");
+        </script>
+    </head>
+    <body class='main_config_body'>
+        <div class="main_header">
+            <p class="main_header_title">网络连接</p>
+            <p class="main_header_hint">在本页面，您可以修改、新增、删除网络连接。</p>
+        </div>
+        <form id="broadband_form">
+            <div class="main_content UplinkMode" style="display:none">
+                <div class="main_item">
+                    <div class="main_item_name">上行方式</div>
+                    <div class="main_item_content">
+                        <select id="UplinkMode_select" class="main_select">
+                            <option value='dev.eth.1'>LAN上行</option>
+                            <option value='dev.pon.1'>PON上行</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="main_save UplinkMode" style="display:none">
+                <input type="button" class="input_button broadband_save" value="保存" onclick="saveUplinkMode()"/>
+            </div>
+            <div class="main_content">
+                <div class="main_item">
+                    <div class="main_item_name">连接名称</div>
+                    <div class="main_item_content">
+                        <select id="WanConnectName_select" class="main_select">
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">封装类型</div>
+                    <div class="main_item_content">
+                        <select id="WanAddress_select">
+                            <option value='IPoE'>IPoE</option>
+                            <option value='PPPoE'>PPPoE</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">连接模式</div>
+                    <div class="main_item_content">
+                        <select id="WanConnectMode_select">
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">业务类型</div>
+                    <div class="main_item_content">
+                        <select id="WanServiceList_select">
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">IP模式</div>
+                    <div class="main_item_content">
+                        <select id="WanIP_Mode_select">
+                        </select>
+                    </div>
+                </div>
+                <div id="Address_PPPoE_Setting">
+                    <div class="main_item">
+                        <div class="main_item_name">用户名</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="WanUserName_text" name="WanUserName_text"/>
+                        </div>
+                    </div>
+                    <div class="main_item" style="display:none">
+                        <div class="main_item_name">密码</div>
+                        <div class="main_item_content">
+                            <input type="password" class="input_text" autocomplete="off" id="xxx" name="xxx"/>
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">密码</div>
+                        <div class="main_item_content">
+                            <div class="password_content password_content_wifi">
+                                <input type="password" autocomplete="off" id="POED" name="POED"/>
+                                <div class="password_switch password_switch_unfocus" style="display:none" id="ppp_pwd_show"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">拨号方式</div>
+                        <div class="main_item_content">
+                            <select id="dialMode_select">
+                            <option value='AlwaysOn'>自动拨号</option>
+                            <option value='OnDemand'>按需拨号</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="main_item" id="idleDisconnectTime_Setting">
+                        <div class="main_item_name">空闲时间</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="idleDisconnectTime_text" name="idleDisconnectTime_text"/>
+                        </div>
+                    </div>
+                </div>
+                <div id="PROXY_Setting" style='display:none'>
+                    <div class="main_item">
+                        <div class="main_item_name">pppoe代理使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" onClick='enableProxy()' id="WanProxyEnable_text" name="WanProxyEnable_text"/>
+                        </div>
+                    </div>
+                    <div class="main_item" id="PROXY_Set" style='display:none'>
+                        <div class="main_item_name">最大用户数限制</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="WanMAXUser_text" name="WanMAXUser_text" value="8"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="main_item" id="pppToBridgeId" style='display:none'>
+                    <div class="main_item_name">启用桥接路由混合模式</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="BROADBUND_ppptobridge" name="BROADBUND_ppptobridge"/>
+                    </div>
+                </div>
+                <div class="main_item" id="CloudCPE_Setting" style='display:none'>
+                    <div class="main_item_name">增强型桥接</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="CloudCPE_Enable"/>&nbsp;
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">MTU</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="WanMTU_text" name="WanMTU_text"/>
+                    </div>
+                </div>
+                <div class="main_item" id="Multicast_Vlan" style='display:none'>
+                    <div class="main_item_name">组播VLAN</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="Multicast_text" name="Multicast_text"/>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">启用VLAN</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="WanVlan_Enable"/>&nbsp;
+                    </div>
+                </div>
+                <div class="main_item" id="VLAN_Setting">
+                    <div class="main_item_name">VLAN ID</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="WanVlanID_text" name="WanVlanID_text"/>
+                    </div>
+                </div>
+                <div class="main_item" id="NAT_Setting">
+                    <div class="main_item_name" >NAT</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="NAT_Enable"/>&nbsp;
+                    </div>
+                </div>
+                <div class="main_item" id="IPv6_NAT_Setting" style="display:none">
+                    <div class="main_item_name" >IPv6 NAT</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="IPv6_NAT_Enable"/>&nbsp;
+                    </div>
+                </div>
+                <div class="main_item" id="Enabling_Enable" style="display: none">
+                    <div class="main_item_name">使能WAN</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="Enable"/>&nbsp;
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">802.1P</div>
+                    <div class="main_item_content">
+                        <select id="Wan_802_1_P_select">
+                            <option value='0'>0</option>
+                            <option value='1'>1</option>
+                            <option value='2'>2</option>
+                            <option value='3'>3</option>
+                            <option value='4'>4</option>
+                            <option value='5'>5</option>
+                            <option value='6'>6</option>
+                            <option value='7'>7</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item" id="multicast_upstream_table">
+                    <div class="main_item_name">组播上行通道</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="multicast_upstream_Enable"/>&nbsp;
+                    </div>
+                </div>
+                <div id="port_div">
+                    <div class="main_item" id="lan_ports">
+                        <div class="main_item_name">LAN端口绑定</div>
+                        <div class="main_item_content" id="lan_ports_div">
+                        <!--
+                            <span id='LAN1enable' class='lanport'><input type='checkbox' name='portbind' value='eth0' id='Wan_Port_checkbox1'><span type='text' id='lantext1'></span></span>
+                            <span id='LAN2enable' class='lanport'><input type='checkbox' name='portbind' value='eth1' id='Wan_Port_checkbox2'><span type='text' id='lantext2'></span></span>
+                            <span id='LAN3enable' class='lanport'><input type='checkbox' name='portbind' value='eth2' id='Wan_Port_checkbox3'><span type='text' id='lantext3'></span></span>
+                            <span id='LAN4enable' class='lanport'><input type='checkbox' name='portbind' value='eth3' id='Wan_Port_checkbox4'><span type='text' id='lantext4'></span></span>
+                            <span id='LAN5enable' class='lanport'><input type='checkbox' name='portbind' value='eth4' id='Wan_Port_checkbox5'><span type='text' id='lantext5'>下联PON口</span></span>
+                        -->
+                        </div>
+                    </div>
+                    <div class="main_item wifi_ports" id="wifi_ports_div1">
+                        <div class="main_item_name">SSID端口绑定</div>
+                        <div class="main_item_content" style="max-width:600px" id="wifi_div">
+                            <!--<span class='wifiport'><input type='checkbox' name='portbind' id='Wan_SSID_checkbox1'/>2G-SSID1</span>
+                            <span class='wifiport'><input type='checkbox' name='portbind' id='Wan_SSID_checkbox2'/>2G-SSID2</span>
+                            <span class='wifiport'><input type='checkbox' name='portbind' id='Wan_SSID_checkbox3'/>2G-SSID3</span>
+                            <span class='wifiport'><input type='checkbox' name='portbind' id='Wan_SSID_checkbox4'/>2G-SSID4</span>-->
+                        </div>
+                    </div>
+                    <div class="main_item wifi_ports" id="wifi_ports_div2">
+                    </div>
+                    <!--<div class="main_item wifi_ports" id="wifi_ports_div2">
+                        <div class="main_item_name"></div>
+                        <div class="main_item_content" id="5g_wifi_div">
+                            <span class='wifiport'><input type='checkbox' name='portbind' id='Wan_SSID_checkbox2'/>5G-SSID1</span>
+                            <span class='wifiport'><input type='checkbox' name='portbind' id='Wan_SSID_checkbox6'/>5G-SSID2</span>
+                            <span class='wifiport'><input type='checkbox' name='portbind' id='Wan_SSID_checkbox7'/>5G-SSID3</span>
+                            <span class='wifiport'><input type='checkbox' name='portbind' id='Wan_SSID_checkbox8'/>5G-SSID4</span>
+                        </div>
+                    </div>-->
+                </div>
+                <div id='ipforward_list_text'>
+                    <div class="main_item">
+                        <div class="main_item_name"><b>目的IP转发列表:</b></div>
+                        <div class="main_item_content">
+                            <textarea cols="40" id='ipforward_text' name="ipforward_text" style="height: 58px; resize: none;"></textarea>
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name"></div>
+                        <div class="main_item_content">
+                            (eg. x.x.x.x-x.x.x.x,x.x.x.x-x.x.x.x)
+                        </div>
+                    </div>
+                </div>
+                <div id='MAC_list_text'>
+                    <div class="main_item" style="height: 70px;">
+                        <div class="main_item_name"><b>全路由MAC白名单:</b></div>
+                        <div class="main_item_content">
+                            <textarea cols="40" id='MACforward_text' name="MACforward_text" style="height: 58px; resize: none;" disabled></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">启用DHCP</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="wan_DHCP_enable"/>&nbsp;
+                    </div>
+                </div>
+                <div id="option60_acc_pwd_div" style='display:none'>
+                    <div class="main_item">
+                        <div class="main_item_name">IPTV鉴权账号</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="OPTION60_Account" name="OPTION60_Account" maxlength="64"/>
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">IPTV鉴权密码</div>
+                        <div class="main_item_content">
+                            <div class="password_content password_content_wifi">
+                                <input type="password" autocomplete="off" id="OPTION60_Password" name="OPTION60_Password"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="option60_div" style='display:none'>
+                    <div class="main_item">
+                        <div class="main_item_name">启用Option60鉴权</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="option60_enable"/>&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item DHCPOPTION60_Div" id="option60_valuemode_div">
+                        <div class="main_item_name">加密方式</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" id="option60_valuemode" name="option60_valuemode"/>
+                        </div>
+                    </div>
+                    <div class="main_item DHCPOPTION60_Div" id="option60_type_div">
+                        <div class="main_item_name">鉴权来源</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" id="option60_type" name="option60_type" />
+                        </div>
+                    </div>
+                </div>
+                <div id="IPv4_Settings">
+                    <div class="main_item">
+                        <div class="main_item_name"><b>IPv4信息:</b></div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">地址获取方式</div>
+                        <div class="main_item_content">
+                            <select id="WanIPv4Address_select">
+                                <!--IPoE: DHCP/Static, PPPoE: PPPoE-->
+                            </select>
+                        </div>
+                    </div>
+                    <div id="IPv4_Address_Static_Settings">
+                        <div class="main_item">
+                            <div class="main_item_name">IP地址</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="WanIPv4Address_text" name="WanIPv4Address_text"/>
+                            </div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name">网络掩码</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="WanSubmask_text" name="WanSubmask_text"/>
+                            </div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name">默认网关</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="WanGateway_text" name="WanGateway_text"/>
+                            </div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name">首选DNS</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="WanPri_DNS_text" name="WanPri_DNS_text"/>
+                            </div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name">备选DNS</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="WanSec_DNS_text" name="WanSec_DNS_text"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="IPv6_Settings">
+                    <div class="main_item">
+                        <div class="main_item_name"><b>IPv6信息:</b></div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">获取前缀</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="WanPrefix_checkbox"/>&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item" id="IPv6_Address_Prefix_Type_Tr">
+                        <div class="main_item_name">获取前缀方式</div>
+                        <div class="main_item_content">
+                            <select id='WanPrefix_select'>
+                                <!--PrefixDelegation/Static(仅IPoE方式下显示)/PPPoE(仅PPPoE方式下显示)/None-->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="main_item" id="IPv6_Address_Prefix_Tr">
+                        <div class="main_item_name">IPv6地址前缀</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="WanIPv6Address_Pre_text" name="WanIPv6Address_Pre_text"/>
+                        </div>
+                    </div>
+                    <!--DNS获取方式暂缺，隐藏-->
+                    <div class="main_item" style="display:none">
+                        <div class="main_item_name">DNS获取方式</div>
+                        <div class="main_item_content">
+                            <select id='WanIPv6DNS_select'>
+                                <option value='WANConnection'>WANConnection</option>
+                                <option value='Static'>Static</option>
+                                <option value='HGWProxy'>HGWProxy</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">获取地址方式</div>
+                        <div class="main_item_content">
+                            <select id='WanIPv6Address_select'>
+                                <!--AutoConfigured/DHCPv6/Static(PPPoE方式下不显示)/None-->
+                            </select>
+                        </div>
+                    </div>
+                    <div id="IPv6_Address_Static_Settings">
+                        <div class="main_item">
+                            <div class="main_item_name">IPv6地址</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="WanIPv6Address_text" name="WanIPv6Address_text"/>
+                            </div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name">默认IPv6网关</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="WanIPv6_Gateway_text" name="WanIPv6_Gateway_text"/>
+                            </div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name">首选IPv6 DNS</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="WanIPv6Pri_DNS_text" name="WanIPv6Pri_DNS_text"/>
+                            </div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name">备选IPv6 DNS</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="WanIPv6Sec_DNS_text" name="WanIPv6Sec_DNS_text"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="IPv6_Dslite_Settingstotal">
+                        <div class="main_item">
+                            <div class="main_item_name">启用DS-Lite</div>
+                            <div class="main_item_content">
+                                <input type="checkbox" id="WanDslite_checkbox"/>&nbsp;
+                            </div>
+                        </div>
+                        <div class="main_item" id="aftr_check_div">
+                            <div class="main_item_name">AFTR手动配置</div>
+                            <div class="main_item_content">
+                                <input type="checkbox" id="aftr_checkbox"/>&nbsp;
+                            </div>
+                        </div>
+                        <div class="main_item" id="aftr_value_div">
+                            <div class="main_item_name">AFTR</div>
+                            <div class="main_item_content">
+                                <input type="text" class="input_text" autocomplete="off" id="aftr_text" name="aftr_text"/>(FQDN)
+                                <div id="aftr_text-error" class="main_item_error_hint_extra"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="main_save" id="tr69_wan_hint" style="display:none">您不能修改业务类型含有"管理"的连接</div>
+            <div class="main_save" id="vr_wan_hint" style="display:none">您不能修改业务类型含有"VR"的连接</div>
+            <div class="main_save">
+                <input type="button" class="input_button broadband_save" id="save_button" value="保存" onclick="saveApply()"/>
+                <input type="button" class="input_button broadband_save" id="delete_button" value="删除" onclick="deleteWan()" id="delete_button"/>
+            </div>
+        </form>
+    </body>
+</html>

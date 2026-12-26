@@ -1,0 +1,9 @@
+#!/bin/sh
+
+UserName=`cfg_cmd get InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1.Line.1.Status | grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+if [ "${UserName}" == "SendFailed" ]
+then
+	echo "Error"
+else
+	echo "$UserName"
+fi

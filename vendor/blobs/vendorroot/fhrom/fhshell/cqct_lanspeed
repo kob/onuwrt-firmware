@@ -1,0 +1,19 @@
+#!/bin/sh
+
+if [ "$1"x != "lan1"x ] && [ "$1"x != "lan2"x ] && [ "$1"x != "lan3"x ] && [ "$1"x != "lan4"x ]; then
+	echo "please input lan1/lan2/lan3/lan4"
+	exit 0
+fi
+
+num=`echo $1 | cut -d 'n' -f 2`
+
+
+statue=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.$num.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+speed=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.$num.X_FH_LinkSpeed |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+if [ $statue != "Up" ]; then
+	 echo "NOLINK"
+else
+	 echo ""$speed"bps"
+fi
+

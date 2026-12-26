@@ -1,0 +1,580 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/voice_advance.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">高级设置</p>
+        <p class="main_header_hint">在本页面，您可以修改宽带电话高级参数。</p>
+    </div>
+    <form id="voice_advance_form">
+        <div class="main_content">
+            <div class="main_item sip_item">
+                <div class="main_item_name">URI类型</div>
+                <div class="main_item_content">
+                    <select id="URIType_select" class="main_select">
+                        <option value='0'>SIP</option>
+                        <option value='1'>TEL</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name" id="DTMFMethod_title">二次拨号模式</div>
+                <div class="main_item_content">
+                    <select id="DTMFMethod_select" class="main_select">
+                        <option class="option_1" value='RFC2833'>RFC2833</option>
+                        <option class="option_2" value='InBand'>InBand</option>
+                        <option class="option_3" value='SIPInfo'>SIPInfo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item"  id="dtmf_secdail_Fulltable" style="display: none">
+                <div class="main_item_name">DTMF二次拨号</div>
+                <div class="main_item_content">
+                    <select id="DTMFMethodFull_select" class="main_select" disabled>
+                        <option class="option_1" value='RFC2833'>RFC2833</option>
+                        <option class="option_2" value='InBand'>透传方式</option>
+                        <option class="option_3" value='SIPInfo'>SIPInfo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item" id="dtmf_secdail_table" style="display: none">
+                <div class="main_item_name">DTMF二次拨号</div>
+                <div class="main_item_content">
+                    <select id="DTMFdail_select" class="main_select">
+                        <option value='InBand'>透传方式</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item Jxlab" style="display: none">
+                <div class="main_item_name">DTMF</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="TelephoneEventPayloadType" name="TelephoneEventPayloadType" />(96~127)
+                </div>
+            </div>
+            <div class="main_item sip_item">
+                <div class="main_item_name">SIP本地端口号</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="SipLocalPort_text"
+                        name="SipLocalPort_text" />(1025~65535)
+                </div>
+            </div>
+            <div class="main_item sip_item">
+                <div class="main_item_name" id='Register_Expires'>注册过期时间</div>
+                <div class="main_item_name" id="sip_expires" style="display:none">SIP注册周期</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="RegisterExpires_text"
+                        name="RegisterExpires_text" maxlength="11" />(20~65535)s
+                </div>
+            </div>
+            <div class="main_item sip_item">
+                <div class="main_item_name">注册失败重注册时间</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="RegisterRetryInterval_text"
+                        name="RegisterRetryInterval_text" />(1~65535)s
+                </div>
+            </div>
+            <div id="SessionExpires_div" class="main_item sip_item">
+                <div class="main_item_name">会话过期时间</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="SessionExpires_text"
+                        name="SessionExpires_text" />(120~3600)s
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">本地RTP端口号最小值</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="RtpPortStart_text"
+                        name="RtpPortStart_text" />(1026~65494)
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">本地RTP端口号最大值</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="RtpPortEnd_text"
+                        name="RtpPortEnd_text" />(1032~65535)
+                </div>
+            </div>
+            <div class="main_item sip_item">
+                <div class="main_item_name">启用PRACK</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="PRACKEnable_checkbox" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item">
+                <div class="main_item_name">启用开机注销</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="BootDeRegisterEnable_checkbox" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item" id='TimeSyncMode_div' style="display:none">
+                <div class="main_item_name">话机同步时间</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="TimeSyncMode_checkbox"/>&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item">
+                <div class="main_item_name" id='Sip_DSCP_Mark'>SIP DSCP Mark设置</div>
+                <div class="main_item_name" id='Sip_TOS_Mark' style="display: none">SIP TOS Mark设置</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="SipDSCPMark_text"
+                        name="SipDSCPMark_text" />(0~63)
+                </div>
+            </div>
+            <div class="main_item sip_item">
+                <div class="main_item_name" id='Rtp_DSCP_Mark'>RTP DSCP Mark设置</div>
+                <div class="main_item_name" id='Rtp_TOS_Mark' style="display:none">RTP TOS Mark设置</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="RtpDSCPMark_text"
+                        name="RtpDSCPMark_text" />(0~63)
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">DSP接收增益[线路1]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="DSPRXGain_text_1"
+                        name="DSPRXGain_text_1" />(-14~6)dB
+                </div>
+            </div>
+            <div class="main_item line2_item">
+                <div class="main_item_name">DSP接收增益[线路2]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="DSPRXGain_text_2"
+                        name="DSPRXGain_text_2" />(-14~6)dB
+                </div>
+            </div>
+            <div class="main_item line3_item">
+                <div class="main_item_name">DSP接收增益[线路3]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="DSPRXGain_text_3"
+                        name="DSPRXGain_text_3" />(-14~6)dB
+                </div>
+            </div>
+            <div class="main_item line4_item">
+                <div class="main_item_name">DSP接收增益[线路4]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="DSPRXGain_text_4"
+                        name="DSPRXGain_text_4" />(-14~6)dB
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">DSP发送增益[线路1]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="DSPTXGain_text_1"
+                        name="DSPTXGain_text_1" />(-14~6)dB
+                </div>
+            </div>
+            <div class="main_item line2_item">
+                <div class="main_item_name">DSP发送增益[线路2]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="DSPTXGain_text_2"
+                        name="DSPTXGain_text_2" />(-14~6)dB
+                </div>
+            </div>
+            <div class="main_item line3_item">
+                <div class="main_item_name">DSP发送增益[线路3]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="DSPTXGain_text_3"
+                        name="DSPTXGain_text_3" />(-14~6)dB
+                </div>
+            </div>
+            <div class="main_item line4_item">
+                <div class="main_item_name">DSP发送增益[线路4]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="DSPTXGain_text_4"
+                        name="DSPTXGain_text_4" />(-14~6)dB
+                </div>
+            </div>
+            <div class="main_item" id="TOS_text" style="display:none">
+                <div class="main_item_name">TOS默认值</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="RTP_DSCPMark"
+                        name="RTP_DSCPMark_text" />(0~63)
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">拍叉最短时间</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="FlashMin_text"
+                        name="FlashMin_text" />(50~500)ms
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">拍叉最长时间</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="FlashMax_text"
+                        name="FlashMax_text" />(50~2000)ms
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">回声抑制[线路1]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="EchoCancelEnable_checkbox_1" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item line2_item">
+                <div class="main_item_name">回声抑制[线路2]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="EchoCancelEnable_checkbox_2" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item line3_item">
+                <div class="main_item_name">回声抑制[线路3]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="EchoCancelEnable_checkbox_3" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item line4_item">
+                <div class="main_item_name">回声抑制[线路4]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="EchoCancelEnable_checkbox_4" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">静音检测[线路1]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="VadCngEnable_checkbox_1" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item line2_item">
+                <div class="main_item_name">静音检测[线路2]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="VadCngEnable_checkbox_2" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item line3_item">
+                <div class="main_item_name">静音检测[线路3]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="VadCngEnable_checkbox_3" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item line4_item">
+                <div class="main_item_name">静音检测[线路4]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="VadCngEnable_checkbox_4" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">振铃电压</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="RingVoltage_text"
+                        name="RingVoltage_text" />(45~65)Vms
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">高速传真EC开关</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="ECEnable" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">Jitterbuffer最小配置</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="Jitterbuffer_min"
+                        name="Jitterbuffer_min" />ms
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">Jitterbuffer最大配置</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="Jitterbuffer_max"
+                        name="Jitterbuffer_max" />ms
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">传真时Jitterbuffer配置</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="JBFaxSize" name="JBFaxSize" />(30~200)ms
+                </div>
+            </div>
+            <div class="main_item Jxlab" style="display: none">
+                <div class="main_item_name">静态jitterbuffer</div>
+                <div class="main_item_content">
+                    <select id="Jitterbuffer_select" class="main_select">
+                        <option class="option_1" value='0'>静态</option>
+                        <option class="option_2" value='1'>自适应</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item sip_item">
+                <div class="main_item_name">来显时间强制同步开关</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="TimeEnable" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item" style="display:none">
+                <div class="main_item_name">小号显示开关</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="DisplayName" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">反极开关</div>
+                <div class="main_item_content">
+                    <select id="Polarity_select" class="main_select">
+                        <option value='0'>关闭</option>
+                        <option value='1'>打开</option>
+                        <option value='2'>平台控制</option>
+                    </select>
+                </div>
+            </div>
+            <div id="codecprior_select_table" class="main_item" style="display: block;">
+                <div class="main_item_name">媒体协商方式</div>
+                <div class="main_item_content">
+                    <select id="codecprior_select" class="main_select">
+                        <option value='0'>远端优先</option>
+                        <option value='1'>本端优先</option>
+                    </select>
+                </div>
+            </div>
+
+            <!--todo-->
+            <div class="main_item"><b>线路1</b></div>
+            <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+                <tr>
+                    <td width='10%'>编码优先级</td>
+                    <td width='6%'>使能</td>
+                    <td width='42%' style="text-align:left">优先级</td>
+                    <td width='42%' style="text-align:left">RTP打包间隔</td>
+                </tr>
+                <tr>
+                    <td>G.722</td>
+                    <td><input type="checkbox" id="G722Enable_checkbox_1" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G722Priority_text_1"
+                                name="G722Priority_text_1" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G722RtpPackageInterval_text_1"
+                                name="G722RtpPackageInterval_text_1" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.711A</td>
+                    <td><input type="checkbox" id="G711aEnable_checkbox_1" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711aPriority_text_1"
+                                name="G711aPriority_text_1" />
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711aRtpPackageInterval_text_1"
+                                name="G711aRtpPackageInterval_text_1" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.711U</td>
+                    <td><input type="checkbox" id="G711uEnable_checkbox_1" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711uPriority_text_1"
+                                name="G711uPriority_text_1" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711uRtpPackageInterval_text_1"
+                                name="G711uRtpPackageInterval_text_1" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.729</td>
+                    <td><input type="checkbox" id="G729Enable_checkbox_1" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G729Priority_text_1"
+                                name="G729Priority_text_1" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G729RtpPackageInterval_text_1"
+                                name="G729RtpPackageInterval_text_1" />ms</div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="main_item line2_item"><b>线路2</b></div>
+            <table class="line2_item" width="100%" cellspacing="0" cellpadding="3px" border="1px">
+                <tr>
+                    <td width='10%'>编码优先级</td>
+                    <td width='6%'>使能</td>
+                    <td width='42%' style="text-align:left">优先级</td>
+                    <td width='42%' style="text-align:left">RTP打包间隔</td>
+                </tr>
+                <tr>
+                    <td>G.722</td>
+                    <td><input type="checkbox" id="G722Enable_checkbox_2" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G722Priority_text_2"
+                                name="G722Priority_text_2" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G722RtpPackageInterval_text_2"
+                                name="G722RtpPackageInterval_text_2" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.711A</td>
+                    <td><input type="checkbox" id="G711aEnable_checkbox_2" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711aPriority_text_2"
+                                name="G711aPriority_text_2" />
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711aRtpPackageInterval_text_2"
+                                name="G711aRtpPackageInterval_text_2" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.711U</td>
+                    <td><input type="checkbox" id="G711uEnable_checkbox_2" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711uPriority_text_2"
+                                name="G711uPriority_text_2" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711uRtpPackageInterval_text_2"
+                                name="G711uRtpPackageInterval_text_2" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.729</td>
+                    <td><input type="checkbox" id="G729Enable_checkbox_2" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G729Priority_text_2"
+                                name="G729Priority_text_2" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G729RtpPackageInterval_text_2"
+                                name="G729RtpPackageInterval_text_2" />ms</div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="main_item line3_item"><b>线路3</b></div>
+            <table class="line3_item" width="100%" cellspacing="0" cellpadding="3px" border="1px">
+                <tr>
+                    <td width='10%'>编码优先级</td>
+                    <td width='6%'>使能</td>
+                    <td width='42%' style="text-align:left">优先级</td>
+                    <td width='42%' style="text-align:left">RTP打包间隔</td>
+                </tr>
+                <tr>
+                    <td>G.722</td>
+                    <td><input type="checkbox" id="G722Enable_checkbox_3" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G722Priority_text_3"
+                                name="G722Priority_text_3" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G722RtpPackageInterval_text_3"
+                                name="G722RtpPackageInterval_text_3" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.711A</td>
+                    <td><input type="checkbox" id="G711aEnable_checkbox_3" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711aPriority_text_3"
+                                name="G711aPriority_text_3" />
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711aRtpPackageInterval_text_3"
+                                name="G711aRtpPackageInterval_text_3" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.711U</td>
+                    <td><input type="checkbox" id="G711uEnable_checkbox_3" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711uPriority_text_3"
+                                name="G711uPriority_text_3" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711uRtpPackageInterval_text_3"
+                                name="G711uRtpPackageInterval_text_3" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.729</td>
+                    <td><input type="checkbox" id="G729Enable_checkbox_3" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G729Priority_text_3"
+                                name="G729Priority_text_3" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G729RtpPackageInterval_text_3"
+                                name="G729RtpPackageInterval_text_3" />ms</div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="main_item line4_item"><b>线路4</b></div>
+            <table class="line4_item" width="100%" cellspacing="0" cellpadding="3px" border="1px">
+                <tr>
+                    <td width='10%'>编码优先级</td>
+                    <td width='6%'>使能</td>
+                    <td width='42%' style="text-align:left">优先级</td>
+                    <td width='42%' style="text-align:left">RTP打包间隔</td>
+                </tr>
+                <tr>
+                    <td>G.722</td>
+                    <td><input type="checkbox" id="G722Enable_checkbox_4" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G722Priority_text_4"
+                                name="G722Priority_text_4" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G722RtpPackageInterval_text_4"
+                                name="G722RtpPackageInterval_text_4" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.711A</td>
+                    <td><input type="checkbox" id="G711aEnable_checkbox_4" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711aPriority_text_4"
+                                name="G711aPriority_text_4" />
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711aRtpPackageInterval_text_4"
+                                name="G711aRtpPackageInterval_text_4" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.711U</td>
+                    <td><input type="checkbox" id="G711uEnable_checkbox_4" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711uPriority_text_4"
+                                name="G711uPriority_text_4" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G711uRtpPackageInterval_text_4"
+                                name="G711uRtpPackageInterval_text_4" />ms</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>G.729</td>
+                    <td><input type="checkbox" id="G729Enable_checkbox_4" /></td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G729Priority_text_4"
+                                name="G729Priority_text_4" /></div>
+                    </td>
+                    <td>
+                        <div style="float:left"><input type="text" class="input_short" id="G729RtpPackageInterval_text_4"
+                                name="G729RtpPackageInterval_text_4" />ms</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="main_save">
+            <input type="button" class="input_button" value="保存" onclick="saveApply()" />
+        </div>
+    </form>
+</body>
+
+</html>

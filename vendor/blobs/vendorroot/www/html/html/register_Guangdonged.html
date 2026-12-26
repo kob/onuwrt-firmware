@@ -1,0 +1,112 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <title>中国电信智能网关</title>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/register_Guangdong.js?v=" + Math.random() + "'><\/script>");
+    </script>
+    <script language="javascript">
+        function formload() {
+            XHR.get("get_factory_mode", null, showPONMODETip);
+        }
+
+        function returngd() {
+            window.location = "../index.html";
+        }
+
+        function showPONMODETip(getdata)
+        {
+            var devName = "";
+            var devName2 = "";
+
+            if(getdata.ponflag == 'GPON')
+            {
+                devName += "GPON上行";
+            }
+            else
+            {
+                devName += "EPON上行";
+            }
+
+            if(getdata.gateway_type == "nofttr_ty" || (getdata.gateway_type == "fttr_main" && getdata.area_code == "Guangdong"))
+            {
+                devName += "天翼网关";
+                devName2 += "天翼网关";
+            }
+            else if(getdata.gateway_type == "fttr_main")
+            {
+                devName += "FTTR主设备";
+                devName2 += "FTTR主设备";
+            }
+            else
+            {
+                devName += "FTTR从设备";
+                devName2 += "FTTR从设备";
+            }
+            document.getElementById("PON_font").innerHTML="<b style='font-size:15px;color:red;'>"+devName+"</b>";
+        }
+        
+    </script>
+</head>
+
+<body onload='formload()'>
+    <div id="first_div">
+        <div id="registergd_div">
+            <TABLE cellSpacing=0 cellPadding=0 width=808 align=center border=0>
+                <TR>
+                    <TD><IMG height=137 src="../image/register_banner.gif" width=808 height=500 /></TD>
+                </TR>
+                <TR>
+                    <TD>
+                        <TABLE cellSpacing=0 cellPadding=0 align=middle width=808 border=0>
+                            <TR>
+                                <TD width=77 background="../image/bg.gif" rowSpan=3></TD>
+                                <TD align=center width=653 height=390 background="../image/register_route.png">
+                                    <TABLE cellSpacing=0 cellPadding=0 width=96% height=15% border=0>
+                                        <TR>
+                                            <TD align=right><A href="../index.html">
+                                                    <FONT size=2 color=#000000>返回登录页面</FONT>
+                                                </A></TD>
+                                        </TR>
+                                    </TABLE>
+                                    <TABLE cellSpacing=0 cellPadding=0 width=96% height=10% border=0>
+                                        <TR>
+                                            <TD colSpan=2 height=20></TD>
+                                        </TR>
+                                    </TABLE>
+                                    <TABLE cellSpacing=0 cellPadding=0 width=380 border=0 height=70%>
+                                        <TR>
+                                            <TD align=middle colSpan=2 height=10 id='PON_font'></TD>
+                                        </TR>
+                                        <TR>
+                                            <TD align=middle colSpan=2 height=25>
+                                                <FONT color=red>该设备已注册成功，无需再注册!
+                                            </TD>
+                                        </TR>
+                                        <TR>
+                                            <TD align=center colSpan=2 width=100% height=20>
+                                                <font size=2>中国电信上网障碍客服热线：10000转4再转2
+                                            </TD>
+                                        </TR>
+                                        <TR>
+                                            <TD align=left colSpan=2 height=60></TD>
+                                        </TR>
+                                    </TABLE>
+                                </TD>
+                                <TD width=78 background="../image/bg.gif" rowSpan=3></TD>
+                            </TR>
+                        </TABLE>
+                    </TD>
+                </TR>
+            </TABLE>
+        </div>
+    </div>
+</body>
+
+</html>

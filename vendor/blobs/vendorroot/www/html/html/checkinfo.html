@@ -1,0 +1,983 @@
+<!doctype html>
+<html>
+<head>
+<meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+<meta http-equiv='Content-Type' content='text/html' charset='utf-8'>
+<script type="text/javascript" src='/plugins/jquery.min.js'></script>
+<script>
+    document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+</script>
+<style type="text/css">
+body {
+    background-image: url();
+    margin-left: 0.5cm;
+    margin-top: 0.5cm;
+    margin-right: 0.5cm;
+}
+.fontstyle {font-size: 13px}
+</style>
+<script language="javascript">
+var sessionidstr = "";
+var g_area_code = "";
+var g_timeout = null;
+var g_count = 0;
+var g_gateway_type = "";
+var ghostArray = [];
+var g_pol_flag = 0;
+
+$(document).ready(function(){
+    XHR.get("get_check_info", null, initPage);
+});
+
+function initPage(data)
+{
+    XHR.get("get_factory_mode", null, function(getdata){
+        if ( getdata.area_code != undefined )
+        {
+            g_area_code = getdata.area_code;
+            g_gateway_type = getdata.gateway_type;
+        }
+    });
+
+    with ( document.forms[0] ) {
+        
+        document.getElementById('Title_wait').style.display = "";
+        document.getElementById('Title_show').style.display = "none";
+        if (data != null && data)
+        {
+            g_pol_flag = data.pol_flag;
+            document.getElementById('Title_wait').style.display = "none";
+            document.getElementById('Title_show').style.display = "";
+
+            if (g_pol_flag == 1) {
+                document.getElementById('sub_div1').style.display = "";
+                document.getElementById('sub_div2').style.display = ""; 
+            } else {
+                document.getElementById('sub_div1').style.display = "none";
+                document.getElementById('sub_div2').style.display = "none";
+            }
+            if (g_area_code == "Tianjin") 
+            {
+                document.getElementById('SC_div1').style.display = "none";
+                document.getElementById('SC_div2').style.display = "none";
+            }
+            else
+            {
+                document.getElementById('SC_div1').style.display = "";
+                document.getElementById('SC_div2').style.display = "";        
+            }
+
+            if (g_area_code == "Sichuan")
+            {
+                document.getElementById('SC_div0_1').style.display = "none";
+                document.getElementById('SC_div0_2').style.display = "";
+                $("#Table_check_0_1_table").html(data.SoftwareVersion+data.ServiceInfo);
+            }
+            else
+            {
+                document.getElementById('SC_div0_1').style.display = "";
+                document.getElementById('SC_div0_2').style.display = "none";
+            }
+        }
+        
+        $("#Table_check_1_1_table").html(data.Manufacturer);
+        $("#Table_check_1_2_table").html(data.Productclass);
+        $("#Table_check_1_3_table").html(data.HardwareVersion);
+            
+        if (data.CPURate < "98")
+        {
+            $("#Table_check_1_4_table").html("正常");    
+        }
+        else
+        {
+            $("#Table_check_1_4_table").html("异常");
+        }
+        
+        if (data.MemRate < "98")
+        {
+            $("#Table_check_1_5_table").html("正常");    
+        }
+        else
+        {
+            $("#Table_check_1_5_table").html("异常");
+        }
+        
+        if (data.check_wirelessenable == "1")
+        {
+            $("#Table_check_1_6_table").html("开启");
+        }
+        else if (data.check_wirelessenable == "0")
+        {
+            $("#Table_check_1_6_table").html("未开启");
+        }
+        else
+        {
+            $("#Table_check_1_6_table").html("无wifi功能");
+        }
+
+        var dymanicHTML1 = '';
+        var dymanicHTML2 = '';    
+        var count = 1;
+        var mount = 1;
+        for (var i=1; i<=data.lan_port_num; i++)
+        {    
+            dymanicHTML1 += '<tr height="35px">';
+            dymanicHTML1 += '<td align=\'center\'>网口' + i + '</td>';
+            dymanicHTML1 += '<td align=\'center\' class="trad" id=\'Table_lan' + count + '_table\'>' + '</td>';            
+            dymanicHTML1 += '</tr>';
+            count++;        
+        }
+        $("#LANStatus").html(dymanicHTML1);
+        
+        if (i >= "2")
+        {
+            var lan_status = eval('data.lan_status_' + 1);
+            if ( lan_status.toLowerCase() == 'up' )
+            {
+                $("#Table_lan1_table").html("连接");
+            }
+            else
+            {
+                $("#Table_lan1_table").html("未连接");
+            }
+        }
+        if (i >= "3")
+        {
+            var lan_status = eval('data.lan_status_' + 2);
+            if ( lan_status.toLowerCase() == 'up' )
+            {
+                $("#Table_lan2_table").html("连接");
+            }
+            else
+            {
+                $("#Table_lan2_table").html("未连接");
+            }                
+        }
+        if (i >= "4")
+        {    
+            var lan_status = eval('data.lan_status_' + 3);
+            if ( lan_status.toLowerCase() == 'up' )
+            {
+                $("#Table_lan3_table").html("连接");
+            }
+            else
+            {
+                $("#Table_lan3_table").html("未连接");
+            }    
+        }
+        if (i >= "5")
+        {
+            var lan_status = eval('data.lan_status_' + 4);
+            if ( lan_status.toLowerCase() == 'up' )
+            {
+                $("#Table_lan4_table").html("连接");
+            }
+            else
+            {
+                $("#Table_lan4_table").html("未连接");
+            }
+        }    
+
+        for (var j=1; j<=data.voice_port_num; j++)
+        {    
+            dymanicHTML2 += '<tr height="35px">';
+            dymanicHTML2 += '<td align=\'center\'>语音端口' + j + '</td>';
+            dymanicHTML2 += '<td align=\'center\' class="trad" id=\'Table_voice' + mount + '_table\'>' + '</td>';            
+            dymanicHTML2 += '</tr>';
+            mount++;        
+        }        
+        $("#VOIPStatus").html(dymanicHTML2);
+
+        if (j >= "2")
+        {
+            if (data.CallState1 == "Idle")
+            {
+                $("#Table_voice1_table").html("空闲");
+            }
+            else
+            {
+                $("#Table_voice1_table").html("占用");
+            }
+        }
+        if (j >= "3")
+        {
+            if (data.CallState2== "Idle")
+            {
+                $("#Table_voice2_table").html("空闲");
+            }
+            else
+            {
+                $("#Table_voice2_table").html("占用");
+            }                
+        }
+        if (j >= "4")
+        {
+            if (data.CallState3== "Idle")
+            {
+                $("#Table_voice3_table").html("空闲");
+            }
+            else
+            {
+                $("#Table_voice3_table").html("占用");
+            }                
+        }
+        if (j >= "5")
+        {
+            if (data.CallState4== "Idle")
+            {
+                $("#Table_voice4_table").html("空闲");
+            }
+            else
+            {
+                $("#Table_voice4_table").html("占用");
+            }                
+        }
+
+        if ((parseInt(data.txpower) > "5") || (parseInt(data.txpower) < "-1"))
+        {
+            $("#Table_check_1_8_table").html("发光异常");
+        }
+        else if ((parseInt(data.txpower) <= "5") && (parseInt(data.txpower) >= "-1"))
+        {
+            $("#Table_check_1_8_table").html("发光正常");
+        }
+        
+        if (parseInt(data.rxpower) > "-8")
+        {
+            $("#Table_check_1_7_table").html("收光过强");
+        }
+        else if (parseInt(data.rxpower) < "-27")
+        {
+            if (parseInt(data.rxpower) < "-38" && data.SIGNALSTATUS == "0")
+            {
+                $("#Table_check_1_7_table").html("收光无光");
+            }
+            else
+            {
+                $("#Table_check_1_7_table").html("收光过低");
+            }
+            
+        }    
+        else if ((parseInt(data.rxpower) <= "-8") && (parseInt(data.rxpower) >= "-27"))
+        {
+            $("#Table_check_1_7_table").html("收光正常");
+        }    
+
+        var tmpture=parseFloat(data.temperature).toFixed(1);        
+        $("#Table_check_1_9_table").html(tmpture + "℃");
+        
+        if (g_pol_flag == 1) {
+            var subMacHTML = "";
+            for(var i=0; i<data.ponlist.length; i++)
+            {
+                subMacHTML += '<tr align="center">';
+                subMacHTML += '<td width="150"><label class="trad">' + data.ponlist[i].pon_index + '</label></td>';
+                subMacHTML += '<td width="150"><label class="trad">' + formatMAC(data.ponlist[i].MAC) + '</label></td>';
+                subMacHTML += '</tr>';
+            }
+            $("#subInfo").html(subMacHTML);
+        }
+    
+        if (g_area_code == "Sichuan") {
+            if (data.detectionsState != undefined && data.detectionsState == "Complete") {
+                showDetectionResult(data);
+            } else {
+                $("#Table_check_1_table").html("正在检测中，请稍等...");
+                $("#Table_check_2_table").html("正在检测中，请稍等...");
+                $("#Table_check_3_table").html("正在检测中，请稍等...");
+                clearTimeout(g_timeout);
+                g_timeout = setTimeout(function(){
+                    getDetectionResult();
+                }, 1000);
+            }
+        }
+        
+        $("#Table_check_2_1_table").html(data.SoftwareVersion);
+    
+        if (data.check_oltreg == "2")
+        {
+            $("#Table_check_2_2_table").html("已注册");
+        }        
+        else
+        {
+            $("#Table_check_2_2_table").html("未注册");
+        }
+        if (data.check_RESULT == "0" || data.check_STATUS == "0")
+        {
+            $("#Table_check_2_3_table").html("已注册");
+        }        
+        else
+        {
+            $("#Table_check_2_3_table").html("未注册");
+        }    
+    
+        if (data.check_RESULT == "1")
+        {
+            $("#Table_check_2_4_table").html("已下发");
+            $("#Table_check_2_3_table").html("已注册");
+        }        
+        else if (data.check_RESULT == "2")
+        {
+            $("#Table_check_2_4_table").html("下发失败");
+            $("#Table_check_2_3_table").html("已注册");
+        }
+        else
+        {
+            $("#Table_check_2_4_table").html("未下发");
+        }
+        
+        if(g_pol_flag == 1) {
+            var exist_tr069 = false, tr069_IP = "";
+            var exist_voice = false, voice_IP = "";
+            var exist_internet = false,  exist_internet_dail = false, internet_IP = "", internet_dail = "";
+            for(var i=0; i<data.wan.length; i++) {
+                var singleWan = data.wan[i];
+                var Name = singleWan.Name;
+                var IPMode = singleWan.IPMode;
+                var AddressingType = singleWan.AddressingType;
+                var ConnectionType = singleWan.ConnectionType;
+                var ExternalIPAddress = singleWan.ExternalIPAddress;
+                var IPv6IPAddress = singleWan.IPv6IPAddress;
+                if (Name.toUpperCase().indexOf("TR069") > -1 && tr069_IP == "") {
+                    exist_tr069 = true;
+                    if (IPMode != 2 && ExternalIPAddress != "") {
+                        tr069_IP = ExternalIPAddress;
+                    } else if (IPMode == 2 && IPv6IPAddress != "") {
+                        tr069_IP = IPv6IPAddress;
+                    }
+                }
+                if (Name.toUpperCase().indexOf("VOICE") > -1 && voice_IP == "") {
+                    exist_voice = true;
+                    if (IPMode != 2 && ExternalIPAddress != "") {
+                        voice_IP = ExternalIPAddress;
+                    } else if (IPMode == 2 && IPv6IPAddress != "") {
+                        voice_IP = IPv6IPAddress;
+                    }
+                }
+                if (Name.toUpperCase().indexOf("INTERNET") > -1 && internet_IP == "" && internet_dail == "") {
+                    exist_internet = true;
+                    if (IPMode != 2 && ExternalIPAddress != "") {
+                        internet_IP = ExternalIPAddress;
+                    } else if (IPMode == 2 && IPv6IPAddress != "") {
+                        internet_IP = IPv6IPAddress;
+                    }
+                    if (AddressingType == "PPPoE") {
+                        exist_internet_dail = true;
+                        if (ConnectionType.indexOf("_Routed") > -1) {
+                            internet_dail = singleWan.LastConnectionError;
+                        } else {
+                            internet_dail = "PPPoE_Bridged";
+                        }
+                    }
+                } 
+            }
+
+            if (exist_tr069) {
+                if (tr069_IP != "") {
+                    $("#Table_check_2_5_table").html(tr069_IP);
+                } else {
+                    $("#Table_check_2_5_table").html("未获取管理地址");
+                }
+            } else {
+                $("#Table_check_2_5_table").html("未配置");
+            }
+
+            if (exist_voice) {
+                if (voice_IP != "") {
+                    $("#Table_check_2_9_table").html(voice_IP);
+                } else {
+                    $("#Table_check_2_9_table").html("未获取");
+                }
+            } else {
+                $("#Table_check_2_9_table").html("未配置");
+            }
+
+            if (exist_internet) {
+                if (internet_IP != "") {
+                    $("#Table_check_2_7_table").html(internet_IP);
+                } else {
+                    $("#Table_check_2_7_table").html("未获取");
+                }
+                if (exist_internet_dail) {
+                    if (internet_dail == "PPPoE_Bridged") {
+                        $("#Table_check_2_6_table").html("桥接模式");
+                    } else if (internet_dail == "") {
+                        $("#Table_check_2_6_table").html("路由模式-空闲未拨号");
+                    } else if (internet_dail == "ERROR_NONE") {
+                        $("#Table_check_2_6_table").html("路由模式-拨号成功");
+                    } else {
+                        $("#Table_check_2_6_table").html("路由模式-拨号失败");
+                    }
+                } else {
+                    $("#Table_check_2_6_table").html("未配置");
+                }
+            } else {
+                $("#Table_check_2_6_table").html("未配置");
+                $("#Table_check_2_7_table").html("未配置");
+            }
+        } else {
+            if (data.tr069_str != "")
+            {
+                if (data.tr069_IP != "")
+                {
+                    $("#Table_check_2_5_table").html(data.tr069_IP);
+                }
+                else
+                {
+                    $("#Table_check_2_5_table").html("未获取管理地址");
+                }            
+            }
+            else
+            {
+                $("#Table_check_2_5_table").html("未配置");
+            }
+            
+            if (data.internet_str != "")
+            {
+                if (data.internet_IP != "")
+                {
+                    $("#Table_check_2_7_table").html(data.internet_IP);
+                }
+                else
+                {
+                    $("#Table_check_2_7_table").html("未获取");
+                }        
+
+                if (data.internet_dail_str == "")
+                {
+                    $("#Table_check_2_6_table").html("未配置");
+                }
+                else if (data.internet_dail == "PPPoE_Bridged")
+                {
+                    $("#Table_check_2_6_table").html("桥接模式");
+                }        
+                else if (data.internet_dail == "")
+                {
+                    $("#Table_check_2_6_table").html("路由模式-空闲未拨号");
+                }
+                else if (data.internet_dail == "ERROR_NONE")
+                {
+                    $("#Table_check_2_6_table").html("路由模式-拨号成功");
+                }    
+                else
+                {
+                    $("#Table_check_2_6_table").html("路由模式-拨号失败");
+                }
+                
+            }
+            else
+            {
+                $("#Table_check_2_6_table").html("未配置");
+                $("#Table_check_2_7_table").html("未配置");
+            }
+            
+            if (data.voip_str != "")
+            {
+                if (data.voip_IP != "")
+                {
+                    $("#Table_check_2_9_table").html(data.voip_IP);
+                }
+                else
+                {
+                    $("#Table_check_2_9_table").html("未获取");
+                }
+            }
+            else
+            {
+                $("#Table_check_2_9_table").html("未配置");
+            }
+        }
+    
+        if (data.VOIPStatus1 == "Up")
+        {
+            $("#Table_check_2_8_table").html("注册正常");
+        }
+        else if (data.VOIPStatus1 == "SendFailed")
+        {
+            $("#Table_check_2_8_table").html("注册超时");
+        }
+        else if (data.VOIPStatus1 == "AuthFailed")
+        {
+            $("#Table_check_2_8_table").html("账号密码错误");
+        }
+        else if (data.VOIPStatus1 == "Error") 
+        {
+            $("#Table_check_2_8_table").html("注册失败");
+        }
+        else if (data.VOIPStatus1 == "Initializing") 
+        {
+            $("#Table_check_2_8_table").html("初始化");
+        }
+        else if (data.VOIPStatus1 == "Registering") 
+        {
+            $("#Table_check_2_8_table").html("正在注册");
+        }
+        else if (data.VOIPStatus1 == "Unregistering") 
+        {
+            $("#Table_check_2_8_table").html("正在注销");
+        }    
+        else if (data.VOIPStatus1 == "Disabled") 
+        {
+            $("#Table_check_2_8_table").html("未使能");
+        }
+    }
+
+    if (g_area_code == "Sichuan" && g_gateway_type == "fttr_main")
+    {
+        document.getElementById('SC_div3').style.display = "";
+        
+        XHR.get("get_sub_info", null, function(data){
+            data = JSON.parse(JSON.stringify(data).replace(/_point_/g, "."));
+            if ( data && data.lan_status )
+            {
+                var landata = data.lan_status;
+                for (var i=1; i<=landata.max_lan_host_num; i++)
+                {
+                    if ( eval('landata.MACAddress' + i) != "" && eval('landata.Active' + i) == "1")
+                    {
+                        ghostArray.push({
+                            MACAddress: eval('landata.MACAddress' + i)
+                        })
+                    }
+                }
+            }
+
+            if ( data && data.ponlist )
+            {
+                var HTML = '';
+                PonlinkArray = data.ponlist;
+                devicetotal = PonlinkArray.length;
+                for (var i=0; i < PonlinkArray.length; i++ )
+                {
+                    var singlePon = PonlinkArray[i];
+                    var MACAddress = "";
+                    var j = singlePon.pon_index;
+
+                    //比较mac和hosts下的是否匹配
+                    for (var index = 0; index < ghostArray.length; index++)
+                    {
+                        if (singlePon.MAC == ghostArray[index].MACAddress.replace(/:/g, ""))
+                        {
+                            MACAddress = ghostArray[index].MACAddress;
+                        }
+                    }
+                    if ( MACAddress != "" )
+                    {
+                        HTML += '<tr align="center">';
+
+                        HTML += '<td class="ponlink_info_td">'+(i+1)+'</td>';
+
+                        HTML += '<td class="ponlink_info_td">'+MACAddress+'</td>';
+                        HTML += '</tr>';
+                    }
+                }
+            }
+            $("#sub_info").html(HTML);
+            if ( HTML == "" )
+            {
+                document.getElementById('SC_div4').style.display = "none";
+                document.getElementById('SC_div5').style.display = "";
+            }
+            else
+            {
+                document.getElementById('SC_div4').style.display = "";
+                document.getElementById('SC_div5').style.display = "none";
+            }
+        });
+    }
+    else
+    {
+        document.getElementById('SC_div3').style.display = "none";
+        document.getElementById('SC_div4').style.display = "none";
+        document.getElementById('SC_div5').style.display = "none";
+    }
+
+}
+
+function formatMAC(mac) {
+    var result = mac;
+    if (mac != "" && mac.indexOf(":") == -1 && mac.length == 12) {
+        result = "";
+        var mac_arr = mac.split("");
+        for(var i=0; i<mac_arr.length; i++) {
+            result += mac_arr[i];
+            if (i%2 == 1 && i<mac_arr.length-1) {
+                result += ":";
+            }
+        }
+    }
+    return result;
+}
+
+function getDetectionResult() {
+    g_count++;
+    if (g_count > 300) {
+        $("#Table_check_1_table").html("检测超时");
+        $("#Table_check_2_table").html("检测超时");
+        $("#Table_check_3_table").html("检测超时"); 
+    } else {
+        XHR.get("get_detection_result", null, function(res){
+            if (res.detectionsState == "Complete") {
+                showDetectionResult(res);
+            } else {
+                clearTimeout(g_timeout);
+                g_timeout = setTimeout(function(){
+                    getDetectionResult();
+                }, 1000);
+            }
+        });
+    }
+}
+
+function showDetectionResult(data) {
+    var detectionresultstr1 = "";
+    var detectionresultstr2 = "";
+    var detectionresultstr3 = "";    
+    if(undefined != data.check_LAN1detectionresult && data.check_LAN1detectionresult != "NULL" && data.check_LAN1detectionresult != "")
+    {
+        LAN1detectionarray = data.check_LAN1detectionresult.split('-');        
+        LAN1detectionarray1 = LAN1detectionarray[0].split(':');    
+        mac1=LAN1detectionarray[0].substr(0,17);
+        mac1_pack=LAN1detectionarray1[6];
+        mac1_time=LAN1detectionarray1[7];
+        mac1_jitter=LAN1detectionarray1[8];
+        detectionresultstr1=detectionresultstr1+"LAN1:"+mac1+"  "+mac1_pack+"%"+"<br>";
+        detectionresultstr2=detectionresultstr2+"LAN1:"+mac1+"  "+mac1_time+"毫秒"+"<br>";
+        detectionresultstr3=detectionresultstr3+"LAN1:"+mac1+"  "+mac1_jitter+"毫秒"+"<br>";
+        if (LAN1detectionarray.length >= "2")
+        {
+            LAN1detectionarray2 = LAN1detectionarray[1].split(':');    
+            mac2=LAN1detectionarray[1].substr(0,17);
+            mac2_pack=LAN1detectionarray2[6];
+            mac2_time=LAN1detectionarray2[7];
+            mac2_jitter=LAN1detectionarray2[8];    
+            detectionresultstr1=detectionresultstr1+"-"+mac2+"  "+mac2_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac2+"  "+mac2_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac2+"  "+mac2_jitter+"毫秒"+"<br>";            
+        }
+        if (LAN1detectionarray.length >= "3")
+        {        
+            LAN1detectionarray3 = LAN1detectionarray[2].split(':');    
+            mac3=LAN1detectionarray[2].substr(0,17);        
+            mac3_pack=LAN1detectionarray3[6];
+            mac3_time=LAN1detectionarray3[7];
+            mac3_jitter=LAN1detectionarray3[8];
+            detectionresultstr1=detectionresultstr1+"-"+mac3+"  "+mac3_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac3+"  "+mac3_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac3+"  "+mac3_jitter+"毫秒"+"<br>";            
+        }
+        if (LAN1detectionarray.length >= "4")
+        {        
+            LAN1detectionarray4 = LAN1detectionarray[3].split(':');    
+            mac4=LAN1detectionarray[3].substr(0,17);        
+            mac4_pack=LAN1detectionarray4[6];
+            mac4_time=LAN1detectionarray4[7];
+            mac4_jitter=LAN1detectionarray4[8];
+            detectionresultstr1=detectionresultstr1+"-"+mac4+"  "+mac4_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac4+"  "+mac4_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac4+"  "+mac4_jitter+"毫秒"+"<br>";            
+        }        
+
+    }
+
+    if(undefined != data.check_LAN2detectionresult && data.check_LAN2detectionresult != "NULL" && data.check_LAN2detectionresult != "")
+    {
+        LAN2detectionarray = data.check_LAN2detectionresult.split('-');        
+        LAN2detectionarray1 = LAN2detectionarray[0].split(':');    
+        mac1=LAN2detectionarray[0].substr(0,17);
+        mac1_pack=LAN2detectionarray1[6];
+        mac1_time=LAN2detectionarray1[7];
+        mac1_jitter=LAN2detectionarray1[8];
+        detectionresultstr1=detectionresultstr1+"LAN2:"+mac1+"  "+mac1_pack+"%"+"<br>";
+        detectionresultstr2=detectionresultstr2+"LAN2:"+mac1+"  "+mac1_time+"毫秒"+"<br>";
+        detectionresultstr3=detectionresultstr3+"LAN2:"+mac1+"  "+mac1_jitter+"毫秒"+"<br>";
+        if (LAN2detectionarray.length >= "2")
+        {
+            LAN2detectionarray2 = LAN2detectionarray[1].split(':');    
+            mac2=LAN2detectionarray[1].substr(0,17);
+            mac2_pack=LAN2detectionarray2[6];
+            mac2_time=LAN2detectionarray2[7];
+            mac2_jitter=LAN2detectionarray2[8];    
+            detectionresultstr1=detectionresultstr1+"-"+mac2+"  "+mac2_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac2+"  "+mac2_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac2+"  "+mac2_jitter+"毫秒"+"<br>";            
+        }
+        if (LAN2detectionarray.length >= "3")
+        {        
+            LAN2detectionarray3 = LAN2detectionarray[2].split(':');    
+            mac3=LAN2detectionarray[2].substr(0,17);        
+            mac3_pack=LAN2detectionarray3[6];
+            mac3_time=LAN2detectionarray3[7];
+            mac3_jitter=LAN2detectionarray3[8];
+            detectionresultstr1=detectionresultstr1+"-"+mac3+"  "+mac3_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac3+"  "+mac3_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac3+"  "+mac3_jitter+"毫秒"+"<br>";            
+        }
+        if (LAN2detectionarray.length >= "4")
+        {        
+            LAN2detectionarray4 = LAN2detectionarray[3].split(':');    
+            mac4=LAN2detectionarray[3].substr(0,17);        
+            mac4_pack=LAN2detectionarray4[6];
+            mac4_time=LAN2detectionarray4[7];
+            mac4_jitter=LAN2detectionarray4[8];
+            detectionresultstr1=detectionresultstr1+"-"+mac4+"  "+mac4_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac4+"  "+mac4_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac4+"  "+mac4_jitter+"毫秒"+"<br>";            
+        }        
+    }    
+    
+    if(undefined != data.check_LAN3detectionresult && data.check_LAN3detectionresult != "NULL" && data.check_LAN3detectionresult != "")
+    {
+        LAN3detectionarray = data.check_LAN3detectionresult.split('-');        
+        LAN3detectionarray1 = LAN3detectionarray[0].split(':');    
+        mac1=LAN3detectionarray[0].substr(0,17);
+        mac1_pack=LAN3detectionarray1[6];
+        mac1_time=LAN3detectionarray1[7];
+        mac1_jitter=LAN3detectionarray1[8];
+        detectionresultstr1=detectionresultstr1+"LAN3:"+mac1+"  "+mac1_pack+"%"+"<br>";
+        detectionresultstr2=detectionresultstr2+"LAN3:"+mac1+"  "+mac1_time+"毫秒"+"<br>";
+        detectionresultstr3=detectionresultstr3+"LAN3:"+mac1+"  "+mac1_jitter+"毫秒"+"<br>";
+        if (LAN3detectionarray.length >= "2")
+        {
+            LAN3detectionarray2 = LAN3detectionarray[1].split(':');    
+            mac2=LAN3detectionarray[1].substr(0,17);
+            mac2_pack=LAN3detectionarray2[6];
+            mac2_time=LAN3detectionarray2[7];
+            mac2_jitter=LAN3detectionarray2[8];    
+            detectionresultstr1=detectionresultstr1+"-"+mac2+"  "+mac2_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac2+"  "+mac2_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac2+"  "+mac2_jitter+"毫秒"+"<br>";            
+        }
+        if (LAN3detectionarray.length >= "3")
+        {        
+            LAN3detectionarray3 = LAN3detectionarray[2].split(':');    
+            mac3=LAN3detectionarray[2].substr(0,17);        
+            mac3_pack=LAN3detectionarray3[6];
+            mac3_time=LAN3detectionarray3[7];
+            mac3_jitter=LAN3detectionarray3[8];
+            detectionresultstr1=detectionresultstr1+"-"+mac3+"  "+mac3_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac3+"  "+mac3_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac3+"  "+mac3_jitter+"毫秒"+"<br>";            
+        }
+        if (LAN3detectionarray.length >= "4")
+        {        
+            LAN3detectionarray4 = LAN3detectionarray[3].split(':');    
+            mac4=LAN3detectionarray[3].substr(0,17);        
+            mac4_pack=LAN3detectionarray4[6];
+            mac4_time=LAN3detectionarray4[7];
+            mac4_jitter=LAN3detectionarray4[8];
+            detectionresultstr1=detectionresultstr1+"-"+mac4+"  "+mac4_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac4+"  "+mac4_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac4+"  "+mac4_jitter+"毫秒"+"<br>";            
+        }        
+    }        
+    
+    if(undefined != data.check_LAN4detectionresult && data.check_LAN4detectionresult != "NULL" && data.check_LAN4detectionresult != "")
+    {
+        LAN4detectionarray = data.check_LAN4detectionresult.split('-');        
+        LAN4detectionarray1 = LAN4detectionarray[0].split(':');    
+        mac1=LAN4detectionarray[0].substr(0,17);
+        mac1_pack=LAN4detectionarray1[6];
+        mac1_time=LAN4detectionarray1[7];
+        mac1_jitter=LAN4detectionarray1[8];
+        detectionresultstr1=detectionresultstr1+"LAN4:"+mac1+"  "+mac1_pack+"%"+"<br>";
+        detectionresultstr2=detectionresultstr2+"LAN4:"+mac1+"  "+mac1_time+"毫秒"+"<br>";
+        detectionresultstr3=detectionresultstr3+"LAN4:"+mac1+"  "+mac1_jitter+"毫秒"+"<br>";
+        if (LAN4detectionarray.length >= "2")
+        {
+            LAN4detectionarray2 = LAN4detectionarray[1].split(':');    
+            mac2=LAN4detectionarray[1].substr(0,17);
+            mac2_pack=LAN4detectionarray2[6];
+            mac2_time=LAN4detectionarray2[7];
+            mac2_jitter=LAN4detectionarray2[8];    
+            detectionresultstr1=detectionresultstr1+"-"+mac2+"  "+mac2_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac2+"  "+mac2_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac2+"  "+mac2_jitter+"毫秒"+"<br>";            
+        }
+        if (LAN4detectionarray.length >= "3")
+        {        
+            LAN4detectionarray3 = LAN4detectionarray[2].split(':');    
+            mac3=LAN4detectionarray[2].substr(0,17);        
+            mac3_pack=LAN4detectionarray3[6];
+            mac3_time=LAN4detectionarray3[7];
+            mac3_jitter=LAN4detectionarray3[8];
+            detectionresultstr1=detectionresultstr1+"-"+mac3+"  "+mac3_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac3+"  "+mac3_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac3+"  "+mac3_jitter+"毫秒"+"<br>";            
+        }
+        if (LAN4detectionarray.length >= "4")
+        {        
+            LAN4detectionarray4 = LAN4detectionarray[3].split(':');    
+            mac4=LAN4detectionarray[3].substr(0,17);        
+            mac4_pack=LAN4detectionarray4[6];
+            mac4_time=LAN4detectionarray4[7];
+            mac4_jitter=LAN4detectionarray4[8];
+            detectionresultstr1=detectionresultstr1+"-"+mac4+"  "+mac4_pack+"%"+"<br>";
+            detectionresultstr2=detectionresultstr2+"-"+mac4+"  "+mac4_time+"毫秒"+"<br>";
+            detectionresultstr3=detectionresultstr3+"-"+mac4+"  "+mac4_jitter+"毫秒"+"<br>";            
+        }        
+    }
+    
+    if (detectionresultstr1 != "")
+    {
+        $("#Table_check_1_table").html(detectionresultstr1);
+        $("#Table_check_2_table").html(detectionresultstr2);
+        $("#Table_check_3_table").html(detectionresultstr3);        
+    }
+    else
+    {
+        $("#Table_check_1_table").html("未检测到机顶盒");
+        $("#Table_check_2_table").html("未检测到机顶盒");
+        $("#Table_check_3_table").html("未检测到机顶盒");    
+    }
+}
+
+function back()
+{
+    window.location="../index.html";
+}
+
+</script>
+</head>
+    <body class="fontstyle">
+       <blockquote>
+    <label id='Title_wait' class="trad" style="font-size: 28px;"><b>正在进行自检，请等待...</b></label>
+    <form id='Title_show' style='display:none'>
+        <label class="trad"><b>自检信息:</b></label>
+        <br><br>
+        <label class="trad"><b>硬件信息:</b></label>
+        <br>
+        <table border='1' cellspacing='0px' cellpadding='0' width="420px" height='450px'>
+            <tr align='center'>
+                <td width='150'><label class="trad">终端厂家信息:</label></td>
+                <td width='150' name='Table_check_1_1_table' id='Table_check_1_1_table'></td>
+            </tr>
+            <tr align='center'>
+                <td width='150'><label class="trad">终端硬件型号:</label></td>
+                <td width='150' id='Table_check_1_2_table'></td>
+            </tr>                
+            <tr align='center'>
+                <td width='150'><label class="trad">终端硬件版本:</label></td>
+                <td width='150' id='Table_check_1_3_table'></td>
+            </tr>                
+            <tr align='center'>
+                <td width='150'><label class="trad">终端CPU:</label></td>
+                <td width='150' id='Table_check_1_4_table'></td>
+            </tr>    
+            <tr align='center'>
+                <td width='150'><label class="trad">终端内存:</label></td>
+                <td width='150' id='Table_check_1_5_table'></td>
+            </tr>
+            <tr align='center'>
+                <td width='150'><label class="trad">终端无线功能:</label></td>
+                <td width='150' id='Table_check_1_6_table'></td>
+            </tr>
+            <tbody id='LANStatus'>
+            </tbody>    
+            <tbody id='VOIPStatus'>
+            </tbody>                    
+            <tr align='center' height="35px">
+                <td width='150'><label class="trad">收光状态:</label></td>
+                <td width='150' id='Table_check_1_7_table'></td>
+            </tr>    
+            <tr align='center' height="35px">
+                <td width='150'><label class="trad">发光状态:</label></td>
+                <td width='150' id='Table_check_1_8_table'></td>
+            </tr>                    
+            <tr align='center' height="35px">
+                <td width='150'><label class="trad">光模块温度(℃):</label></td>
+                <td width='150' id='Table_check_1_9_table'></td>
+            </tr>    
+        </table>
+        <br>
+        <label id='sub_div1' class="trad"><b>从终端硬件信息:</b></label>
+        <br>
+        <table id='sub_div2' border='1' cellspacing='0px' cellpadding='0' width="420px">
+            <tr align='center'>
+                <td width='150'><label class="trad">编号</label></td>
+                <td width='150'><label class="trad">从终端MAC</label></td>  
+            </tr>
+            <tbody id='subInfo'>
+            </tbody> 
+        </table>
+        <br>
+        <label id='SC_div3' class="trad"><b>从终端硬件信息:</b></label>
+        <br>
+        <label id='SC_div5' style='display:none' class="trad"><br>未检测到在线从终端<br><br></label>
+        <table id='SC_div4' border='1' cellspacing='0px' cellpadding='0' width="420px">
+            <tr align='center'>
+                <td width="150" class="ponlink_info_td">编号</td>
+                <td width="270" class="ponlink_info_td">从终端MAC</td>
+            </tr>
+            <tbody id='sub_info'>
+            </tbody>
+        </table>
+        <br>
+        <label id='SC_div1' class="trad"><b>家庭网络二层丢帧率:</b></label>
+        <br>
+        <table id='SC_div2' border='1' cellspacing='0px' cellpadding='0' width="420px" height='90px'>                
+            <tr align='center'>
+                <td width='150' height='30px' align='center'><label class="trad">家庭网络二层丢帧率:</label></td>
+                <td width='150' height='30px' id='Table_check_1_table'></td>    
+            </tr>
+            <tr align='center'>
+                <td width='150' height='30px' align='center'><label class="trad">家庭网络二层时延:</label></td>                
+                <td width='150' height='30px' id='Table_check_2_table'></td>                                    
+            </tr>
+            <tr align='center'>
+                <td width='150' height='30px' align='center'><label class="trad">家庭网络二层抖动:</label></td>                
+                <td width='150' height='30px' id='Table_check_3_table'></td>                                    
+            </tr>                
+        </table>
+        <br>
+        <label class="trad"><b>业务信息:</b></label>
+        <br>
+        <table border='1' cellspacing='0px' cellpadding='0' width="420px" height='380px'>
+            <tr align='center' id='SC_div0_1'>
+                <td width='150'><label class="trad">终端软件版本:</label></td>
+                <td width='150' id='Table_check_2_1_table'></td>
+            </tr>
+            <tr align='center' id='SC_div0_2'>
+                <td width='150'><label class="trad">终端软件信息:</label></td>
+                <td width='150' name='Table_check_0_1_table' id='Table_check_0_1_table'></td>
+            </tr>
+            <tr align='center'>
+                <td width='150'><label class="trad">OLT注册状态:</label></td>
+                <td width='150' id='Table_check_2_2_table'></td>
+            </tr>                
+            <tr align='center'>
+                <td width='150'><label class="trad">ITMS注册状态:</label></td>
+                <td width='150' id='Table_check_2_3_table'></td>
+            </tr>                
+            <tr align='center'>
+                <td width='150'><label class="trad">ITMS下发状态:</label></td>
+                <td width='150' id='Table_check_2_4_table'></td>
+            </tr>    
+            <tr align='center'>
+                <td width='150'><label class="trad">管理地址:</label></td>
+                <td width='150' id='Table_check_2_5_table'></td>
+            </tr>
+            <tr align='center'>
+                <td width='150'><label class="trad">宽带拨号状态:</label></td>
+                <td width='150' id='Table_check_2_6_table'></td>
+            </tr>                
+            <tr align='center'>
+                <td width='150'><label class="trad">宽带IP地址:</label></td>
+                <td width='150' id='Table_check_2_7_table'></td>
+            </tr>    
+            <tr align='center'>
+                <td width='150'><label class="trad">语音注册状态:</label></td>
+                <td width='150' id='Table_check_2_8_table'></td>
+            </tr>                    
+            <tr align='center'>
+                <td width='150'><label class="trad">语音IP地址:</label></td>
+                <td width='150' id='Table_check_2_9_table'></td>
+            </tr>                
+        </table>            
+        <br>
+        <input type='button' id='SaveApply_button' onclick='back()' value='返回到登录页面'>
+    </form>
+       </blockquote>
+    </body>
+</html>
+

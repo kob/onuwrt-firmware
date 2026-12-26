@@ -1,0 +1,21 @@
+#! /bin/sh
+# [chroot] factory mount entry (data UBI container layout)
+export PATH=/fhrom/fhshell:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin
+export LD_LIBRARY_PATH=/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0:$LD_LIBRARY_PATH
+
+echo "mount file system"
+mount -t cgroup none /sys/fs/cgroup 2>/dev/null
+mount -t tmpfs tmpfs /mnt 2>/dev/null
+
+mkdir -p /tmp/log /tmp/mnt /var/run /var/log /var/lock /var/spool/cron
+[ -e /dev/ubi_ctrl ] || mknod /dev/ubi_ctrl c 10 127 2>/dev/null
+
+echo "fh_boot start"
+if [ -x /etc/rc.d/onu_mount_rw.sh ]; then
+    /etc/rc.d/onu_mount_rw.sh
+else
+    logger -t onu-66 "fh_mount_fs: onu_mount_rw.sh missing"
+fi
+
+mkdir -p /opt/upt/framework
+[ -x /etc/rc.d/ubifs_detect.sh ] && /etc/rc.d/ubifs_detect.sh &

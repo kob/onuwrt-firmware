@@ -1,0 +1,72 @@
+#!/bin/sh
+
+lan1status=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.1.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+lan2status=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.2.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+lan3status=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.3.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+lan4status=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.4.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+lan1speed=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.1.X_FH_LinkDuplex |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+lan2speed=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.2.X_FH_LinkDuplex |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+lan3speed=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.3.X_FH_LinkDuplex |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+lan4speed=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.4.X_FH_LinkDuplex |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+
+if [ $lan1status == "NoLink" ]; then
+	lan1model="UNKNOWN"
+else
+	if [ $lan1speed == "Full" ]; then
+		lan1model="FULL_DUPLEX"
+	else
+		if [ $lan1speed == "Half" ]; then
+			lan1model="HALF_DUPLEX"
+		else
+			lan1model="UNKNOWN"
+		fi
+	fi
+fi
+
+if [ $lan2status == "NoLink" ]; then
+	lan1mode2="UNKNOWN"
+else
+	if [ $lan2speed == "Full" ]; then
+		lan1mode2="FULL_DUPLEX"
+	else
+		if [ $lan2speed == "Half" ]; then
+			lan1mode2="HALF_DUPLEX"
+		else
+			lan1mode2="UNKNOWN"
+		fi
+	fi
+fi
+
+if [ $lan3status == "NoLink" ]; then
+	lan1mode3="UNKNOWN"
+else
+	if [ $lan3speed == "Full" ]; then
+		lan1mode3="FULL_DUPLEX"
+	else
+		if [ $lan3speed == "Half" ]; then
+			lan1mode3="HALF_DUPLEX"
+		else
+			lan1mode3="UNKNOWN"
+		fi
+	fi
+fi
+
+if [ $lan4status == "NoLink" ]; then
+	lan1mode4="UNKNOWN"
+else
+	if [ $lan4speed == "Full" ]; then
+		lan1mode4="FULL_DUPLEX"
+	else
+		if [ $lan4speed == "Half" ]; then
+			lan1mode4="HALF_DUPLEX"
+		else
+			lan1mode4="UNKNOWN"
+		fi
+	fi
+fi
+
+echo "LAN_MODEL= $lan1model/$lan1mode2/$lan1mode3/$lan1mode4"
+
+

@@ -1,0 +1,28 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/manual_inform.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">手动Inform</p>
+        <p class="main_header_hint">点击“手动Inform”按钮后将手动连接ITMS管理平台</p>
+    </div>
+    <form>
+        <div style="display:none" id="result"></div>
+        <div class="main_save">
+            <input type="button" class="input_button" value="手动Inform" onclick="saveApply()" />
+        </div>
+    </form>
+</body>
+
+</html>

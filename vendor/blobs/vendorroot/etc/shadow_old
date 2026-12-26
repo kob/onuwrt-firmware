@@ -1,0 +1,6 @@
+root:$6$Cihy/Bm98VF7n2FO$kC.0oG4nsv0UC9mcAI7yGYwIGFIiZNSC55DCRqxrooISDyAoJEQsNP067p19fM7KpiIEfdnuMwqBkxSPJzbZp1:2:0:99999:7:::
+daemon:*:0:0:99999:7:::
+ftp:*:0:0:99999:7:::
+network:*:0:0:99999:7:::
+nobody:*:0:0:99999:7:::
+ctuser:$6$Cihy/Bm98VF7n2FO$kC.0oG4nsv0UC9mcAI7yGYwIGFIiZNSC55DCRqxrooISDyAoJEQsNP067p19fM7KpiIEfdnuMwqBkxSPJzbZp1:0:0:99999:7:::

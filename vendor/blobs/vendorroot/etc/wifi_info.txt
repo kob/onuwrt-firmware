@@ -1,0 +1,1 @@
+/var/wifi_info.txt

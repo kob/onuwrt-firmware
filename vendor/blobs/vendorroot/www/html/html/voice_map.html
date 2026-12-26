@@ -1,0 +1,139 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/voice_map.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">数图设置</p>
+        <p class="main_header_hint">在本页面，您可以修改宽带电话数图参数。</p>
+    </div>
+    <form id="voice_map_form">
+        <div class="main_item sip_item">特定号码设置：</div>
+        <div class="main_item sip_item">
+            <div class="main_item_name">开启特定号码</div>
+            <div class="main_item_content">
+                <input type="checkbox" id="SpecialMapEnable_checkbox" />&nbsp;
+            </div>
+        </div>
+
+        <div class="main_item ims_item">
+            <div class="main_item_name">特定号码</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="SpecialMap_textarea" maxLength="150"
+                    name="SpecialMap_textarea" />(长度:150)</input>
+            </div>
+        </div>
+        <div class="main_item sip_item">PBX设置:</div>
+        <div class="main_item sip_item">
+            <div class="main_item_name">PBX使能[线路1]</div>
+            <div class="main_item_content">
+                <input type="checkbox" id="PBXMapEnable_checkbox_1" />&nbsp;
+            </div>
+        </div>
+        <div class="main_item sip_item sip_line2_item">
+            <div class="main_item_name">PBX使能[线路2]</div>
+            <div class="main_item_content">
+                <input type="checkbox" id="PBXMapEnable_checkbox_2" />&nbsp;
+            </div>
+        </div>
+        <div class="main_item sip_item sip_line3_item">
+            <div class="main_item_name">PBX使能[线路3]</div>
+            <div class="main_item_content">
+                <input type="checkbox" id="PBXMapEnable_checkbox_3" />&nbsp;
+            </div>
+        </div>
+        <div class="main_item sip_item sip_line4_item">
+            <div class="main_item_name">PBX使能[线路4]</div>
+            <div class="main_item_content">
+                <input type="checkbox" id="PBXMapEnable_checkbox_4" />&nbsp;
+            </div>
+        </div>
+        <div class="main_item sip_item">
+            <div class="main_item_name">PBX外线前缀[线路1]</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="PBXoutMap_textarea_1" maxLength="20"
+                    name="PBXoutMap_textarea_1" />(长度:20)</input>
+            </div>
+        </div>
+        <div class="main_item sip_item sip_line2_item">
+            <div class="main_item_name">PBX外线前缀[线路2]</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="PBXoutMap_textarea_2" maxLength="20"
+                    name="PBXoutMap_textarea_2" />(长度:20)</input>
+            </div>
+        </div>
+        <div class="main_item sip_item sip_line3_item">
+            <div class="main_item_name">PBX外线前缀[线路3]</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="PBXoutMap_textarea_3" maxLength="20"
+                    name="PBXoutMap_textarea_3" />(长度:20)</input>
+            </div>
+        </div>
+        <div class="main_item sip_item sip_line4_item">
+            <div class="main_item_name">PBX外线前缀[线路4]</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="PBXoutMap_textarea_4" maxLength="20"
+                    name="PBXoutMap_textarea_4" />(长度:20)</input>
+            </div>
+        </div>
+        <div class="main_item sip_item">
+            <div class="main_item_name">PBX内线前缀[线路1]</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="PBXinMap_textarea_1" maxLength="20"
+                    name="PBXinMap_textarea_1" />(长度:20)</input>
+            </div>
+        </div>
+        <div class="main_item sip_item sip_line2_item">
+            <div class="main_item_name">PBX内线前缀[线路2]</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="PBXinMap_textarea_2" maxLength="20"
+                    name="PBXinMap_textarea_2" />(长度:20)</input>
+            </div>
+        </div>
+        <div class="main_item sip_item sip_line3_item">
+            <div class="main_item_name">PBX内线前缀[线路3]</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="PBXinMap_textarea_3" maxLength="20"
+                    name="PBXinMap_textarea_3" />(长度:20)</input>
+            </div>
+        </div>
+        <div class="main_item sip_item sip_line4_item">
+            <div class="main_item_name">PBX内线前缀[线路4]</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="PBXinMap_textarea_4" maxLength="20"
+                    name="PBXinMap_textarea_4" />(长度:20)</input>
+            </div>
+        </div>
+
+        <div class="main_item sip_item">普通数图设置：</div>
+        <div class="main_item sip_item">
+            <div class="main_item_name">开启基本数图</div>
+            <div class="main_item_content">
+                <input type="checkbox" id="DigitMapEnable_checkbox" />&nbsp;
+            </div>
+        </div>
+        <div class="main_item h248_item">
+            <div class="main_item_name">基本数图</div>
+            <div class="main_item_content">
+                <input type="text" class="input_text" autocomplete="off" id="DigitMap_textarea"
+                    name="DigitMap_textarea" />(长度:4096)</input>
+            </div>
+        </div>
+        </div>
+        <div class="main_save">
+            <input type="button" class="input_button" value="保存" onclick="saveApply()" />
+        </div>
+    </form>
+</body>
+
+</html>

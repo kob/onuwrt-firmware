@@ -1,0 +1,3 @@
+config key 'dig_map'
+        option value '[*#][0-9][0-9*].#|**xx|*#xx#|#*#|#*00|##|*#[0-9][0-9]*xxxx*xxxxSx.#|11831xx|4445|976125270|1[34578]xxxxxxxxx|01[34578]xxxxxxxxx|010xxxSxxxxx|02xxxxSxxxxx|0[3-9]xxxxxSxxxxx|0[3-9]xxxxxSxxxx|04[15]1xxxSxxxxx|051[02]xxxSxxxxx|057[147]xxxSxxxxx|059[15]xxxSxxxxx|075[57]xxxSxxxxx|0898xxxSxxxxx|00xxSx.|10xx.|11[02479]|12[0-268]|11[3568]Sx.|12[3-579]Sx.|1[79]xx.|16xxSxxxx|18xSx|9xxxxSx.|[3-8][1-9]xxxxx|[2-8]0xSx.|111xxxx|2[2-9]xxxxx|190300|547[58][63][98][54]xxxSxxxxxxxxxxxxxx|444[1-4]|118330[0-9]|12345|86971xxxxxxx|15xxxxxxxxx|12121|444[1-4]x.|4006xxxxxx|xxx.|'
+		option encryflag '0'

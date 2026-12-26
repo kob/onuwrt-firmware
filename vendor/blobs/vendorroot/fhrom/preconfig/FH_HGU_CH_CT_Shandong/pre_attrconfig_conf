@@ -1,0 +1,17 @@
+config interface 'fileid'
+        option deviceinfo '10gpon'
+		
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Name'
+        option key '7'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Password'
+        option key '7'
+
+config param 'InternetGatewayDevice__X_CT111COM_UserInfo__UserName'
+        option key '7'
+
+config param 'InternetGatewayDevice__X_CT111COM_UserInfo__UserId'
+        option key '7'
+
+config param 'InternetGatewayDevice__X_CT111COM_UserInfo__Result'
+        option key '5'

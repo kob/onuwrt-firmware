@@ -1,0 +1,33 @@
+{
+    "r0": {
+        "all": [
+            "InternetGatewayDevice.DeviceInfo.X_FH_PpuMode",
+            "InternetGatewayDevice.X_CT-COM_UserInfo.Status",
+            "InternetGatewayDevice.X_CT-COM_UserInfo.Result",
+            "InternetGatewayDevice.DeviceInfo.X_CT-COM_PortalManagement.Enable",
+            "InternetGatewayDevice.DeviceInfo.X_CT-COM_PortalManagement.PortalUrl-Phone",
+            "InternetGatewayDevice.DeviceInfo.X_CT-COM_PortalManagement.PortalUrl-STB",
+            "InternetGatewayDevice.DeviceInfo.X_CT-COM_PortalManagement.PortalUrl-Computer",
+            "InternetGatewayDevice.DeviceInfo.X_CT-COM_ServiceManage.TelnetEnable",
+            "InternetGatewayDevice.DeviceInfo.X_CT-COM_ServiceManage.FtpEnable",
+            "InternetGatewayDevice.Services.X_CT-COM_MWBAND.TotalTerminalNumber",
+            "InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1.X_CT-COM_ServerType",
+            "InternetGatewayDevice.ManagementServer.URL"
+        ]
+    },
+    "w0":{
+        "all": []
+    },
+    "w1":{
+        "all": []
+    },
+    "w2":{
+        "all": []
+    },
+    "w3":{
+        "all": []
+    },
+    "w4":{
+        "all": []
+    }
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/stateOverview_FJ.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form id="broadband_form">
+        <label><b>在本页面上，您可以查看设备的基本信息、ITMS注册状态和业务状态显示</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3" border="1px">
+            <tbody>
+                <tr>
+                    <td>设备型号</td>
+                    <td id="ModelName"></td>
+                </tr>
+                <tr>
+                    <td>设备标识号</td>
+                    <td id="SerialNumber"></td>
+                </tr>
+                <tr>
+                    <td>硬件版本号</td>
+                    <td id="HardwareVersion"></td>
+                </tr>
+                <tr>
+                    <td>软件版本号</td>
+                    <td id="SoftwareVersion"></td>
+                </tr>
+                <tr>
+                    <td>OLT注册状态</td>
+                    <td id="olt_status"></td>
+                </tr>
+                <tr id="itms_status_tr">
+                    <td>ITMS注册状态</td>
+                    <td id="itms_status"></td>
+                </tr>
+                <tr>
+                    <td>接收光功率(dBm)</td>
+                    <td id="power_receive"></td>
+                </tr>
+            </tbody>
+        </table>
+        <br><br>
+        <table width="800px" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody id="wan_info">
+            </tbody>
+        </table>
+        <br><br>
+    </form>
+</body>
+
+</html>

@@ -1,0 +1,52 @@
+#!/bin/sh
+
+#（1）获取光猫设备信息 
+#描述：厂家提供物理状态采集命令：MAC、序列号、厂家名、型号、硬件版本、软件版本
+#接口方式：命令行调用
+#命令行名称： ynct_deviceinfo
+#接口参数：无
+#
+# 输出格式：
+#mac=00:11:33:44:33:55
+#sn=D45F25-D4300D45F25F6ED84
+#factory=youhua
+#model=pt926g
+#hwversion=h1.1
+#swversion=v1.2
+
+#MAC(brmac)
+mac=`uci -c /fhdata get factory_conf.brmac.value`
+
+#序列号
+serialNumber=`cfg_cmd get InternetGatewayDevice.DeviceInfo.SerialNumber |grep success|awk -F'=' '{print $2}'`
+oui=`cfg_cmd get InternetGatewayDevice.DeviceInfo.ManufacturerOUI |grep success|awk -F'=' '{print $2}'`
+sn=$oui"-"$serialNumber
+
+
+#厂家名
+factory="fenghuo"
+
+#型号
+model=`cfg_cmd get InternetGatewayDevice.DeviceInfo.ModelName |grep success|awk -F'=' '{print $2}'`
+
+#硬件版本
+hwversion=`cfg_cmd get InternetGatewayDevice.DeviceInfo.HardwareVersion |grep success|awk -F'=' '{print $2}'`
+
+#软件版本
+swversion=`cfg_cmd get InternetGatewayDevice.DeviceInfo.SoftwareVersion |grep success|awk -F'=' '{print $2}'`
+
+if [ $# == 1 ];then
+	if [ $1 == "mnet" ];then
+		#############################
+		echo "\"sn\":\""$sn"\""
+		exit
+	fi
+fi
+
+#############################
+echo "mac="$mac
+echo "sn="$sn
+echo "factory="$factory
+echo "model="$model
+echo "hwversion="$hwversion
+echo "swversion="$swversion

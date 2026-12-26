@@ -1,0 +1,31 @@
+#!/bin/sh
+
+
+
+ponmode=`uci -c /var get deviceinfo.pon_mode.value`
+if [ $ponmode == "0" ] || [ $ponmode == "2" ] || [ $ponmode == "3" ]; then
+	flag="E"
+elif [ $ponmode == "1" ] || [ $ponmode == "4" ] || [ $ponmode == "5" ]; then
+	flag="G"
+elif [ $ponmode == "7" ] ; then
+	uplink_mode=`uci -c /var get deviceinfo.uplink_mode.value`
+	if [ $uplink_mode == "0" ] || [ $uplink_mode == "2" ] || [ $uplink_mode == "3" ]; then
+		flag="E"
+	elif [ $uplink_mode == "1" ] || [ $uplink_mode == "4" ] || [ $uplink_mode == "5" ]; then
+		flag="G"
+	else
+		echo "/var/deviceinfo uplink_mode val is wrong"
+	fi
+else
+	echo "/var/deviceinfo pon_mode val is wrong"
+fi
+
+txpower=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_"$flag"ponInterfaceConfig.TXPower |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+rxpower=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_"$flag"ponInterfaceConfig.RXPower |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+temp=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_"$flag"ponInterfaceConfig.TransceiverTemperature |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+vottage=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_"$flag"ponInterfaceConfig.SupplyVottage |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+echo "TxPower=$txpower"
+echo "RxPower=$rxpower"
+echo "Temperature=$temp"
+echo "SupplyVottage=$vottage"

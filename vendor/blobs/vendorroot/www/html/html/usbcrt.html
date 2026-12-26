@@ -1,0 +1,104 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/usbcrt.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">远程下载</p>
+        <p class="main_header_hint">远程下载，正确配置后，可以自动从指定的服务器地址下载文件到家庭网关的存储空间内，实现资源共享。</p>
+    </div>
+    <form id="usbcrt_form">
+        <div class="main_content">
+            <div class="main_item">
+                <div class="main_item_name">协议</div>
+                <div class="main_item_content">
+                    <select id="protocal">
+                        <option value="http">HTTP</option>
+                        <option value="ftp">FTP</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">服务器地址(域名/IP地址)</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="ServerUrl_text"
+                        name="ServerUrl_text" />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">端口号</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="ServerPort_text"
+                        name="ServerPort_text" />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">匿名登录</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="anonymity_checkbox" name="anonymity_checkbox" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">用户名</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="user_text" name="usbtext" />
+                </div>
+            </div>
+            <div class="main_item" style="display:none">
+                <div class="main_item_name">密码</div>
+                <div class="main_item_content">
+                    <input type="password" class="input_text" autocomplete="off" id="vvv" name="vvv" />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">密码</div>
+                <div class="main_item_content">
+                    <input type="password" class="input_text" autocomplete="off" id="usbpp" name="usbpp" />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">文件下载路径</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="downloadpath_text"
+                        name="downloadpath_text" />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">文件保存路径</div>
+                <div class="main_item_content">
+                    <select id="SaveAsPath_text">
+                        <option id="SaveAsPath_button"></option>
+                    </select><label id='SaveAsPath_suffix'></label>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">文件下载状态</div>
+            </div>
+            <div id="DownloadState_lab" style="max-height: 300px;overflow: auto;display:none;">
+                <table>
+                    <tbody id="DownloadState_text"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="main_save">
+            <input type="button" class="input_button broadband_save" id="Btn_StartDownload_button" value="开始下载"
+                onclick="startdownload()" />&nbsp;&nbsp;
+            <input type="button" class="input_button broadband_save" id="Btn_RefreshDownload_button" value="刷新下载状态"
+                onclick="refreshdownload()" />&nbsp;&nbsp;
+            <input type="button" class="input_button broadband_save" id="Btn_CancelDownload_button" value="取消下载"
+                onclick="cancledownload()" />
+        </div>
+    </form>
+</body>
+
+</html>

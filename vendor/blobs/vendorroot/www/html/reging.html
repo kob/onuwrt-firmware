@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+    <head>
+    <META http-equiv="pragma" content="no-cache" />
+    <META http-equiv="Content-Language" content="zh-cn">	
+    <META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script src="./js/xhr.js"></script>
+    </head>
+    <script language="javascript">
+        function frmLoad() {
+            XHR.get("get_factory_mode", null, redirectreg);
+        }
+        
+        function redirectreg(data)
+        {
+            if( data != null && data != undefined)
+            {
+                var data = JSON.parse(JSON.stringify(data).replace(/_point_/g, "."));
+
+                if (data.area_code == null || data.area_code != "Fujian" 
+                || !((data.loid_status == 99 || data.loid_status == 0) && (data.loid_result == 0 || data.loid_result == 1)))
+                {
+                    window.location.href="./index.html";
+                }
+                else
+                {
+                    document.getElementById('reg_div').style.display="";
+                }
+
+            }
+            else
+            {
+                window.location.href="./index.html";
+            }
+        }
+    </script>    
+    <body onLoad='frmLoad();'>
+    <form>
+    <br>
+    <div id='reg_div' style="display:none">
+        <table align=center>
+            <tbody>
+                <tr><td height='80' style='font-size:48px'>业务下发过程中，请稍后使用业务</td></tr>
+            </tbody>
+        </table>
+    </div>
+    </form>
+    </body>
+</html>

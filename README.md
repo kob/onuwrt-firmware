@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | `kob/onuwrt-baserootfs` | 纯底座 rootfs 编译（OpenWrt/ImmortalWrt 基线、基础服务与底座包，**不含**设备 vendorroot 与自研 ONU 包） | `base.lock` 锁定版本 → `scripts/pull/pull-base.sh` 拉取并校验 SHA256 |
 | `kob/onuwrt-kbuild` | 面向闭源 6.6.23 内核外编的内核模块（当前为 `nf_tproxy_shim.ko`） | `kbuild.lock` 锁定版本 → `scripts/pull/pull-kbuild.sh` 拉取并校验 SHA256 |
-| `kob/onuwrt-firmware`（本仓库） | 原厂 vendorroot、设备侧 `lib/modules/6.6.23` ko、自研软件包、装配规则与固件打包 | 本仓库源码 + `vendor/blobs/` 归档 |
+| `kob/onuwrt-firmware`（本仓库） | 原厂 vendorroot、设备侧 `lib/modules/6.6.23` ko、自研软件包、装配规则与固件打包 | 本仓库源码（含 `vendor/blobs/vendorroot` 源码目录） |
 
 ## 目录结构
 
@@ -17,13 +17,11 @@
 .
 ├── base.lock                  # 锁定的 onuwrt-baserootfs Release 版本与 SHA256
 ├── kbuild.lock                # 锁定的 onuwrt-kbuild Release 版本与 SHA256
-├── xbuild.sh                  # 唯一构建入口（menuconfig / info / prepare / apply-patches / compile / install / image / mainimg / clean / distclean）
 ├── xbuild.config              # 当前构建配置（make menuconfig 生成，可用 CONFIG_ 覆盖）
 ├── Config.in -> xbuild/Config.in
 ├── xbuild/                    # XBuild 编排引擎（OpenWrt 风格配置 + Makefile target）
 │   ├── Config.in              # 全部 CONFIG_* 选项定义
 │   ├── xbuild.py              # menuconfig / oldconfig / info 实现
-│   ├── Makefile               # prepare / apply-patches / compile / install / image 目标编排
 │   └── shellrc.sh             # 交互 shell 环境辅助
 ├── packages/                  # 自研 OpenWrt 风格包（files/ 在 compile 阶段叠加到 rootfs）
 │   ├── onu-init/              # 启动链、init.d、rc.d 固化脚本、hotplug、默认 UCI 配置、系统脚本
@@ -32,22 +30,18 @@
 ├── kmods/                     # 外置 6.6.23 内核模块（厂商 ABI 对齐 ko 与 builtin 索引）
 │   └── lib/modules/6.6.23/    # 与闭源 6.6.23 内核 ABI 对齐的 ko（nft_redir / nft_tproxy / nft_socket / *_diag / xt_* / nf_* 等）
 ├── vendor/                    # 原厂闭源物料（随仓库分发）
-│   └── blobs/                 # vendorroot-xg040g.tar.gz、ubi-tools-xg040.tar.gz、XGPON/EPON 原厂 kernel（各 6MB FIT）
+│   └── blobs/                 # vendorroot/（原厂源码目录）+ ubi-tools-xg040.tar.gz + XGPON/EPON kernel（各 6MB FIT）
 ├── patches/
-│   └── vendorroot/            # 历史 vendorroot 基线差异参考（仅信息性预检，不自动打进固件）
 ├── scripts/
 │   ├── pull/                  # 外部/归档物料拉取与准备
 │   │   ├── pull-base.sh       # 拉底座 rootfs -> out/rootfs（local <tar> 或 release）
 │   │   ├── pull-kbuild.sh     # 拉外编 ko + 注入 kmods/lib/modules/6.6.23 + 生成 depmod 索引与 modules.d
-│   │   ├── pull-vendorroot.sh # 解包 vendorroot -> out/vendorroot/files，补 UBI 工具到 out/rootfs
-│   │   └── sync-vendorroot.sh # 从外部目录同步 vendorroot 到 out/vendorroot/files
+│   │   ├── pull-vendorroot.sh # 校验 vendor/blobs/vendorroot 源码，补 UBI 工具到 out/rootfs
 │   ├── rootfs/                # rootfs 装配与门禁脚本（被 Makefile 调用，不直接进镜像）
 │   │   ├── apply-base-rootfs-patches.sh
 │   │   ├── ensure-root-symlinks.sh   # 5 条根软链 -> /vendorroot/* 及 /opt 树（与 xbuild.py ROOT_LINKS 同源）
-│   │   ├── fix-vendorroot-dnsmasq.sh # 防原厂进程杀 dnsmasq
 │   │   ├── auto-rc-links.sh         # 按 START 生成 rc.d 链 + 清理失效链
 │   │   ├── gen-version.sh           # 写版本戳（型号表 model-version-table.conf）
-│   │   └── apply-vendorroot-patches.sh # patches/vendorroot 历史基线的信息性预检工具
 │   ├── image/                 # 镜像打包
 │   │   ├── build-rootfs-variants.sh # 生成 XG-PON(mode=4)/EPON(mode=2) squashfs
 │   │   └── build-image.sh           # kernel(6MB FIT) + rootfs(40MB 槽零填充) -> mainimg(48,234,496 B)
@@ -56,7 +50,6 @@
 ├── .github/workflows/build-firmware.yml  # GitHub Actions 自动构建与 Release 发布
 └── out/                       # 全部构建中间产物与最终固件（.gitignore 忽略，源码树零污染）
     ├── downloads/             # 下载的底座 tar 与 kbuild ko / manifest
-    ├── vendorroot/files/      # 解包后的原厂 vendorroot 源
     ├── rootfs/                # 装配中的 staging rootfs（CONFIG_L1_ARTIFACT 指向处）
     └── artifacts/             # 最终 rootfs-ponfix-{xgpon,xepon}.sqfs、onu-mainimg-40m-*.bin、MD5SUMS.txt
 ```
@@ -68,7 +61,7 @@
    - 普通模块：最小 `/etc/modules.d/30-onu-6.6.23` 列表（`nft_redir`、`inet_diag`、`tcp_diag`、`udp_diag`、`raw_diag`），由系统 kmod 机制自动加载。`nft_redir` 是 fw4 DNS redirect 规则所需。
    - **带参数 shim 模块（tproxy/socket/shim 共 9 个 ko）**：依赖 `nf_tproxy_shim` 先导出 `udp4/udp6_lib_lookup` 的内核符号地址参数，`kmodloader` 无法传参，**禁止放入 `modules.d`**，统一由 `packages/onu-init` 的 `/etc/init.d/onu-nft-extra`（`START=18`）调用 `/etc/rc.d/onu_nft_extra.sh` 显式 insmod。
 2. **原厂 `vendorroot` 内的官方 ko**
-   - 固定在 `vendorroot-xg040g.tar.gz` 中，不在宿主机 `/etc/modules.d` 重复声明。
+   - 固定在 `vendor/blobs/vendorroot` 中，不在宿主机 `/etc/modules.d` 重复声明。
    - 加载方式**维持原厂**：由原厂启动链（`/vendorroot/etc/rcS`、`rc.d/ko_install.sh`、chroot 内脚本）负责按原厂顺序与参数加载。
 
 ## 本地完整构建（Linux 构建机，需 `squashfs-tools`、`kmod`(depmod)、`mtd-utils`、`python3`）
@@ -81,8 +74,8 @@ bash scripts/pull/pull-base.sh release
 # 2. 拉取外编 ko，注入 kmods ko，生成 depmod 索引与最小 modules.d
 bash scripts/pull/pull-kbuild.sh
 
-# 3. 解包仓库自带原厂 vendorroot 与 UBI 工具（vendor/blobs/）
-bash scripts/pull/pull-vendorroot.sh
+# 3. 校验原厂 vendorroot 源码目录并补 UBI 工具（vendor/blobs/）
+bash scripts/pull/pull-vendorroot.sh  # vendorroot 在 vendor/blobs/vendorroot，compile 直接同步
 
 # 4. 分层装配、rc.d 生成、版本戳、PON 变体 squashfs + mainimg + 冒烟门禁
 ./xbuild.sh info
@@ -110,10 +103,9 @@ PON_VARIANT=xgpon ./xbuild.sh image   # 仅打 XG-PON
 ./xbuild.sh distclean       # 清整个 out/ 与 xbuild.config
 ```
 
-> **24.10 分支说明**：本分支底座（`base.lock`）已内置设备级修整补丁，故不包含 `patches/base-rootfs/` 与 `PATCH_BASE_ROOTFS`（`compile` 中该步骤自动跳过），其余目录结构与 `25.12` 分支完全一致。
+> **24.10 分支说明**：本分支底座（`base.lock`）已内置设备级修整补丁，故不包含 `patches/base-rootfs/` 与 `PATCH_BASE_ROOTFS`（`apply-patches` 为兼容空操作），其余目录结构与 `25.12` 分支一致。
 
 `packages/` 下自研包目录的 `files/` 原样叠加到 staging 根目录（`cp -a packages/<pkg>/files/. out/rootfs/`）。
-开发自研脚本或配置时，直接修改 `packages/onu-init/files/...` 或 `patches/base-rootfs/*.patch`。
 
 ## GitHub Actions（CI）
 

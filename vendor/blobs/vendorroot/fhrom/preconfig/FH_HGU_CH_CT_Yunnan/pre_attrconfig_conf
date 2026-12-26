@@ -1,0 +1,146 @@
+config interface 'fileid'
+	option deviceinfo '10gpon'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__UUID'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__RegID'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__MgtURL'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__MgtURLBU'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__ReportURL'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__ReportURLBU'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__ReportCyc'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TaskCyc'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__SpeedURL'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__SpeedURLBU'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TraceURL'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__MgtTime'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TaskReportTime'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__CircleReportTime'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TELECOM'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__APPREPORTFLAG'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__OLTREPORTFLAG'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__NONEREPORTFLAG'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__SPEEDFLAG'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TRACEFLAG'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Longitude'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Latitude'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Elevation'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Horizontalerror'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Altitudeerror'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Areacode'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__TimeStamp'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__GISDigest'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Longitude'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Latitude'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Elevation'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Horizontalerror'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Altitudeerror'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Areacode'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__TimeStamp'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__GISDigest'
+	option key '1'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANPPPConnection__0__ExternalIPAddress'
+        option noti '0'
+		
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANIPConnection__0__ExternalIPAddress'
+        option noti '0'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANPPPConnection__0__X_CT111COM_IPv6IPAddress'
+        option noti '0'
+		
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANIPConnection__0__X_CT111COM_IPv6IPAddress'
+        option noti '0'
+
+config param 'InternetGatewayDevice__DeviceInfo__DeviceType'
+        option noti '2'
+		
+config param 'InternetGatewayDevice__DeviceInfo__DeviceAuto'
+        option noti '2'
+		
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_Qoe__Enable'
+        option noti '0'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_Qoe__TestDownloadUrl'
+        option noti '0'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_Qoe__Port'
+        option noti '0'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_Qoe__DownloadStatus'
+        option noti '0'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_Qoe__TestDownloadStatus'
+        option noti '0'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_Qoe__MonitorStatus'
+        option noti '0'

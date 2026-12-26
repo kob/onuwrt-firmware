@@ -1,0 +1,80 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <title>中国电信智能网关</title>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+    </script>
+    <script language="javascript">
+        var sessionidstr = "";
+        function checkResult(responseData) {
+            if (responseData.success == "true") {
+                window.location.href = './register_Sichuanrestore.html';
+            }
+            else {
+                alert("二次密码输入错误");
+            }
+        }
+
+        function identityRegist() {
+            var postdata = new Object();
+            postdata.password = respass.value;
+            XHR.post("reg_restore_nocheck", postdata, checkResult);
+        }
+        function frmLoad() {
+            $(".return_tologin").bind("click", function () {
+                window.location.href = "../index.html";
+            });
+
+            XHR.get("get_factory_mode", null, function(getdata){
+                if ( getdata != null && getdata != undefined && getdata.area_code != null && getdata.area_code != undefined )
+                {
+                    if(getdata.area_code == "Sichuan")
+                    {
+                        if(getdata.gateway_type == "fttr_sub" || getdata.gateway_type == "fttr_main")
+                        {
+                            $("#register_lab").html('FTTR网关注册');
+                        }
+                        else
+                        {
+                            $("#register_lab").html('家庭网关注册');
+                        }
+                    } 
+                }
+            });
+        }
+    </script>
+</head>
+
+<body onLoad='frmLoad();'>
+    <div id="first_div">
+        <div id="register_div">
+            <div class="register_title">
+                <div style="float:left" id="register_lab">家庭网关注册</div>
+                <div class="return_tologin">返回登录页面</div>
+            </div>
+            <div class="register_item">
+                <div class="register_item_title2">请输入二次密码</div>
+                <div class="register_item_config">
+                    <input type="password" id="respass" name="respass" class="input_text input_short" maxlength="24"
+                        autocomplete="off" />
+                </div>
+                <div class="register_item_hint" id="loid_hint"></div>
+            </div>
+            <div class="register_item">
+                <div class="register_item_title">&nbsp;</div>
+                <div class="register_item_config3">
+                    <input type="button" class="input_button" onclick="identityRegist()" id="confirmrestore_button"
+                        value="确定" style="width:100px" />
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

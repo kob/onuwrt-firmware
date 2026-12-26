@@ -9,7 +9,7 @@ endmenu
 
 menu "2. Vendorroot (factory userspace)"
 config L2_SYNC
-	bool "Sync out/vendorroot/files into staging /vendorroot"
+	bool "Sync vendor/blobs/vendorroot into staging /vendorroot"
 	default y
 config L2_FHCONF_SEED
 	bool "Seed fhconf/fhbak from reserve-seed on first boot"
@@ -32,12 +32,6 @@ config L3_ROOT_SYMLINKS
 config L3_LEGACY_CONFIGS_LINK
 	bool "Create legacy /configs symlink (5.4/040, unused on 6.6/5855F)"
 	default n
-endmenu
-
-menu "4. Patches"
-config PATCH_VENDORROOT
-	bool "Run informational preflight on patches/vendorroot in prepare"
-	default y
 endmenu
 
 menu "Image & Output"

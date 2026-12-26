@@ -1,0 +1,25 @@
+#this rules only for CT.
+#reason: saf creat device and send event to kernel, then the event trigger udev mode to change
+#these device mode to default 0660, so we need to keep the 666 mode for these device using this rules
+
+KERNEL=="null",  MODE="0666"
+KERNEL=="ppp",  MODE="0666"        
+KERNEL=="zero",  MODE="0666"
+KERNEL=="watchdog",  MODE="0666"
+KERNEL=="urandom",  MODE="0666"
+KERNEL=="random",  MODE="0666"
+KERNEL=="port",  MODE="0666"
+KERNEL=="kmsg",  MODE="0666"
+KERNEL=="fuse",  MODE="0666"
+KERNEL=="full",  MODE="0666"
+KERNEL=="cpu_dma_latency",  MODE="0666"
+KERNEL=="console",  MODE="0666"
+KERNEL=="network_throughput",  MODE="0666"
+KERNEL=="network_latency",  MODE="0666"
+KERNEL=="ptmx",  MODE="0666"
+KERNEL=="tty[pqrstuvwxyzabcdef][0-9]",  MODE="0666"  
+KERNEL=="pty[pqrstuvwxyzabcdef][0-9]",  MODE="0666"
+KERNEL=="hi_ipc",  MODE="0666"
+KERNEL=="i2c-[0-9]",  MODE="0666"
+KERNEL=="fsl_crane_driver",  MODE="0666"
+

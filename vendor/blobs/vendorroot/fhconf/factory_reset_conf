@@ -1,0 +1,9 @@
+
+config key 'long_push_reset'
+	option encryflag '0'
+	option value '0'
+
+config key 'remote_reset'
+	option encryflag '0'
+	option value '0'
+

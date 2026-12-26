@@ -9,9 +9,6 @@ mkdir -p "$ART"
 R="$SDK/out/rootfs"
 [ -d "$R" ] || { echo "ERROR: staging rootfs missing: $R"; exit 1; }
 
-# 阻止原厂 wancc/protocolmgr/gdecms/fhshell 杀掉 OpenWrt dnsmasq（DHCPv4/DNS）
-bash "$SDK/scripts/rootfs/fix-vendorroot-dnsmasq.sh" "$R"
-
 VARIANT=${1:-both}
 case "$VARIANT" in
     both)   MODES="xepon xgpon" ;;

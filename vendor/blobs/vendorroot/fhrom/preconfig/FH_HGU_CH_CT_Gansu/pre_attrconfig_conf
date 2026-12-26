@@ -1,0 +1,53 @@
+config interface 'fileid'
+        option deviceinfo 'atos'
+		
+config param 'InternetGatewayDevice__X_CT111COM_UserInfo__IMSID'
+        option key '5'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_SXF_IpMacReport'
+        option key '5'		
+		
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Name'
+        option key '1'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Password'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__URL'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__Username'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__Password'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformEnable'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformInterval'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformTime'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__ConnectionRequestUsername'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__ConnectionRequestPassword'
+        option key '1'		
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANPPPConnection__0__Password'
+        option encryt '0'		
+		
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANIPConnection__0__ExternalIPAddress'
+        option noti '0'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANPPPConnection__0__ExternalIPAddress'
+        option noti '0'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANPPPConnection__0__X_CT111COM_IPv6IPAddress'
+        option noti '0'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANIPConnection__0__X_CT111COM_IPv6IPAddress'
+        option noti '0'

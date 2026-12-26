@@ -1,0 +1,3 @@
+config key 'dig_map'
+        option value '[ABCD*#0-9].T|x.#'
+		option encryflag '0'

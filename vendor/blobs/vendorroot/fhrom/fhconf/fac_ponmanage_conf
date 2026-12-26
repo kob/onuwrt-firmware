@@ -1,0 +1,88 @@
+config key 'gponsnpassword'
+        option value 'UCI_NULL'
+        option encryflag '0'
+		
+config key 'logic_id'
+        option value 'UCI_NULL'
+        option encryflag '0'
+		
+config key 'logic_password'
+        option value 'UCI_NULL'
+        option encryflag '0'
+		
+config key 'voip_support_protocol'
+        option value 'SIP'
+        option encryflag '0'
+		
+config key 'voip_current_protocol'
+        option value '0'
+        option encryflag '0'
+		
+config key 'voip_line_enable'
+        option value 'Disabled'
+        option encryflag '0'
+		
+config key 'voip_line_call_state'
+        option value 'Idle'
+        option encryflag '0'
+		
+config key 'voip_server_status'
+        option value '0'
+        option encryflag '0'
+		
+config key 'voip_session_type'
+        option value '0'
+        option encryflag '0'
+		
+config key 'catv_enable'
+        option value '1'
+        option encryflag '0'
+		
+config key 'catv_rf_offset'
+        option value '0'
+        option encryflag '0'
+		
+config key 'catv_tx_power'
+        option value '0'
+        option encryflag '0'
+		
+config key 'catv_rf_power'
+        option value '0'
+        option encryflag '0'
+		
+config key 'SECTION_A_VALID'
+        option encryflag '0'
+        option value '1'
+
+config key 'SECTION_A_COMMIT'
+        option encryflag '0'
+        option value '0'
+
+config key 'SECTION_A_ACTIVE'
+        option encryflag '0'
+        option value '0'
+
+config key 'SECTION_A_VERSION'
+        option encryflag '0'
+        option value 'V1.0.0'
+
+config key 'SECTION_B_VALID'
+        option encryflag '0'
+        option value '1'
+
+config key 'SECTION_B_COMMIT'
+        option encryflag '0'
+        option value '1'
+
+config key 'SECTION_B_ACTIVE'
+        option encryflag '0'
+        option value '1'
+
+config key 'SECTION_B_VERSION'
+        option encryflag '0'
+        option value 'V1.0.0'
+
+
+
+
+

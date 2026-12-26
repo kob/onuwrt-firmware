@@ -1,0 +1,67 @@
+#!/bin/sh
+
+
+#遍历wan连接，取第一条pppoe WAN状态
+
+EXIST_FLAG=0
+
+for i in $(seq 1 16)
+do
+	result=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnectionNumberOfEntries | grep "value=1" 2>/dev/null)
+	
+	if [ -n "$result" ]; then
+	
+		#判断PPPOE路由
+		ConnectionType=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnection.1.X_CT-COM_ServiceList | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+		ConnectionType_exist=$(echo $ConnectionType | grep "INTERNET")
+		if  [ -n "$ConnectionType_exist" ]; then
+			LastConnectionErrorCode=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnection.1.LastConnectionError | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+			
+			#internet 桥
+			ConnectionType=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnection.1.ConnectionType | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+			if [ -n "$ConnectionType" ] && [ $ConnectionType = "PPPoE_Bridged" ]; then
+				echo ""
+				EXIST_FLAG=1
+				break
+			fi
+			
+			#判断是否是按需拨号
+			ConnectionTrigger=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnection.1.ConnectionTrigger | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+			if [ -n "$ConnectionTrigger" ] && [ $ConnectionTrigger = "OnDemand" ]; then
+				# onDemand暂时没做
+				break
+			else
+			
+				#判断wan的连接状态
+				ConnectionStatus=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnection.1.ConnectionStatus | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+				if [ $ConnectionStatus = "Connected" ]; then
+					echo "SUCCESS"
+					EXIST_FLAG=1
+					break
+				elif [ $ConnectionStatus = "Disconnected" ] || [ $ConnectionStatus = "Connecting" ]; then
+				
+					#判断wan连接出错状态
+					LastConnectionError=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnection.1.LastConnectionError | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+					if [ $LastConnectionError = "ERROR_ISP_TIME_OUT" ]; then
+						echo "ERROR_ISP_TIME_OUT"
+						EXIST_FLAG=1
+						break
+					elif [ $LastConnectionError = "ERROR_AUTHENTICATION_FAILURE" ]; then
+						echo "ERROR_AUTHENTICATION_FAILURE"
+						EXIST_FLAG=1
+						break
+					else
+						echo "ERROR_UNKNOWN"
+						EXIST_FLAG=1
+						break
+					fi
+				fi
+				break
+			fi
+		fi
+	fi
+done
+
+if [ $EXIST_FLAG -eq 0 ]; then
+	echo "UNCOFIGED"
+fi

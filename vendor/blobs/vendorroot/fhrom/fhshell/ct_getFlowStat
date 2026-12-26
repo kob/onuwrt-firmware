@@ -1,0 +1,50 @@
+#!/bin/sh
+
+ponmode=`uci -c /var get deviceinfo.pon_mode.value`
+if [ $ponmode == "0" ] || [ $ponmode == "2" ] || [ $ponmode == "3" ]; then
+	flag="E"
+elif [ $ponmode == "1" ] || [ $ponmode == "4" ] || [ $ponmode == "5" ]; then
+	flag="G"
+else
+	echo "/var/deviceinfo pon_mode val is wrong"
+fi
+
+rxponbytes=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_"$flag"ponInterfaceConfig.Stats.BytesReceived |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+txponbytes=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_"$flag"ponInterfaceConfig.Stats.BytesSent |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+rxlan1bytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.1.Stats.BytesReceived |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+txlan1bytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.1.Stats.BytesSent |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+rxlan2bytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.2.Stats.BytesReceived |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+txlan2bytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.2.Stats.BytesSent |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+rxlan3bytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.3.Stats.BytesReceived |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+txlan3bytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.3.Stats.BytesSent |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+rxlan4bytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.4.Stats.BytesReceived |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+txlan4bytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.4.Stats.BytesSent |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+lan1status=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.1.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+lan2status=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.2.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+lan3status=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.3.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+lan4status=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.4.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+if [ $lan1status == "NoLink" ]; then
+	rxlan1bytes="0"
+	txlan1bytes="0"
+fi
+if [ $lan2status == "NoLink" ]; then
+	rxlan2bytes="0"
+	txlan2bytes="0"
+fi
+if [ $lan3status == "NoLink" ]; then
+	rxlan3bytes="0"
+	txlan3bytes="0"
+fi
+if [ $lan4status == "NoLink" ]; then
+	rxlan4bytes="0"
+	txlan4bytes="0"
+fi
+
+echo "PON=$rxponbytes/$txponbytes"
+echo "LAN1=$rxlan1bytes/$txlan1bytes"
+echo "LAN2=$rxlan2bytes/$txlan2bytes"
+echo "LAN3=$rxlan3bytes/$txlan3bytes"
+echo "LAN4=$rxlan4bytes/$txlan4bytes"
+

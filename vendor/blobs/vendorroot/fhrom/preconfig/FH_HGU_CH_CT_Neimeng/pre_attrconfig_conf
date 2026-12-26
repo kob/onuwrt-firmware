@@ -1,0 +1,8 @@
+config interface 'fileid'
+        option deviceinfo '10gpon'
+		
+config obj 'InternetGatewayDevice__WANDevice__1__X_CT111COM_GponInterafceConfig__'
+	    option hide '0'
+
+config obj 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterafceConfig__'
+	    option hide '0'

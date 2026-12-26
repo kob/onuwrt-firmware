@@ -1,0 +1,81 @@
+
+config key 'thttpd_cpuperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'thttpd_memperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'sip_cpuperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'sip_memperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'wifimgr_cpuperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'wifimgr_memperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'gdecms_cpuperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'gdecms_memperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'smbd_cpuperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'smbd_memperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'appmgr_cpuperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'appmgr_memperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'cloudclient_cpuperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'cloudclient_memperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'saf_cpuperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'saf_memperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'tr069_cpuperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'tr069_memperc'
+	option value '40'
+	option encryflag '0'
+
+config key 'SYSTEM_cpuperc'
+	option value '85'
+	option encryflag '0'
+
+config key 'SYSTEM_memperc'
+	option value '90'
+	option encryflag '0'
+

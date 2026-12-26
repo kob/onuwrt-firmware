@@ -1,0 +1,23 @@
+#!/bin/sh
+# [xg040] Protect mtd5 UBI header.
+# Factory PON-mode-switch path: web set_Ponadapt_info -> ajax CGI -> libxpon.so
+# (blapi_pon_set_bootFlag_to_flash / ponmgr_lib_get_onuMode_from_flash) invokes
+#   /userfs/bin/mtd writeflash <f> <n> <off> reservearea   (+ erasesector)
+# i.e. a RAW flash write+erase into the 'reservearea' region that overlaps the
+# mtd5 UBI container header and wipes it (UBI then fails to attach -> tmpfs fallback).
+# PON mode itself is decided by the board template (hwcfg 0x40000012 -> xg040g) and
+# applied via 'sys onumode' in rcS; it does NOT need this raw-flash write. So block
+# every destructive mtd op targeting 'reservearea'. Reads still pass through.
+REAL=/userfs/bin/mtd.real
+cmd=""
+for a in "$@"; do case "$a" in -*) ;; *) cmd="$a"; break;; esac; done
+has_ra=0
+for a in "$@"; do [ "$a" = "reservearea" ] && has_ra=1; done
+case "$cmd" in
+  writeflash|erasesector|erase)
+    if [ "$has_ra" = "1" ]; then
+      logger -t onu-mtd "blocked mtd $cmd -> reservearea (protects mtd5 UBI header)"
+      exit 0
+    fi ;;
+esac
+exec "$REAL" "$@"

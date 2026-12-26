@@ -1,0 +1,327 @@
+#!/bin/sh
+process_info=ppp_process_info
+intf=$1
+log_path=curPppStatus
+pppoe_timeout_caculator_bin=/fhrom/bin/pppoe_timeout_caculator
+pppoe_conf_filepath=/var/wanconf/
+pppoe_conf_file=pppoe_discovery_rules
+wanconf=/var/wanconf/
+pppoe_timeout_result_file=pppoe_timeout_result
+OTHER_FAIL_TAG=Other_Fail
+AUTH_FAIL_TAG=Auth_Fail
+
+result=0
+
+auth_fail_delay_CT()
+{
+	failcount=$1
+	
+	if [ "$failcount" == "1" ]
+	then
+		sleep 5
+	elif [ "$failcount" == "2" ]
+	then
+		sleep 10
+	elif [ "$failcount" == "3" ]
+	then
+		sleep 20
+	elif [ "$failcount" == "4" ]
+	then
+		sleep 40
+	else
+		sleep 90
+	fi
+}
+
+auth_fail_delay_Sichuan_CT()
+{
+	failcount=$1
+	
+	if [ "$failcount" == "1" ]
+	then
+		sleep 3
+	elif [ "$failcount" == "2" ]
+	then
+		sleep 3
+	elif [ "$failcount" == "3" ]
+	then
+		sleep 3
+	elif [ "$failcount" == "4" ]
+	then
+		sleep 10
+	elif [ "$failcount" == "5" ]
+	then
+		sleep 10
+	elif [ "$failcount" == "6" ]
+	then
+		sleep 10
+	else
+		sleep 420
+	fi
+}
+
+
+other_fail_delay()
+{
+	count=$1
+	
+	if [ "$count" == "1" ];then
+		sleep 5
+	elif [ "$count" == "2" ];then
+		sleep 10
+	elif [ "$count" == "3" ];then
+		sleep 20
+	elif [ "$count" == "4" ];then
+		sleep 40
+	else
+		sleep 90
+	fi	
+}
+
+other_fail_delay_Sichuan_CT()
+{
+	count=$1
+	
+	if [ "$count" == "1" ];then
+		sleep 3
+	elif [ "$count" == "2" ];then
+		sleep 3
+	elif [ "$count" == "3" ];then
+		sleep 3
+	elif [ "$count" == "4" ];then
+		sleep 10
+	elif [ "$count" == "5" ];then
+		sleep 10
+	elif [ "$count" == "6" ];then
+		sleep 10
+	else
+		sleep 420
+	fi
+}
+
+default_auth_fail_timeout()
+{
+	if [ $OPERATORS_CODE == "CU" ];then
+		if [ $AREA_CODE == "Beijing" ];then
+			if [ $count == "1" ];then
+				sleep 10
+			elif [ $count == "2" ];then
+				sleep 10
+			elif [ $count == "3" ];then
+				sleep 10
+			elif [ $count == "4" ];then
+				sleep 10
+			elif [ $count == "5" ];then
+				sleep 10
+			else
+				cfg_cmd setuci /var/${log_path} ${intf}_authfail_count 0 0
+				sleep 300
+			fi
+		else
+			if [ $count == "1" ];then
+				sleep 5
+			elif [ $count == "2" ];then
+				sleep 10
+			elif [ $count == "3" ];then
+				sleep 20
+			elif [ $count == "4" ];then
+				sleep 40
+			else
+				sleep 90
+			fi
+		fi
+	elif [ $OPERATORS_CODE == "CM" ]; then
+		if [ $AREA_CODE == "Trunk" ]; then
+			if [ $count == "1" ];then
+				sleep 5
+			elif [ $count == "2" ];then
+				sleep 10
+			elif [ $count == "3" ];then
+				sleep 20
+			elif [ $count == "4" ];then
+				sleep 40
+			else
+				sleep 50
+			fi
+		elif [ $AREA_CODE == "Beijing" ];then
+			if [ $count == "1" ];then
+				sleep 5
+			elif [ $count == "2" ];then
+				sleep 10
+			elif [ $count == "3" ];then
+				sleep 20
+			elif [ $count == "4" ];then
+				sleep 40
+			elif [ $count == "5" ];then
+				sleep 50
+			else
+				cfg_cmd setuci /var/${log_path} ${intf}_authfail_count 0 0
+				sleep 300
+			fi
+		fi
+	elif [ $OPERATORS_CODE == "CT" ]; then
+		if [ $AREA_CODE == "Sichuan" ];then
+			auth_fail_delay_Sichuan_CT $count
+		else
+			auth_fail_delay_CT $count
+		fi
+	else
+		if [ $count == "1" ];then
+			sleep 5
+		elif [ $count == "2" ];then
+			sleep 10
+		elif [ $count == "3" ];then
+			sleep 20
+		elif [ $count == "4" ];then
+			sleep 40
+		else
+			sleep 90
+		fi
+	fi
+}
+
+default_other_fail_timeout()
+{
+	local usetime=$1
+	
+	#小于45秒，定义为非正常拨号
+	if [ $usetime -le 45 ];then  
+		let other_fail_count++
+		if [ $OPERATORS_CODE == "CT" ];then
+			if [ $AREA_CODE == "Sichuan" ];then
+				other_fail_delay_Sichuan_CT $other_fail_count
+			else
+				other_fail_delay $other_fail_count
+			fi
+		else
+			other_fail_delay $other_fail_count
+		fi
+	else
+		other_fail_count=0
+	fi
+}
+
+calculate_timeout() 
+{
+    local timeout=0
+	local tag=$1
+	local times=$2
+	local interface=$3
+	local key=${interface}_${tag}_timeout
+	pppoe_conf_file_name="${pppoe_conf_filepath}${pppoe_conf_file}"
+	pppoe_timeout_result_file_name="${wanconf}${pppoe_timeout_result_file}"
+	if [ -f $pppoe_conf_file_name ] && [[ -x $pppoe_timeout_caculator_bin ]]; then
+		Enable=$(uci -c $pppoe_conf_filepath get ${pppoe_conf_file}.${1}_Enable.value)
+		if [ $Enable == "1" ] || [ $Enable == "TRUE" ] || [ $Enable == "true" ]; then
+		
+			#调用二进制文件获取timeout
+			if [ ! -f $pppoe_timeout_result_file_name ];then
+				touch $pppoe_timeout_result_file_name
+			fi
+			cfg_cmd setuci  $pppoe_timeout_result_file_name  $key 0 0
+			"$pppoe_timeout_caculator_bin" -C $pppoe_conf_file_name -T $tag -N $times -I $interface -O $pppoe_timeout_result_file_name 
+			timeout=$(uci -c $wanconf get ${pppoe_timeout_result_file}.${key}.value)
+		fi
+	fi
+	echo "[$1,$2]timeout:$timeout"
+	result=$timeout
+    return $timeout  # 设置函数的返回值为计算结果
+}
+
+pid_file="/var/run/pppd_${intf}_sh_pid"
+if [ ! -f "$pid_file" ]; then
+touch $pid_file
+fi
+
+old_pid=`uci -c /var/run get pppd_${intf}_sh_pid.pid.value`
+if [ -n "$old_pid" ]; then
+	kill -9 $old_pid
+fi
+
+new_pid=$$
+cfg_cmd setuci /var/run/pppd_${intf}_sh_pid pid ${new_pid} 0
+AREA_CODE=`uci -c /fhdata get sysinfo_conf.area_code.value`
+OPERATORS_CODE=`uci -c /fhdata get sysinfo_conf.operators_code.value`
+start_pppd=`uci -c /var get ${process_info}.${intf}.value`
+clear_pppd_pid=`cfg_cmd setuci /var/appconf/pppoe_pid ${intf}_pid '' 0`
+
+if [ -f "/var/${log_path}" ]; then
+cfg_cmd setuci /var/${log_path} ${intf}_authfail_count 0 0
+fi 
+			
+start_pppd_time=`cut -d'.' -f1 /proc/uptime`  
+$clear_pppd_pid
+$start_pppd
+end_pppd_time=`cut -d'.' -f1 /proc/uptime`
+while [ 1 ]
+do
+
+count=`uci -c /var get ${log_path}.${intf}_authfail_count.value`
+lasterror=`uci -c /var get ${log_path}.${intf}.value`
+if [ "$lasterror" != "ERROR_NONE" ]; then
+	cfg_cmd setuci /var/${log_path} ${intf}_ERROR1 $lasterror 0
+fi
+
+if [ $count == "0" ]; then
+
+	usetime=$(expr $end_pppd_time - $start_pppd_time)
+	
+	Enable=$(uci -c $pppoe_conf_filepath get ${pppoe_conf_file}.${OTHER_FAIL_TAG}_Enable.value)
+	if [ $Enable == "1" ] || [ $Enable == "TRUE" ] || [ $Enable == "true" ]; then
+	
+		#新方案
+		other_fail_timeout=$(uci -c $pppoe_conf_filepath get ${pppoe_conf_file}.${OTHER_FAIL_TAG}_Timeout.value 2>/dev/null)
+		if [ -z $other_fail_timeout ] || [ $other_fail_timeout -lt 10 ]; then
+			other_fail_timeout=45
+		fi
+		if [ $usetime -le $other_fail_timeout ];then  
+		
+			#小于定义时间区间，为非正常拨号
+			let other_fail_count++
+			calculate_timeout $OTHER_FAIL_TAG $other_fail_count $intf
+			echo "result:$result"
+			if [ $result -gt 0 ]; then
+				sleep $result
+			fi	
+		else
+			other_fail_count=0
+		fi	
+
+	else  
+		#老方案
+		default_other_fail_timeout $usetime
+	fi
+	
+	start_pppd_time=`cut -d'.' -f1 /proc/uptime`  
+	$clear_pppd_pid
+	$start_pppd
+	end_pppd_time=`cut -d'.' -f1 /proc/uptime`
+	
+else
+	other_fail_count=0
+	Enable=$(uci -c $pppoe_conf_filepath get ${pppoe_conf_file}.${AUTH_FAIL_TAG}_Enable.value)
+	if [ $Enable == "1" ] || [ $Enable == "TRUE" ] || [ $Enable == "true" ]; then
+	
+		#新方案
+		calculate_timeout $AUTH_FAIL_TAG $count $intf
+		if [ $result -gt 0 ]; then
+			sleep $result
+		fi
+		auth_fail_script=$(uci -c $pppoe_conf_filepath get ${pppoe_conf_file}.${AUTH_FAIL_TAG}_script.value 2>/dev/null)
+		if [ -n $auth_fail_script ] && [[ -x "$auth_fail_script" ]];then
+			$auth_fail_script $count
+		fi
+		
+	else
+		#老方案
+		default_auth_fail_timeout
+	fi
+
+	start_pppd_time=`cut -d'.' -f1 /proc/uptime`
+	$clear_pppd_pid
+	$start_pppd
+	end_pppd_time=`cut -d'.' -f1 /proc/uptime`
+	
+fi
+
+done

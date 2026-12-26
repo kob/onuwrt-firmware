@@ -1,0 +1,13 @@
+
+config key 'Devname'
+	option value 'UCI_NULL'
+	option encryflag '0'
+
+config key 'restorestatus'
+	option encryflag '0'
+	option value '4'
+
+config key 'upgradestatus'
+	option value '0'
+	option encryflag '0'
+

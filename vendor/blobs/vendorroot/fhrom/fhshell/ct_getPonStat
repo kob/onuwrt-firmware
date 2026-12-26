@@ -1,0 +1,22 @@
+#!/bin/sh
+##PON_STAT=Registered............... / Unregistered............... / Registering............... / Register_failed..................
+###Unregistered...............:InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.fiber_state      (0: fiberOut  1:fiberIn)
+
+fiberState=`cfg_cmd get InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.fiber_state |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+ponRegState=`cfg_cmd get InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.pon_reg_state |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+loid_reg_state=`cfg_cmd get InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.loid_reg_state |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+##echo "fiberState=$fiberState ponRegState=$ponRegState loid_reg_state=$loid_reg_state"
+if [ $fiberState == "0" ];then
+        value="Unregistered"
+else
+  if [ $fiberState == "1" ] && [ $ponRegState == "2" ];then
+    value="Registered"
+  elif [ $loid_reg_state == "2" ] || [ $loid_reg_state == "3" ] || [ $loid_reg_state == "4" ];then
+    value="Register_failed"
+  else
+    value="Registering"
+  fi
+fi
+
+echo "PON_STAT=$value"

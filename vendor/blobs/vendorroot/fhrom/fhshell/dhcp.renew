@@ -1,0 +1,58 @@
+#!/bin/sh
+# Sample udhcpc renew script
+export PATH=/home/bin:/home/scripts:/opt/bin:/bin:/sbin:/usr/bin:/usr/local/jamvm/bin:/opt/scripts:/usr/sbin:/opt/bin:/opt/sbin:/opt/usr/bin:/opt/usr/sbin:/fhrom/bin
+export LD_LIBRARY_PATH=/lib:/lib/gpl:/lib64/gpl:/lib64:/fhrom/lib
+[ -z "$interface" ] && interface="0"
+[ -z "$ip" ] && ip="0"
+IPOE_EMULATOR_INFO=/var/ipoeemuinfo
+if [ -f $IPOE_EMULATOR_INFO ]
+then
+	ifconfig $interface $ip $BROADCAST $NETMASK
+	cfg_cmd setuci ${IPOE_EMULATOR_INFO} DefaultGateway ${router} 0
+	cfg_cmd setuci ${IPOE_EMULATOR_INFO} LocalAddress ${ip} 0
+	cfg_cmd setuci ${IPOE_EMULATOR_INFO} Result Success 0
+	exit
+fi
+[ -z "$broadcast" ] && broadcast="0"
+[ -z "$subnet" ] && subnet="0"
+[ -z "$router" ] && router="0"
+[ -z "$dns" ] && dns="0"
+[ -z "$domain" ] && domain="0"
+[ -z "$vendor_specific" ] && vendor_specific="0"
+[ -z "$dhcpc_proxyserver" ] && dhcpc_proxyserver="0"
+
+ubus call fh_svcmgr_dhcpc fh_svcmgr_dhcpc_notify "{\"interface\":\"$interface\",\"ip\":\"$ip\",\"broadcast\":\"$broadcast\",\"subnet\":\"$subnet\",\"route\":\"$router\",\"dns\":\"$dns\",\"domain\":\"$domain\",\"vendor_specific\":\"$vendor_specific\", \"dhcpc_proxyserver\": \"$dhcpc_proxyserver\"}"
+
+
+#SDN 专有标志文件
+if [ -f "/var/udhcpd_sdn" ]
+then
+	wandns1=`getcfgx ${FILENAME} dns1`
+	wandns2=`getcfgx ${FILENAME} dns2`
+
+	#add by liuguo for sdnhg voip 20170312
+	if [ -n "${interface}" ]
+	then
+		mkdir -p /var/udhcpc/
+		voip_tmp="/var/udhcpc/${interface}"
+		touch ${voip_tmp}
+
+		echo "interfaceName=${interface}" > ${voip_tmp}
+		echo "tempLocalIp=${ip}" >> ${voip_tmp}
+		echo "tempRemoteIp=${router}" >> ${voip_tmp}
+		echo "DNS1=${wandns1}" >> ${voip_tmp}
+		echo "DNS2=${wandns2}" >> ${voip_tmp}
+		echo "netMask=${subnet}" >> ${voip_tmp}	
+
+		notify2 "DHCPC_${interface}" UP
+		
+		#prepare for MNG(pon0.46), by xliao
+		netns="MNG"
+		mkdir -p "/etc/netns/"$netns
+		RESOLV_CONF="/etc/netns/"$netns"/resolv.conf"
+		echo nameserver ${wandns1} > $RESOLV_CONF
+		echo nameserver ${wandns2} >> $RESOLV_CONF
+	fi
+fi
+
+exit 0

@@ -1,0 +1,27 @@
+#!/bin/sh /etc/rc.common
+# /init.d/cfgmgr
+START=40
+FH_COMMON_CONF=/fhrom/fhconf/fh_common_conf
+source $FH_COMMON_CONF
+
+start() {
+    ROM_PATH=/fhrom/fhconf/
+    USR_CONFIG_FILE=usrconfig_conf
+    ATTR_CONFIG_FILE=attrconfig_conf
+	
+    #copy config file from /fhrom/fhconf to /fhconf, when restore with factory mode
+    if [ -f $CFGMGR_CONF_PATH_CFGMGR_RESTORE_FLAG ] ; then
+        restore_type=`uci get -c $BASEFILE_FHCONF_PATH cfgmgr_restore_flag_conf.restoretype.value`
+        if [ "$restore_type" == "4"  ]; then
+            cp -rf $ROM_PATH$USR_CONFIG_FILE $BASEFILE_FHCONF_PATH$USR_CONFIG_FILE
+            cp -rf $ROM_PATH$ATTR_CONFIG_FILE $BASEFILE_FHCONF_PATH$ATTR_CONFIG_FILE
+            #rm -rf $CFGMGR_CONF_PATH_USRCONFIG_DL
+        fi
+    fi
+		
+    $CFGMGR_BIN_PATH_CFGMGR -L 4 >/dev/null 2>&1 &
+}
+
+stop() {
+        service_stop $CFGMGR_BIN_PATH_CFGMGR
+}

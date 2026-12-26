@@ -1,0 +1,50 @@
+#!/bin/sh
+
+# modify bu jge 2022.11, 
+# in ATOS cant't send ubus message to light the led
+# using dev_mgm_debug to set gpio
+# 1 or 2 
+# on or off.
+set_usb_led()
+{
+	if test "$1" = "1";then
+		if test "$2" = "on"; then
+			#ubus send message is not used from 2022.11  use dev_mgm_debug
+			dev_mgm_debug gpio 10 0
+			#/fhrom/bin/kdrv_debug gpio write 107 0
+		elif test "$2" = "off"; then
+			dev_mgm_debug gpio 10 1
+			#/fhrom/bin/kdrv_debug gpio write 107 1
+		else
+			echo "set usb led failed, use on or off"
+		fi	
+	elif test "$1" = "2"; then
+		if test "$2" = "on"; then
+			#ubus send message is not used from 2022.11  use dev_mgm_debug
+			dev_mgm_debug gpio 14 0
+			#/fhrom/bin/kdrv_debug gpio write 107 0
+		elif test "$2" = "off"; then
+			dev_mgm_debug gpio 14 1 
+			#/fhrom/bin/kdrv_debug gpio write 107 1
+		else
+			echo "set usb led failed, use on or off"
+		fi
+	else
+		echo "set usb led failed, use led should be 1 or 2"
+	fi
+}
+
+set_usb_dongle_led()
+{
+	if test "$1" = "1";then
+		if test "$2" = "on"; then
+			/fhrom/bin/kdrv_debug gpio write 107 0
+		elif test "$2" = "off"; then
+			/fhrom/bin/kdrv_debug gpio write 107 1
+		else
+			echo "set usb led failed, use on or off"
+		fi
+	else
+		echo "set usb led failed, use led should be 1 or 2"
+	fi
+}

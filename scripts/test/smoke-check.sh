@@ -1,7 +1,7 @@
 #!/bin/bash
 # smoke-check.sh — CI 最小回归冒烟：验证 LAN IP / DHCPv4 / DNS / RA 权威模型关键不变量
 # 用法：
-#   bash image/smoke-check.sh [rootfs_dir]
+#   bash scripts/test/smoke-check.sh [rootfs_dir]
 # 默认检查 out/rootfs；任一 FAIL 即退出 1，阻止把坏固件发布为 Release。
 set -u
 FW=$(cd "$(dirname "$0")/../.." && pwd)
@@ -58,6 +58,11 @@ D="vendorroot/fhrom/fhshell/dnsmasq.sh"
 if has "$D"; then
   grepq "$D" "xg040: vendor dnsmasq disabled" && ok "原厂 dnsmasq.sh 已禁用" || bad "原厂 dnsmasq.sh 未禁用"
 fi
+if grep -rqsE 'killall([[:space:]]+-[0-9A-Za-z]+)?[[:space:]]+dnsmasq([^X]|$)|pkill[[:space:]]+dnsmasq([^X]|$)' "$R/vendorroot/fhrom/fhshell" --include='*.sh'; then
+  bad "vendorroot fhshell 仍有脚本会 killall/pkill dnsmasq"
+else
+  ok "vendorroot fhshell 脚本无残留 dnsmasq 终止命令"
+fi
 for b in wancc protocolmgr gdecms; do
   F="vendorroot/fhrom/bin/$b"
   has "$F" || continue
@@ -109,7 +114,7 @@ else
 fi
 
 # 6) 底座 odhcpd fad2c8b4 回移植补丁（BASE-MANIFEST.txt 由 pull-base.sh 拉取）
-M="$FW/out/base-artifact/BASE-MANIFEST.txt"
+M="$FW/out/downloads/BASE-MANIFEST.txt"
 if [ -f "$M" ]; then
   if grep -q 'PACKAGE_PATCH_SHA256 .*network/services/odhcpd/0001-config-keep-inuse-interface-over-reload.patch' "$M"; then
     ok "底座含 odhcpd fad2c8b4 回移植补丁"

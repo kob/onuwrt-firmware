@@ -40,35 +40,26 @@ info:
 prepare:
 	@echo "=== [prepare] 只读预检（源码与输入就绪性，不改 staging） ==="
 	@[ -d "$(R)" ] || { echo "ERROR: staging rootfs missing: $(R) (run scripts/pull/pull-base.sh first)"; exit 1; }
-	@[ -d "$(OUT)/vendorroot/files" ] || { echo "ERROR: vendorroot source missing (run scripts/pull/pull-vendorroot.sh first)"; exit 1; }
-ifeq ($(CONFIG_PATCH_VENDORROOT),y)
-	@echo "  vendorroot patch baseline (informational):"; \
-	bash $(SROOT)/apply-vendorroot-patches.sh --dry-run --source || true
-endif
+	@[ -d "$(SDK)/vendor/blobs/vendorroot/lib/modules" ] || { echo "ERROR: vendorroot source missing: vendor/blobs/vendorroot"; exit 1; }
+	@echo "  OK vendorroot vendor/blobs/vendorroot"
 	@for p in $(PKGS); do \
 	    [ -d "$(SDK)/packages/$$p" ] || { echo "ERROR: selected package missing: packages/$$p"; exit 1; }; \
 	    echo "  OK package packages/$$p"; \
 	done
 
-## apply-patches: 对底座 staging 显式应用 patches/base-rootfs（幂等；compile 默认已含）
+## apply-patches: 24.10 底座已在 base 包内置设备级修整，保留 target 兼容调用
 apply-patches:
-ifeq ($(CONFIG_PATCH_BASE_ROOTFS),y)
-	@ROOTFS_DIR="$(R)" bash $(SROOT)/apply-base-rootfs-patches.sh
-endif
+	@echo "  base-rootfs patches: baked into 24.10 base artifact (no separate patch step)"
 
 ## compile: 装配 rootfs staging（底座修整 + 原厂 vendorroot 同步 + 根软链 + 自研包 files 叠加）
 compile:
 	@echo "=== [compile] assemble staging rootfs -> $(R) ==="
-	@mkdir -p "$(R)/vendorroot"
-ifeq ($(CONFIG_PATCH_BASE_ROOTFS),y)
-	@echo "  base-rootfs patches: apply device patches to staging"
-	@ROOTFS_DIR="$(R)" bash $(SROOT)/apply-base-rootfs-patches.sh
-else
-	@echo "  base-rootfs patches: disabled (CONFIG_PATCH_BASE_ROOTFS=n)"
-endif
+	@echo "  base-rootfs patches: baked into 24.10 base artifact"
 ifeq ($(CONFIG_L2_SYNC),y)
-	@echo "  vendorroot: sync out/vendorroot/files -> $(R)/vendorroot"
-	@cp -a "$(OUT)/vendorroot/files/." "$(R)/vendorroot/"
+	@echo "  vendorroot: sync vendor/blobs/vendorroot -> $(R)/vendorroot"
+	@rm -rf "$(R)/vendorroot"
+	@mkdir -p "$(R)/vendorroot"
+	@cp -a "$(SDK)/vendor/blobs/vendorroot/." "$(R)/vendorroot/"
 else
 	@echo "  vendorroot: keep existing staging vendorroot (CONFIG_L2_SYNC=n)"
 endif
@@ -78,10 +69,6 @@ ifeq ($(CONFIG_L3_ROOT_SYMLINKS),y)
 else
 	@echo "  root symlinks: disabled (CONFIG_L3_ROOT_SYMLINKS=n)"
 endif
-	@# 厂商 check_rootkit.ko 由 secmgr 用 `insmod /fhrom/lib/check_rootkit.ko` 加载，
-	@# 其 work_func 会遍历 opt/upt/ 并在缺 /opt 时空指针 panic（fw-r20 真机 boot loop）。
-	@rm -f "$(R)/vendorroot/lib/check_rootkit.ko"
-	@echo "  vendorroot: check_rootkit.ko removed (avoids vendor panic in /opt/upt scan)"
 	@# tproxy/socket 的 ko 依赖 nf_tproxy_shim 先导出 udp4/6_lib_l00kup（需 kallsyms 参数），
 	@# kmodloader 不能传参：移除这几个 modules.d 条目，改由 init.d/onu-nft-extra 早期加载。
 	@for m in nf-socket nf-tproxy nft-socket nft-tproxy; do rm -f "$(R)/etc/modules.d/$$m"; done
@@ -136,7 +123,7 @@ flash:
 clean:
 	rm -rf "$(ART)"
 
-## distclean: 清空整个 out/（下载、vendorroot 解包、staging、产物）与 xbuild.config
+## distclean: 清空整个 out/（下载缓存、staging、产物）与 xbuild.config
 distclean: clean
 	rm -rf "$(OUT)"
 	rm -f "$(CONFIG_FILE)"

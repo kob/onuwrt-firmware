@@ -1,0 +1,18 @@
+config interface 'fileid'
+        option deviceinfo 'atos'
+		
+config param 'InternetGatewayDevice__Services__X_CT111COM_IPTV__STBMAC'
+        option noti '3'
+        option key '0'
+		
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__X_CT111COM_WANEponLinkConfig__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__X_CT111COM_WANGponLinkConfig__'
+        option hide '0'
+		
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__1__X_CT111COM_WANEponLinkConfig__'
+        option hide '0'
+		
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__1__X_CT111COM_WANGponLinkConfig__'
+        option hide '0'

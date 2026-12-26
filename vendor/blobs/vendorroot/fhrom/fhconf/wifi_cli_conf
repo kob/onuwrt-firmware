@@ -1,0 +1,36 @@
+
+config key 'ssid_enable_2g'
+	option encryflag '0'
+	option value '1'
+
+config key 'ssid_enable_5g'
+	option encryflag '0'
+	option value '1'
+
+config key 'ssid_bandwidth_2g'
+	option encryflag '0'
+	option value '20'
+
+config key 'ssid_bandwidth_5g'
+	option encryflag '0'
+	option value '80'
+
+config key 'ssid_channel_2g'
+	option value '6'
+	option encryflag '0'
+
+config key 'ssid_channel_5g'
+	option value '149'
+	option encryflag '0'
+
+config key 'ssid_name_2g'
+	option encryflag '0'
+	option value 'factory_test_2g'
+
+config key 'ssid_name_5g'
+	option value 'factory_test_5g'
+	option encryflag '0'
+
+config key 'speedmode_all'
+	option value '0'
+	option encryflag '0'

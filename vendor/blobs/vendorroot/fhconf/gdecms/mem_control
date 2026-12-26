@@ -1,0 +1,9 @@
+
+config key 'MemAlarm'
+	option value '80'
+	option encryflag '0'
+
+config key 'MemLimit'
+	option value '90'
+	option encryflag '0'
+

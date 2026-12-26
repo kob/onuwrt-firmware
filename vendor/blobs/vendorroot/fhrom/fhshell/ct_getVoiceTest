@@ -1,0 +1,16 @@
+#!/bin/sh
+
+TEMPFILE="/var/rtpstatics_stat"
+if [ -f "$TEMPFILE" ];then
+	line_DELAY=`cat $TEMPFILE | awk -F "=" 'NR==1{print $2}' 2>/dev/null`
+	line_JITTER=`cat $TEMPFILE | awk -F "=" 'NR==2{print $2}' 2>/dev/null`
+	line_LOST=`cat $TEMPFILE | awk -F "=" 'NR==3{print $2}' 2>/dev/null`
+    echo "DELAY=$line_DELAY"
+	echo "JITTER=$line_JITTER"
+	echo "LOST=$line_LOST"
+else
+	
+	echo "DELAY=NULL"
+	echo "JITTER=NULL"
+	echo "LOST=NULL"
+fi

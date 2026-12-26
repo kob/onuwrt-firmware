@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/lan_access.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form>
+        <label><b>在本页面上，您可以查询终端上网数量</b></label>
+        <br><br>
+        <label><b>终端上网数量</b></label>
+        <br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <td width="38%"><b>终端上网数量限制</b></td>
+                    <td width="62%" id="access_limit"></td>
+                </tr>
+                <tr>
+                    <td><b>终端上网数量</b></td>
+                    <td id="access_number"></td>
+                </tr>
+            </tbody>
+        </table>
+    </form>
+
+</body>
+
+</html>

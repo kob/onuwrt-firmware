@@ -1,0 +1,11 @@
+fac_start_wifi.sh,ready:[false],cmd:[/fhrom/fhshell/fac_start_wifi.sh &],depends[],priority[0];
+wancc,ready:[false],cmd:[wancc factory &],depends[],priority[0];
+telnetd,ready:[false],cmd:[/fhrom/bin/telnetd -p 23 -D &],depends[],priority[0];
+eventmgr,ready:[true],cmd:[eventmgr &],depends[],priority[0];
+peripheral,ready:[false],cmd:[peripheral &],depends[],priority[0];
+start_pon_process,ready:[false],cmd:[/fhrom/fhshell/start_pon_process.sh &],depends[eventmgr],priority[0];
+voice,ready:[false],cmd:[/fhrom/fhshell/voice_init.sh start voice_test &],depends[],priority[0];
+keysys,ready:[true],cmd:[keysys &],depends[],priority[0];
+cfg_tool,ready:[false],cmd:[cfg_tool /fhrom/fhconf/param.pdt.enc],depends[keysys],priority[0];
+cfgmgr,ready:[false],cmd:[cfgmgr factory],depends[keysys],priority[0];
+web,ready:[false],cmd:[/fhrom/fhshell/start_webserver.sh &],depends[],priority[1];

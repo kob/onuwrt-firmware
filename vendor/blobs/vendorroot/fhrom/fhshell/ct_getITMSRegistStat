@@ -1,0 +1,6 @@
+#!/bin/sh
+
+status=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.Status |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+result=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.Result |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+echo "ITMS_REGIST_STAT=$status,$result"

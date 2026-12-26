@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+        document.write("<script src='..\/js\/help_manage_device.js?v="+Math.random()+"'><\/script>");
+    </script>
+</head>
+<body class='main_config_body'>
+     <form>    
+            <label><b></b></label>         
+            <br><br>       
+            <table width="100%" cellspacing="0" cellpadding="3px" border="0px">            
+                <tr>
+                    <td>设备重启</td>
+                </tr>
+                <tr>
+                    <td>点击 “重启” 按钮使配置生效。</td>
+                </tr>    
+                <tr id="usb_lab1" style="display: none">
+                    <td>USB备份配置</td>
+                </tr>    
+                <tr id="usb_lab2" style="display: none">
+                    <td>将USB设备连接到终端，选择合适的USB分区，点击“备份配置”按钮，将当前终端的配置备份到所选USB设备中。</td>
+                </tr>    
+                <tr>
+                    <td>恢复出厂设置 </td>
+                </tr>
+                <tr>
+                    <td>点击 “恢复默认配置” 按钮，使路由恢复出厂默认值。</td>
+                </tr>                
+            </table>
+            <br>
+        </form>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+            document.write("<script src='..\/js\/awifi_wifi_en.js?v="+Math.random()+"'><\/script>");
+        </script>
+    </head>
+    <body class='main_config_body'>
+        <form>
+            <div id="usessid" style="display:none">
+            <table border='0' cellspacing='0px' cellpadding='0' width='500px'>
+                <tr>
+                    <td width='170px'><label class="" key="">aWiFi无线网络启用</label></td>
+                    <td><input type="checkbox" id="aWiFienable" onclick="enChange()"/></td>
+                </tr>
+                <tbody id="ssidContent" style="display:none">
+                <tr>
+                    <td width='170px'><label>WiFi名称</label></td>
+                    <td>aWiFi-<input type="text" id="ssidname" /></td>
+                </tr>
+                </tbody>
+            </table>
+            <br>
+            <input type='button' id='SaveApply_button' onclick='SaveApply()' value="保存">
+            </div>
+            <div id="nossid" style="display:none">
+                <p>没有可用的爱WiFi无线网络</p>
+            </div>
+        <form>
+    </body>
+</html>

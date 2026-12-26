@@ -1,0 +1,139 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <title>中国电信智能网关</title>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/register_Guangdong.js?v=" + Math.random() + "'><\/script>");
+    </script>
+    <script language="javascript">
+        function restore() {
+            if (confirm("您确定想恢复预配置吗?")) {
+                window.location = "register_Fujianrestorepass.html";
+            }
+        }
+
+        function cancel() {
+            window.location = "../index.html";
+        }
+
+        function formload() {
+            XHR.get("get_factory_mode", null, showPONMODETip);
+        }
+
+        function showPONMODETip(getdata)
+        {
+            var devName = "";
+
+            if(getdata.ponflag == 'GPON')
+            {
+                devName += "该终端是GPON的";
+            }
+            else
+            {
+                devName += "该终端是EPON的";
+            }
+
+            if(getdata.gateway_type == "nofttr_ty")
+            {
+                if(getdata.customized_ty4 == 1)
+                {
+                    devName += "天翼4.0网关";
+                }
+                else
+                {
+                    devName += "天翼3.0网关";
+                }
+            }
+            else if(getdata.gateway_type == "fttr_main")
+            {
+                devName += "FTTR主设备";
+            }
+            else
+            {
+                devName += "FTTR从设备";
+            }
+            
+            document.getElementById("PON_font").innerHTML="<b style='font-size:15px;'>"+devName+"</b>";
+        }
+        
+    </script>
+</head>
+
+<body onload='formload()'>
+    <div id="first_div">
+        <div id="registergd_div">
+            <TABLE cellSpacing=0 cellPadding=0 width=808 align=center border=0>
+                <TR>
+                    <TD><IMG height=137 src="../image/register_banner.gif" width=808 height=500 /></TD>
+                </TR>
+                <TR>
+                    <TD>
+                        <TABLE cellSpacing=0 cellPadding=0 align=middle width=808 border=0>
+                            <TR>
+                                <TD width=77 background="../image/bg.gif" rowSpan=3></TD>
+                                <TD align=center width=653 height=390 background="../image/register_route.png">
+                                    <TABLE cellSpacing=0 cellPadding=0 width=96% height=15% border=0>
+                                        <TR>
+                                            <TD align=right><A href="../index.html">
+                                                    <FONT size=2 color=#000000>返回登录页面</FONT>
+                                                </A></TD>
+                                        </TR>
+                                    </TABLE>
+                                    <TABLE cellSpacing=0 cellPadding=0 width=96% height=10% border=0>
+                                        <TR>
+                                            <TD colSpan=2 height=20></TD>
+                                        </TR>
+                                    </TABLE>
+                                    <TABLE cellSpacing=0 cellPadding=0 width=430 border=0 height=70%>
+                                        <TR>
+                                            <TD align=middle colSpan=2 height=10><b>提示：在注册过程中不要随意拔插光纤(10分钟内)</b></TD>
+                                        </TR>
+                                        <TR>
+                                            <TD colSpan=2 height=20></TD>
+                                        </TR>
+                                        <TR>
+                                            <TD align=middle colSpan=2 height=10 id='PON_font'></TD>
+                                        </TR>
+                                        <TR>
+                                            <TD colSpan=2 height=20></TD>
+                                        </TR>
+                                        <TR>
+                                            <TD align=middle colSpan=2 height=25>设备已注册、无需再注册，需恢复出厂配置才可再注册</TD>
+                                        </TR>
+                                        <TR height=8>
+                                            <TD colspan=2></TD>
+                                        </TR>
+                                        <TR>
+                                            <TD align=middle colSpan=2 height=35>
+                                                <input type="button" onClick="cancel()" value="&nbsp;返&nbsp;回&nbsp;">
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                <input type="button" onClick="restore()" value="&nbsp;恢复出厂配置&nbsp;">
+                                            </TD>
+                                        </TR>
+                                        <TR>
+                                            <TD align=center colSpan=2 width=100% height=20>
+                                                <font size=2>中国电信上网障碍客服热线10000号
+                                            </TD>
+                                        </TR>
+                                        <TR>
+                                            <TD align=left colSpan=2 height=60></TD>
+                                        </TR>
+                                    </TABLE>
+                                </TD>
+                                <TD width=78 background="../image/bg.gif" rowSpan=3></TD>
+                            </TR>
+                        </TABLE>
+                    </TD>
+                </TR>
+            </TABLE>
+        </div>
+    </div>
+</body>
+
+</html>

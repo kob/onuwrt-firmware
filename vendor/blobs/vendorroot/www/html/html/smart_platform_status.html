@@ -1,0 +1,96 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/smart_platform_status.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form>
+        <b>在本页面上，您可以查看设备与智能网关及应用管理平台的远程连接建立状态.</b>
+        <br><br>
+        <b>家庭网络设备分发管理子系统（主）连接情况</b><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tr>
+                <td width="38%">家庭网络设备分发管理子系统（主）地址</td>
+                <td width="62%" id="bssAddr"></td>
+            </tr>
+            <tr>
+                <td>家庭网络设备分发管理子系统（主）连接状态</td>
+                <td id="bssStatus"></td>
+            </tr>
+
+        </table>
+        <br><br>
+        <b>网关能力子系统连接情况</b><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tr>
+                <td width="38%">网关能力子系统地址</td>
+                <td width="62%" id="abilityAddr"></td>
+            </tr>
+            <tr>
+                <td>网关能力子系统连接状态</td>
+                <td id="abilityStatus"></td>
+            </tr>
+        </table>
+        <br><br>
+        <b>家庭网络设备分发管理子系统（备）连接情况</b><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tr>
+                <td width="38%">家庭网络设备分发管理子系统（备）地址</td>
+                <td width="62%" id="MgtURL"></td>
+            </tr>
+            <tr>
+                <td>家庭网络设备分发管理子系统（备）连接状态</td>
+                <td id="DistStatus"></td>
+            </tr>
+            <tr id="DistErrorMsgContent" style="display:none">
+                <td>家庭网络设备分发管理子系统（备）连接错误原因</td>
+                <td id="DistErrorMsg"></td>
+            </tr>
+        </table>
+        <br><br>
+        <div style="display: none">
+            <b>运营平台注册中心连接情况</b><br>
+            <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+                <tr>
+                    <td width="38%">运营平台地址</td>
+                    <td width="62%" id="OperAddr"></td>
+                </tr>
+                <tr>
+                    <td>运营平台连接状态</td>
+                    <td id="OperStatus"></td>
+                </tr>
+                <tr id="OperErrorMsgContent" style="display:none">
+                    <td>运营平台连接错误原因</td>
+                    <td id="OperErrorMsg"></td>
+                </tr>
+            </table>
+            <br><br>
+            <b>插件平台连接情况</b><br>
+            <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+                <tr>
+                    <td width="38%">插件平台地址</td>
+                    <td width="62%" id="PluginAddr"></td>
+                </tr>
+                <tr>
+                    <td>插件平台连接状态</td>
+                    <td id="PluginStatus"></td>
+                </tr>
+                <tr id="PluginErrorMsgContent" style="display:none">
+                    <td>插件平台连接错误原因</td>
+                    <td id="PluginErrorMsg"></td>
+                </tr>
+            </table>
+        </div>
+    </form>
+</body>
+
+</html>

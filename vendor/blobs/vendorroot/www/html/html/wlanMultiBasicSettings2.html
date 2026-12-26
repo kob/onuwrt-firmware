@@ -1,0 +1,170 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/wlanMultiBasicSettings2.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">2.4G 无线基本配置</p>
+        <p class="main_header_hint">说明：可设置2.4G无线的基本功能，包括启用/禁用无线连接、设置无线网络SSID以及无线安全配置指定加入无线网络是否需要网络密钥及密钥强度等基本功能</p>
+    </div>
+    <form id="wlan_basic_settings">
+        <div class="main_item">
+            <div class="main_item_name">SSID索引</div>
+            <div class="main_item_content">
+                <select id="ssid_index">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                </select>
+            </div>
+        </div>
+        <div class="main_item">
+            <div class="main_item_name">SSID使能</div>
+            <div class="main_item_content">
+                <input type="checkbox" id="Enable" name="data.Enable">
+            </div>
+        </div>
+        <div class="main_item">
+            <div class="main_item_name">SSID</div>
+            <div class="main_item_content">
+                <input type="text" maxlength="32" placeholder="SSID" name="data.SSID" id="SSID"
+                    class="input_text input_text_wifi">
+            </div>
+        </div>
+        <div class="main_item">
+            <div class="main_item_name">认证模式</div>
+            <div class="main_item_content">
+                <select id="ModeEnabled" name="data.ModeEnabled">
+                    <option value="WPA-WPA2-Personal">WPA-PSK/WPA2-PSK</option>
+                    <option value="WPA-Personal">WPA-PSK</option>
+                    <option value="WPA2-Personal">WPA2-PSK</option>
+                    <option value="None">NONE</option>
+                </select>
+            </div>
+        </div>
+        <div id="wap_div" style="display: none;">
+            <div class="main_item">
+                <div class="main_item_name">加密模式</div>
+                <div class="main_item_content">
+                    <select id="EncryptionMode" name="data.EncryptionMode">
+                        <option value="TKIPandAES">TKIP+AES</option>
+                        <option value="TKIP">TKIP</option>
+                        <option value="AES">AES</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">无线网络密钥</div>
+                <div class="main_item_content">
+                    <div class="password_content password_content_wifi">
+                        <input type="password" maxlength="63" autocomplete="off" name="data.PreSharedKey"
+                            id="PreSharedKey">
+                        <div class="password_switch password_switch_unfocus"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="main_item" id="wlanword_tips" style="display: none;">
+                <div class="main_item_name"></div>
+                <div class="main_item_content" style="color: red;">密钥建议至少8位且包括数字、小写字母、大写字母、特殊符号4类中的至少3类</div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name"></div>
+                <div id="password_tips">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+    </form>
+    
+    <div class="main_header wlan_5g" style="display: none;">
+        <p class="main_header_title">5G 无线基本配置</p>
+        <p class="main_header_hint">说明：可设置5G无线的基本功能，包括启用/禁用无线连接、设置无线网络SSID以及无线安全配置指定加入无线网络是否需要网络密钥及密钥强度等基本功能</p>
+    </div>
+    <form id="wlan_basic_settings_5g" class="wlan_5g" style="display: none;">
+        <div class="main_item" id="WlanSsidindex_5g_div">
+            <div class="main_item_name">SSID索引</div>
+            <div class="main_item_content">
+                <select name="data.ssidIndex" id="ssid_index_5g">
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                </select>
+            </div>
+        </div>
+        <div class="main_item">
+            <div class="main_item_name">SSID使能</div>
+            <div class="main_item_content">
+                <input type="checkbox" id="Enable_5g" name="data.Enable">
+            </div>
+        </div>
+        <div class="main_item">
+            <div class="main_item_name">SSID</div>
+            <div class="main_item_content">
+                <input type="text" maxlength="32" placeholder="SSID" name="data.SSID" id="SSID_5g"
+                    class="input_text input_text_wifi">
+            </div>
+        </div>
+        <div class="main_item">
+            <div class="main_item_name">认证模式</div>
+            <div class="main_item_content">
+                <select id="ModeEnabled_5g" name="data.ModeEnabled">
+                    <option value="WPA-WPA2-Personal">WPA-PSK/WPA2-PSK</option>
+                    <option value="WPA-Personal">WPA-PSK</option>
+                    <option value="WPA2-Personal">WPA2-PSK</option>
+                    <option value="None">NONE</option>
+                </select>
+            </div>
+        </div>
+        <div id="wap_div_5g" style="display: none;">
+            <div class="main_item">
+                <div class="main_item_name">加密模式</div>
+                <div class="main_item_content">
+                    <select id="EncryptionMode_5g" name="data.EncryptionMode">
+                        <option value="TKIPandAES">TKIP+AES</option>
+                        <option value="TKIP">TKIP</option>
+                        <option value="AES">AES</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">无线网络密钥</div>
+                <div class="main_item_content">
+                    <div class="password_content password_content_wifi password_content_5g">
+                        <input type="password" maxlength="63" placeholder="PASSWORD" autocomplete="off"
+                            name="data.PreSharedKey" id="PreSharedKey_5g">
+                        <div class="password_switch password_switch_unfocus password_switch_5g"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="main_item" id="wlanword_tips_5g" style="display: none;">
+                <div class="main_item_name"></div>
+                <div class="main_item_content" style="color: red;">密钥建议至少8位且包括数字、小写字母、大写字母、特殊符号4类中的至少3类</div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name"></div>
+                <div id="password_tips_5g">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+        <div class="main_item" id="tips_div" style="display:none">
+            <div class="main_item_content" style="max-width:600px">
+                <p style="color:red; font-weight: bold" id="tips_content">双频合一已开启，5G 无线基本配置限制配置！</p>&nbsp;
+            </div>
+        </div>
+    </form>
+
+    <div class="main_save">
+        <input type="button" class="input_button" value="保存设置" id="apply" onclick="saveApply()">
+    </div>
+</body>
+
+</html>

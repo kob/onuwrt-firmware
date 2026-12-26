@@ -1,0 +1,14 @@
+config interface 'fileid'
+        option deviceinfo 'atos'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANIPConnection__0__DNSOverrideAllowed'
+		option flash_rw '0'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANPPPConnection__0__DNSOverrideAllowed'
+		option flash_rw '0'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__1__WANIPConnection__1__DNSOverrideAllowed'
+		option flash_rw '0'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANPPPConnection__1__DNSOverrideAllowed'
+		option flash_rw '0'

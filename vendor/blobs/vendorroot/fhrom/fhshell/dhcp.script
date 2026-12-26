@@ -1,0 +1,7 @@
+#!/bin/sh
+# Sample udhcpc dispatch script
+
+UDHCPD_SCRIPTS=/fhrom/fhshell
+
+#/bin/sh /etc/dhcp.$1
+/bin/sh $UDHCPD_SCRIPTS/dhcp.$1

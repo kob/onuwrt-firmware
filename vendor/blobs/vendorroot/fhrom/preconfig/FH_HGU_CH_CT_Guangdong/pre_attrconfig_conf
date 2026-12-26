@@ -1,0 +1,119 @@
+config interface 'fileid'
+        option deviceinfo 'atos'
+
+config param 'InternetGatewayDevice__Services__X_CT111COM_IPTV__STBMAC1'
+        option noti '3'
+
+config param 'InternetGatewayDevice__Services__X_CT111COM_IPTV__STBMAC2'
+        option noti '3'
+
+config param 'InternetGatewayDevice__Services__X_CT111COM_IPTV__STBMAC3'
+        option noti '3'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Password'
+    option key '1'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Name'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__URL'
+	option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__Username'
+	option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__Password'
+	option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformEnable'
+	option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformInterval'
+	option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformTime'
+	option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__ConnectionRequestUsername'
+	option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__ConnectionRequestPassword'
+	option key '1'
+	
+config param 'InternetGatewayDevice__LANDevice__1__WLANConfiguration__9__X_CT111COM_APModuleEnable'
+	option noti '2'
+
+config param 'InternetGatewayDevice__LANDevice__1__WLANConfiguration__0__X_CT111COM_APModuleEnable'
+	option noti '2'
+
+config param 'InternetGatewayDevice__LANDevice__1__WLANConfiguration__1__X_CT111COM_APModuleEnable'
+	option noti '2'
+
+config param 'InternetGatewayDevice__Services__VoiceService__1__VoiceProfile__1__X_CT111COM_ServerType'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANIPConnection__0__X_CT111COM_IPMode'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANPPPConnection__0__X_CT111COM_IPMode'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANIPConnection__0__ConnectionType'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANPPPConnection__0__ConnectionType'
+	option noti '2'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_MonitorCollector__Enable'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANPPPConnection__1__X_CT111COM_IPMode'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANPPPConnection__1__ConnectionType'
+	option noti '2'
+	
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANPPPConnection__0__ConnectionType'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANPPPConnection__0__X_CT111COM_IPMode'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANIPConnection__0__ConnectionType'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANIPConnection__0__X_CT111COM_IPMode'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANIPConnection__0__X_CT111COM_ServiceList'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__WANPPPConnection__0__X_CT111COM_ServiceList'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANPPPConnection__0__X_CT111COM_ServiceList'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANPPPConnection__1__X_CT111COM_ServiceList'
+	option noti '2'
+
+config param 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__WANIPConnection__0__X_CT111COM_ServiceList'
+	option noti '2'
+	
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__X_CT111COM_WANEponLinkConfig__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__0__X_CT111COM_WANGponLinkConfig__'
+        option hide '0'
+		
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__1__X_CT111COM_WANEponLinkConfig__'
+        option hide '0'
+		
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__1__X_CT111COM_WANGponLinkConfig__'
+        option hide '0'
+		
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__X_CT111COM_WANEponLinkConfig__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__WANDevice__1__WANConnectionDevice__2__X_CT111COM_WANGponLinkConfig__'
+        option hide '0'

@@ -1,0 +1,35 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/logView.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">查看日志</p>
+        <p class="main_header_hint">提示：您可以点击“查看日志”来查看系统记录。
+        </p>
+    </div>
+    <div class="main_item">
+        <div class="main_item_name"><b>日志启用状态</b></div>
+        <div class="main_item_content">
+            <span id="logSwitch"></span>
+        </div>
+    </div>
+    <div class="main_save">
+        <input type="button" class="input_button" onclick="showLog()" id="Restart_button" value="查看日志">
+        <input type="button" class="input_button" onclick="downLog()" id="down_button" value="下载日志" style="display:none">
+    </div>
+    <table id="logtable" style="display:none"></table>
+    <br /><br />
+</body>
+
+</html>

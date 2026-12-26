@@ -1,0 +1,4 @@
+#!/bin/sh
+# disabled: OpenWrt dnsmasq-owrt takes over DNS/DHCP (M2)
+echo "[stub] vendor dnsmasq disabled: $*" > /dev/kmsg 2>/dev/null
+exit 0

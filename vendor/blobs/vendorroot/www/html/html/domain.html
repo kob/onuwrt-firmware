@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+        document.write("<script src='..\/js\/domain.js?v="+Math.random()+"'><\/script>");
+    </script>
+    <script language='javascript'>
+        $(document).ready(function(){
+            //优化滚动条，无需改动
+            customScrollBar("html");
+        });
+    </script>
+</head>
+<body class='main_config_body'>
+    <form>
+        <label><b>家庭网络名称</b></label>
+        <br><br> 
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <th width="10%">编号</th>
+                    <th width="20%">客户端</th>
+                    <th width="30%">IP地址</th>
+                    <th width="30%">MAC地址</th>
+                    <th width="10%">设备类型</th>
+                </tr>
+            </tbody>
+            <tbody id='lan_host'>
+            </tbody>
+        </table>
+    </form>
+        
+</body>
+</html>

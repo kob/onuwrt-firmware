@@ -1,0 +1,35 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/Qoe.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_item">
+        <div style="float:left;" class="trad">Qoe服务器域名:</div>
+        <div style="float:left;" id="Intelligent_url"></div>
+    </div>
+    <div class="main_item">
+        <div style="float:left;" class="trad">Qoe插件功能</div>
+        <div style="float:left;display:none" class="trad" id="open">开启</div>
+        <div style="float:left;display:none" class="trad" id="close">关闭</div>
+    </div>
+
+    <div id="Closediv" style="display:none">
+        <div class="main_item">
+            <div class="trad">点击“关闭”按钮，可关闭智能诊断系统上传状态信息功能。</div>
+        </div>
+        <div class="main_item">
+            <div><input type="button" value="关闭" onClick="saveApply()" name="save_button"></input></div>
+        </div>
+    </div>
+</body>
+
+</html>

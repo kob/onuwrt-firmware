@@ -229,8 +229,6 @@ def info(items, vals):
     print("Enabled packages  : %s" % ", ".join(k[8:] for k, v in vals.items() if k.startswith("PACKAGE_") and v))
     print("PON variant       : %s" % next((k for k, v in vals.items() if k.startswith("PON_VARIANT_") and v), "?"))
     print("Root symlinks     : %s" % ("on" if vals.get("L3_ROOT_SYMLINKS") else "off"))
-    print("Patches           : base-rootfs=%s vendorroot=%s" % tuple(
-        "y" if vals.get(k) else "n" for k in ("PATCH_BASE_ROOTFS", "PATCH_VENDORROOT")))
     print("Live target       : %s" % vals.get("LIVE_HOST"))
 
 

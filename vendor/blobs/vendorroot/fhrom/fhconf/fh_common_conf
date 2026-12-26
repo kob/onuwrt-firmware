@@ -1,0 +1,703 @@
+# Automatically generated file; DO NOT EDIT.
+
+# adaptmgr
+ADAPTMGR_LIB_PATH_LIBFHDEV="/lib/libinformgetdata.so"
+
+# app_filter_mgr
+APP_FILTER_MGR_BIN_PATH_APP_FILTER_MGR="/fhrom/bin/app_filter_mgr"
+
+# app_route_mgr
+APP_ROUTE_MGR_BIN_PATH_APP_ROUTE_MGR="/fhrom/bin/app_route_mgr"
+
+# arping
+ARPING_BIN_PATH_ARPING="/fhrom/bin/arping"
+ARPING_ARP_PATH_STOP_NOTIFY="/fhrom/fhshell/arping_notify_servicemgr.sh"
+ARPING_BIN_PATH_NDING="/fhrom/bin/nding"
+
+# attr
+ATTR_BIN_PATH_ATTR="/fhrom/bin/attr"
+
+# basefile
+BASEFILE_BACKCONF_PATH="/fhrom/fhconf/"
+BASEFILE_FHCONF_PATH="/fhconf/"
+BASEFILE_PRECONF_PATH="/fhdata/"
+BASEFILE_ETC_PATH="/etc"
+
+# brctl
+BRCTL_BIN_PATH_BRCTL="/fhrom/bin/brctl"
+
+# busybox
+
+# cfg_cmd
+CFG_CMD_BIN_PATH_CFGCMD="/fhrom/bin/cfg_cmd"
+
+# cfg_tool
+CFG_TOOL_BIN_PATH_CFGTOOL="/fhrom/bin/cfg_tool"
+
+# cfgcmp
+CFGCMP_LIB_PATH_CFGCMP="/fhrom/lib/libcfgcmp.so"
+
+# cfgmgr
+CFGMGR_BIN_PATH_CFGMGR="/fhrom/bin/cfgmgr"
+CFGMGR_BIN_PATH_CFGMGR_INIT="/fhrom/bin/cfgmgr.init"
+CFGMGR_FHSHELL_PATH_SU_TOOL_START="/fhrom/fhshell/su_tool_start.sh"
+CFGMGR_FHSHELL_PATH_DEBUG_CMI_TR069="/fhrom/fhshell/fh_debug_tr069.sh"
+CFGMGR_FHSHELL_PATH_LOCK_CHECK="/fhrom/fhshell/fh_atos_cmi_lock_check.sh"
+CFGMGR_CONF_PATH_CFGMGR_RESTORE_FLAG="/fhconf/cfgmgr_restore_flag_conf"
+CFGMGR_CONF_PATH_USRCONFIG_DL="/fhconf/usrconfig_dl_conf"
+CFGMGR_CONF_PATH_USRCONFIG_DL_FLAG="/fhconf/usrconfig_dl_flag"
+CFGMGR_CONF_PATH_USRCONFIG_CONF_CRC="/fhconf/usrconfig_conf_crc"
+CFGMGR_CONF_PATH_USRCONFIG_CONF_BAK="/fhconf/usrconfig_conf_bak"
+CFGMGR_CONF_PATH_USRCONFIG_CONF_WO="/fhconf/usrconfig_conf_wo"
+CFGMGR_CONF_PATH_USRCONFIG_RECOVER="/var/usrconfig_recover_conf"
+CFGMGR_CONF_PATH_USRCONFIG_RECOVER_FLAG="/var/usrconfig_recover_flag"
+
+# check_rootkit
+
+# cli
+CLI_LIB_PATH_LIBCLI_CLI="/fhrom/lib/libcli_cli.so"
+CLI_BIN_PATH_LOAD_CLI="/fhrom/bin/load_cli"
+CLI_LIB_PATH_LIBCLI_ADAPTATION_LAYER="/fhrom/lib/libcli_adaptation_layer.so"
+CLI_BIN_PATH_FH_PRINTF_REDIRECT="/fhrom/bin/fh_printf_redirect"
+CLI_SH_PATH_FH_PRINTF_REDIRECT="/fhrom/fhshell/fh_printf_redirect.sh"
+
+# cloud_jrpc
+CLOUD_JRPC_BIN_PATH_CLOUD_JRPC="/fhrom/bin/cloud_jrpc"
+CLOUD_JRPC_LIB_PATH_LIBEV4="/fhrom/lib/libev.so.4"
+CLOUD_JRPC_LIB_PATH_LIBEV="/fhrom/libev.so.4"
+CLOUD_JRPC_LIB_PATH_LIBJSONRPC0="/fhrom/lib/libjsonrpcc.so.0"
+CLOUD_JRPC_LIB_PATH_LIBJSONRPC="/fhrom/libjsonrpcc.so.0"
+
+# content_safe
+CONTENT_SAFE_LIB_PATH_FH_XT_WEBSTR_KO="/fhrom/lib/xt_webstr.ko"
+
+# ct_customize
+CT_CUSTOMIZE_LIB_PATH_ROUTERSDK="/fhrom/lib/libRouterSdk.so"
+CT_CUSTOMIZE_LIB_PATH_SECATSDK="/fhrom/lib/libsecatapi.so"
+CT_CUSTOMIZE_LIB_PATH_DXAPSDK="/fhrom/lib/libdxapsdk.so"
+CT_CUSTOMIZE_LIB_PATH_SECATSDK="/fhrom/lib/libsecatapi.so"
+CT_CUSTOMIZE_BIN_PATH_SC_CUBE_SER_CHECK="/fhrom/fhshell/server_check.sh"
+CT_CUSTOMIZE_BIN_PATH_SC_CUBE_INIT="/fhrom/fhshell/sc_cube_init.sh"
+CT_CUSTOMIZE_BIN_PATH_FH_AP_SH_INIT="/fhrom/fhshell/fh_ap_init.sh"
+
+# cwmp
+CWMP_BIN_PATH_CWMP="/fhrom/bin/cwmp"
+
+# dataconfig
+DATACONFIG_CONF_PATH_PARAMXML="/fhrom/fhconf/param.pdt.enc"
+DATACONFIG_CONF_PATH_ATTRCONFIG="/fhconf/attrconfig_conf"
+DATACONFIG_CONF_PATH_USRCONFIG="/fhconf/usrconfig_conf"
+DATACONFIG_CONF_PATH_STATUS_VERSION_FLAG="/fhrom/fhconf/status_version_flag"
+DATACONFIG_CONF_PATH_UCI_CFG_LIST="/fhrom/fhconf/uci_cfg_list.json"
+DATACONFIG_CONF_PATH_FIJSONCONFIG="/fhrom/fhconf/fi_json.config"
+DATACONFIG_CONF_PATH_FIJSONCONFIG_V2="/fhrom/fhconf/fi_json_v2.config"
+
+# dbus
+DBUS_LIB_PATH_FFI="/fhrom/lib/libffi.so.6.0.1"
+DBUS_LIB_PATH_EXPAT="/fhrom/lib/libexpat.so.1.6.0"
+DBUS_LIB_PATH_INTL="/fhrom/lib/libintl.so.8.1.4"
+DBUS_GLIB_2_PATH="/usr/lib/glib-2.0"
+DBUS_LIB_PATH_GIO="/usr/lib/glib-2.0/libgio-2.0.so.0.5600.1"
+DBUS_LIB_PATH_GLB="/usr/lib/glib-2.0/libglib-2.0.so.0.5600.1"
+DBUS_LIB_PATH_GMODULE="/usr/lib/glib-2.0/libgmodule-2.0.so.0.5600.1"
+DBUS_LIB_PATH_GOBJECT="/usr/lib/glib-2.0/libgobject-2.0.so.0.5600.1"
+DBUS_LIB_PATH_GTHREAD="/usr/lib/glib-2.0/libgthread-2.0.so.0.5600.1"
+DBUS_BIN_PATH_GDBUS="/usr/bin/gdbus"
+DBUS_USR_ETC_PATH="/usr/etc"
+DBUS_USR_ETC_DBUS_1_PATH="/usr/etc/dbus-1"
+DBUS_LIB_PATH_DBUS_TWO="/usr/lib/libdbus-1.so.3.14.14"
+DBUS_LIB_PATH_DBUS_ONE="/libdbus-1.so.3.14.14"
+DBUS_LIB_PATH_DBUS="/libdbus-1.so.3.14.14"
+DBUS_BIN_PATH_DBUS_DAEMON="/usr/sbin/dbus-daemon"
+DBUS_BIN_PATH_DBUS_UUIDGEN="/usr/bin/dbus-uuidgen"
+DBUS_BIN_PATH_DBUS_MONITOR="/usr/bin/dbus-monitor"
+DBUS_BIN_PATH_DBUS_SEND="/usr/bin/dbus-send"
+DBUS_BIN_PATH_DBUS_CLEANUP_SOCKETS="/usr/bin/dbus-cleanup-sockets"
+DBUS_BIN_PATH_DBUS_LAUNCH="/usr/bin/dbus-launch"
+DBUS_BIN_PATH_DBUS_SYSTEM_CONF="/usr/etc/dbus-1/system.conf"
+
+# ddns
+DDNS_BIN_PATH_PHDDNS="/fhrom/bin/phddns"
+DDNS_BIN_PATH_DDNSD="/fhrom/bin/ddnsd"
+DDNS_SHELL_PATH_DDNSD_ALARM="/fhrom/fhshell/ddnsd_alarm.sh"
+DDNS_BIN_PATH_INADYN="/fhrom/bin/inadyn"
+DDNS_BIN_PATH_EZ_IPUPDATE="/fhrom/bin/ez-ipupdate"
+
+# devmgr
+DEVMGR_USB_MOUNT_POINT="/mnt/usb/"
+
+# dhcpc
+DHCPC_BIN_PATH_UDHCPC="/fhrom/bin/udhcpc"
+DHCPC_DHCPC_SHELL_PATH_START="/fhrom/fhshell/udhcpc-start"
+DHCPC_DHCPC_SHELL_PATH_SCRIPT="/fhrom/fhshell/dhcp.script"
+DHCPC_DHCPC_SHELL_PATH_RENEW="/fhrom/fhshell/dhcp.renew"
+DHCPC_DHCPC_SHELL_PATH_BOUND="/fhrom/fhshell/dhcp.bound"
+DHCPC_DHCPC_SHELL_PATH_RENEW2="/fhrom/fhshell/dhcpc.renew"
+
+# dhcpd
+DHCPD_BIN_PATH_UDHCPD="/fhrom/bin/udhcpd"
+DHCPD_BIN_PATH_DUMPLEASES="/fhrom/bin/dumpleases"
+DHCPD_CONF_PATH_UDHCP_LIMIT="/fhrom/fhconf/udhcp_limit.conf"
+DHCPD_CONF_PATH_UDHCPD_CONFIG_FILENAME="/var/run/udhcpd.conf"
+DHCPD_CONF_PATH_UDHCPD_LEASE_FILENAME="/var/run/udhcpd.lease"
+DHCPD_CONF_PATH_UDHCPD_PID_FILENAME="/var/run/udhcpd.pid"
+DHCPD_CONF_PATH_UDHCPD_LAN_WIFI_CONF="/fhrom/fhconf/udhcpd_lan_wifi.conf"
+DHCPD_CONF_PATH_UDHCPD_LAN="/fhrom/fhconf/udhcpd_lan.conf"
+
+# dhcpv6
+DHCPV6_BIN_PATH_DHCP6C="/fhrom/bin/dhcp6c"
+DHCPV6_BIN_PATH_DHCP6S="/fhrom/bin/dhcp6s"
+DHCPV6_CONF_PATH_DHCP6S="/fhrom/fhconf/dhcp6s.conf"
+DHCPV6_CONF_PATH_DHCP6C_NA="/fhrom/fhconf/dhcp6c_na.conf"
+DHCPV6_CONF_PATH_DHCP6C_NAAFTR="/fhrom/fhconf/dhcp6c_naaftr.conf"
+DHCPV6_CONF_PATH_DHCP6C_NAPD="/fhrom/fhconf/dhcp6c_napd.conf"
+DHCPV6_CONF_PATH_DHCP6C_NAPDAFTR="/fhrom/fhconf/dhcp6c_napdaftr.conf"
+DHCPV6_CONF_PATH_DHCP6C_PD="/fhrom/fhconf/dhcp6c_pd.conf"
+DHCPV6_CONF_PATH_DHCP6C_PDAFTR="/fhrom/fhconf/dhcp6c_pdaftr.conf"
+DHCPV6_CONF_PATH_DHCP6C_STATELESS="/fhrom/fhconf/dhcp6c_stateless.conf"
+DHCPV6_SHELL_PATH_DHCP6C_SET_DNS="/fhrom/fhshell/set_dns_conf.sh"
+DHCPV6_SHELL_PATH_DHCP6C_SET_RADVD="/fhrom/fhshell/set_radvd_conf.sh"
+DHCPV6_SHELL_PATH_DHCP6C_SEND_MSG="/fhrom/fhshell/dhcp6c_msg_send.sh"
+DHCPV6_SHELL_PATH_DHCP6C_SEND_SIMULATE_MSG="/fhrom/fhshell/dhcp6c_simulate_msg_send.sh"
+DHCPV6_SHELL_PATH_DHCP6C_START_EMU="/fhrom/fhshell/dhcp6c_start"
+
+# dns
+DNS_BIN_PATH_DNSMASQ="/fhrom/bin/dnsmasq"
+DNS_SHELL_PATH_DNSMASQ="/fhrom/fhshell/dnsmasq.sh"
+DNS_CONF_PATH_DNSMASQ="/var/dnsmasq.conf"
+
+# dosfstools
+
+# dslite
+DSLITE_BIN_PATH_4IN6TUNNEL="/fhrom/bin/4in6Tunnel"
+
+# ebtables
+EBTABLES_LIB_PATH_EBT_FTOS="/fhrom/lib/libebt_ftos.so"
+EBTABLES_LIB_PATH_EBT_IP="/fhrom/lib/libebt_ip.so"
+EBTABLES_LIB_PATH_EBT_IP6="/fhrom/lib/libebt_ip6.so"
+EBTABLES_LIB_PATH_EBT_MARK="/fhrom/lib/libebt_mark.so"
+EBTABLES_LIB_PATH_EBT_MARK_M="/fhrom/lib/libebt_mark_m.so"
+EBTABLES_LIB_PATH_EBT_VLAN="/fhrom/lib/libebt_vlan.so"
+EBTABLES_LIB_PATH_EBT_BROUTE="/fhrom/lib/libebtable_broute.so"
+EBTABLES_LIB_PATH_EBT_FILTER="/fhrom/lib/libebtable_filter.so"
+EBTABLES_LIB_PATH_EBT_NAT="/fhrom/lib/libebtable_nat.so"
+EBTABLES_LIB_PATH_EBTTC="/fhrom/lib/libebtc.so"
+EBTABLES_LIB_PATH_LIBEBT_NAT="/fhrom/lib/libebt_nat.so"
+EBTABLES_LIB_PATH_EBT_REDIRECT="/fhrom/lib/libebt_redirect.so"
+EBTABLES_LIB_PATH_EBT_STANDRARD="/fhrom/lib/libebt_standard.so"
+EBTABLES_LIB_PATH_EBT_LOG="/fhrom/lib/libebt_log.so"
+EBTABLES_LIB_PATH_EBT_PKTTYPE="/fhrom/lib/libebt_pkttype.so"
+EBTABLES_LIB_PATH_EBT_ULOG="/fhrom/lib/libebt_ulog.so"
+EBTABLES_LIB_PATH_EBT_NFLOG="/fhrom/lib/libebt_nflog.so"
+EBTABLES_LIB_PATH_EBT_STRING="/fhrom/lib/libebt_string.so"
+EBTABLES_LIB_PATH_EBT_ARP="/fhrom/lib/libebt_arp.so"
+EBTABLES_LIB_PATH_EBT_LIMIT="/fhrom/lib/libebt_limit.so"
+EBTABLES_LIB_PATH_EBT_802_3="/fhrom/lib/libebt_802_3.so"
+EBTABLES_LIB_PATH_EBT_TC="/fhrom/lib/libebt_tc.so"
+EBTABLES_LIB_PATH_EBT_AMONG="/fhrom/lib/libebt_among.so"
+EBTABLES_LIB_PATH_EBT_STP="/fhrom/lib/libebt_stp.so"
+EBTABLES_LIB_PATH_EBT_ARPREPLY="/fhrom/lib/libebt_arpreply.so"
+EBTABLES_LIB_PATH_EBT_SKBVLAN="/fhrom/lib/libebt_skbvlan.so"
+EBTABLES_LIB_PATH_EBT_SKIPLOG="/fhrom/lib/libebt_skiplog.so"
+EBTABLES_LIB_PATH_EBT_TIME="/fhrom/lib/libebt_time.so"
+EBTABLES_LIB_PATH_EBT_BLOG="/fhrom/lib/libebt_blog.so"
+EBTABLES_LIB_PATH_EBT_IP6_EXTEND="/fhrom/lib/libebt_ip6_extend.so"
+EBTABLES_LIB_PATH_EBT_IP_EXTEND="/fhrom/lib/libebt_ip_extend.so"
+EBTABLES_LIB_PATH_EBT_QOS_MAP="/fhrom/lib/libebt_qos_map.so"
+EBTABLES_LIB_PATH_EBT_REJECT="/fhrom/lib/libebt_reject.so"
+EBTABLES_LIB_PATH_EBT_U32="/fhrom/lib/libebt_u32.so"
+EBTABLES_LIB_PATH_EBT_WMM_MARK="/fhrom/lib/libebt_wmm_mark.so"
+EBTABLES_BIN_PATH_EBT="/fhrom/bin/ebtables"
+EBTABLES_BIN_PATH_ETHERTYPES="/etc/ethertypes"
+
+# eventmgr
+EVENTMGR_BIN_PATH_EVENTMGR="/fhrom/bin/eventmgr"
+
+# fh_easymesh
+FH_EASYMESH_LIB_PATH_LIBMAPADAPT="/fhrom/lib/libmapadapt.so"
+FH_EASYMESH_LIB_PATH_LIBMAPBCMADAPT="/fhrom/lib/libmapbcmadapt.so"
+FH_EASYMESH_LIB_PATH_LIBMAPMTKADAPT="/fhrom/lib/libmapmtkadapt.so"
+FH_EASYMESH_LIB_PATH_LIBMAPHISIADAPT="/fhrom/lib/libmaphisiadapt.so"
+FH_EASYMESH_LIB_PATH_LIBMAPFHWDADAPT="/fhrom/lib/libmapfhwdadapt.so"
+FH_EASYMESH_LIB_PATH_LIBMAPIEEE1905="/fhrom/lib/libmapieee1905.so"
+FH_EASYMESH_LIB_PATH_LIBMAPI5API="/fhrom/lib/libmapi5api.so"
+FH_EASYMESH_LIB_PATH_LIBCOMSHARED="/fhrom/lib/libcomshared.so"
+FH_EASYMESH_LIB_PATH_LIBMAPSHARED="/fhrom/lib/libmapshared.so"
+FH_EASYMESH_LIB_PATH_LIBMAPDEPEND="/fhrom/lib/libmapdepend.so"
+FH_EASYMESH_LIB_PATH_LIBFHMAP="/fhrom/lib/libfhmap.so"
+FH_EASYMESH_BIN_PATH_MAPCLI="/fhrom/bin/map_cli"
+FH_EASYMESH_BIN_PATH_MAPMASTER="/fhrom/bin/map_master"
+FH_EASYMESH_BIN_PATH_MAPSLAVE="/fhrom/bin/map_slave"
+FH_EASYMESH_BIN_PATH_I5_CTL="/fhrom/bin/i5_ctl"
+FH_EASYMESH_BIN_PATH_TOPO_INFO="/fhrom/bin/topo_info"
+FH_EASYMESH_BIN_PATH_MTK_CLI="/fhrom/bin/mtk_cli"
+FH_EASYMESH_LIB_PATH_LIBASAN="/fhrom/lib/libasan.so"
+FH_EASYMESH_LIB_PATH_LIBASAN100="/fhrom/lib/libasan.so.1.0.0"
+FH_EASYMESH_LIB_PATH_LIBASAN1="/fhrom/lib/libasan.so.1"
+FH_EASYMESH_LIB_PATH_LIBASAN200="/fhrom/lib/libasan.so.2.0.0"
+FH_EASYMESH_LIB_PATH_LIBASAN2="/fhrom/lib/libasan.so.2"
+FH_EASYMESH_LIB_PATH_LIBASAN500="/fhrom/lib/libasan.so.5.0.0"
+FH_EASYMESH_LIB_PATH_LIBASAN5="/fhrom/lib/libasan.so.5"
+FH_EASYMESH_LIB_PATH_LIBASAN600="/fhrom/lib/libasan.so.6.0.0"
+FH_EASYMESH_LIB_PATH_LIBASAN6="/fhrom/lib/libasan.so.6"
+
+# fh_speedtest
+FH_SPEEDTEST_BIN_PATH_BINFH_FILE_TRANSFER="/fhrom/bin/file_transfer"
+FH_SPEEDTEST_BIN_PATH_BINFH_HTTPGET="/fhrom/bin/httpget"
+
+# fh_vpn_demand
+FH_VPN_DEMAND_LIB_PATH_FH_VPN_DEMAND="/fhrom/lib/fh_vpn_demand.ko"
+
+# fh_yunwei
+FH_YUNWEI_BIN_PATH_MPA="/fhrom/bin/mpa"
+
+# fhoam
+FHOAM_BIN_PATH_FHOAM="/fhrom/bin/fhoam"
+
+# fhomci
+FHOMCI_LIB_PATH_OMCI_CLI="/fhrom/lib/libomci_cli.so"
+FHOMCI_BIN_PATH_OMCI_LOAD="/fhrom/bin/fhomci"
+FHOMCI_CONFIG_FILE_PATH="/fhrom/fhconf/omci.conf"
+
+# fhshell
+FHSHELL_CONF_PATH_REBOOT="/fhrom/fhshell/reboot"
+FHSHELL_PROCESS_ABNORMAL_SCRIPT="/fhrom/fhshell/gdecms_process_abnormal.sh"
+FHSHELL_PROCESS_MONITOR_SCRIPT="/fhrom/fhshell/gdecms_process_monitor.sh"
+FHSHELL_SYS_MONITOR_SCRIPT="/fhrom/fhshell/gdecms_sys_monitor.sh"
+FHSHELL_MEM_CTRL_SCRIPT="/fhrom/fhshell/gdecms_mem.sh"
+FHSHELL_WIFI_GUEST_SCRIPT="/fhrom/fhshell/wifiguest.sh"
+FHSHELL_AVALANCHE_SCRIPT="/fhrom/fhshell/avalanche.sh"
+FHSHELL_SET_RESULT_SCRIPT="/fhrom/fhshell/setresultto1.sh"
+FHSHELL_PROCESS_CHECK_SCRIPT="/fhrom/fhshell/process_check.sh"
+FHSHELL_CROND_START_SCRIPT="/fhrom/fhshell/crond_start.sh"
+FHSHELL_MAC_REPORT_SCRIPT="/fhrom/fhshell/macreport.sh"
+FHSHELL_UNIPON_PATCH_PRE="/fhrom/fhshell/unipon_patch_pre.sh"
+FHSHELL_PROCESS_PLUGS_OPR="/fhrom/fhshell/province_plugs.sh"
+FHSHELL_PROCESS_MPA_COMMON="/fhrom/fhshell/mpa_common_init.sh"
+FHSHELL_PROCESS_QOE="/fhrom/fhshell/qoe_start.sh"
+FHSHELL_FACTORY_RESTORE_SCRIPT="/fhrom/fhshell/factory_restore.sh"
+FHSHELL_PROVINCE_LINK_SCRIPT="/fhrom/fhshell/province_link.sh"
+
+# fhspeedtest
+FHSPEEDTEST_LIB_PATH_LIBFHSPEEDTEST="/fhrom/lib/libfhspeedtest.so"
+FHSPEEDTEST_LIB_PATH_FHDRV_NET_SPEED="/fhrom/lib/fhdrv_net_speed.ko"
+
+# ftp
+FTP_BIN_PATH_VSFTPD="/fhrom/bin/vsftpd"
+FTP_CONF_PATH_VSFTPD="/fhrom/fhconf/vsftpd.conf"
+
+# gdecms
+GDECMS_BIN_PATH_GDECMS="/fhrom/bin/gdecms"
+GDECMS_BIN_PATH_SAF="/usr/sbin/saf"
+GDECMS_BIN_PATH_DBUS_CHECK="/fhrom/bin/dbuscheck"
+GDECMS_BIN_PATH_DAEMON_EX_INIT="/fhrom/fhshell/daemon.sh"
+GDECMS_BIN_PATH_SAF_INIT="/fhrom/fhshell/safinit.sh"
+GDECMS_BIN_PATH_PLUGIN_INIT="/fhrom/fhshell/plugin.sh"
+GDECMS_BIN_PATH_CTC_PLUGIN_INIT="/fhrom/fhshell/ctc_plugin.sh"
+GDECMS_BIN_PATH_SDN_START="/fhrom/fhshell/sdn_system_start.sh"
+GDECMS_BIN_PATH_SDN_STOP="/fhrom/fhshell/sdn_system_stop.sh"
+GDECMS_BIN_PATH_IMPORT_DEFAULT_CONF="/fhrom/fhshell/import_default_conf.sh"
+GDECMS_BIN_PATH_DEFAULT_FLOWS="/fhrom/fhshell/default_flows_conf.sh"
+GDECMS_CONF_PATH="/fhconf/gdecms/"
+GDECMS_VAR_PATH_LEDSTATUS_CONF="/var/ledstatus_conf"
+
+# igmp
+IGMP_BIN_PATH_UDPXY="/fhrom/bin/udpxy"
+IGMP_LIB_PATH_FHDRV_KERNEL_UDPXY="/fhrom/lib/kernel_udpxy.ko"
+IGMP_BIN_PATH_STBCHECK="/fhrom/bin/stbcheck"
+IGMP_BIN_PATH_CLOUD_SYNC="/fhrom/bin/cloud_sync"
+IGMP_BIN_PATH_IGMP="/fhrom/bin/onu_igmpv3"
+IGMP_SHELL_PATH_IGMP="/fhrom/fhshell/fh_debug_igmp.sh"
+
+# include
+INCLUDE_CONF_PATH_FH_COMMON_CONF="/fhrom/fhconf/fh_common_conf"
+
+# infra_driver_cbb
+INFRA_DRIVER_CBB_LIB_PATH_FHDRV_KDRV_BOARD="/fhrom/lib/fhdrv_kdrv_board.ko"
+INFRA_DRIVER_CBB_LIB_PATH_FHDRV_KDRV_BOARD_IMPL="/fhrom/lib/fhdrv_kdrv_board_impl.ko"
+INFRA_DRIVER_CBB_LIB_PATH_LIBFHDRV_KDRV_BOARD="/fhrom/lib/libfhdrv_kdrv_board.so"
+INFRA_DRIVER_CBB_LIB_PATH_LIBFHDRV_KDRV_BOARD_IMPL="/fhrom/lib/libfhdrv_kdrv_board_impl.so"
+INFRA_DRIVER_CBB_BIN_PATH_KDRV_DEBUG="/fhrom/bin/kdrv_debug"
+INFRA_DRIVER_CBB_SHELL_PATH_FHDRV_KDRV_BOARD_IMPL_LOAD="/fhrom/fhshell/fhdrv_kdrv_board_impl_load.sh"
+INFRA_DRIVER_CBB_SHELL_PATH_FHDRV_KDRV_BOARD_LOAD="/fhrom/fhshell/fhdrv_kdrv_board_load.sh"
+INFRA_DRIVER_CBB_BIN_PATH_I2C_DEBUG="/fhrom/bin/i2c_debug"
+INFRA_DRIVER_CBB_BIN_PATH_WTD_DEBUG="/fhrom/bin/watchdog"
+INFRA_DRIVER_CBB_LIB_PATH_CLI_IMPL_DEBUG="/fhrom/lib/libfhdrv_kdrv_cli_impl.so"
+INFRA_DRIVER_CBB_LIB_PATH_CLI_DEBUG="/fhrom/lib/libfhdrv_kdrv_cli.so"
+INFRA_DRIVER_CBB_BIN_PATH_I2C_DEBUG_UNION_BOSA="/fhrom/bin/i2c_debug_union_bosa"
+
+# ip
+IP_BIN_PATH_IP="/fhrom/bin/ip"
+
+# ipset
+
+# iptables
+IPTABLES_BIN_PATH_XTABLES="/fhrom/bin/xtables-legacy-multi"
+
+# json_c
+JSON_C_LIB_PATH_JSON="/fhrom/libjson-c.so.5.1.0"
+JSON_C_LIB_PATH_JSONC="/fhrom/lib/libjson-c.so.5.1.0"
+
+# kernel_driver
+KERNEL_DRIVER_LIB_PATH_FHDRV_KDRV_BOARD="/fhrom/lib/fhdrv_kdrv_board.ko"
+KERNEL_DRIVER_LIB_PATH_FHDRV_KDRV_BOARD_IMPL="/fhrom/lib/fhdrv_kdrv_board_impl.ko"
+KERNEL_DRIVER_LIB_PATH_LIBFHDRV_KDRV_BOARD="/fhrom/lib/libfhdrv_kdrv_board.so"
+KERNEL_DRIVER_LIB_PATH_LIBFHDRV_KDRV_BOARD_IMPL="/fhrom/lib/libfhdrv_kdrv_board_impl.so"
+KERNEL_DRIVER_BIN_PATH_KDRV_DEBUG="/fhrom/bin/kdrv_debug"
+KERNEL_DRIVER_SHELL_PATH_FHDRV_KDRV_BOARD_IMPL_LOAD="/fhrom/fhshell/fhdrv_kdrv_board_impl_load.sh"
+KERNEL_DRIVER_SHELL_PATH_FHDRV_KDRV_BOARD_LOAD="/fhrom/fhshell/fhdrv_kdrv_board_load.sh"
+KERNEL_DRIVER_BIN_PATH_I2C_DEBUG="/fhrom/bin/i2c_debug"
+KERNEL_DRIVER_LIB_PATH_CLI_IMPL_DEBUG="/fhrom/lib/libfhdrv_kdrv_cli_impl.so"
+KERNEL_DRIVER_LIB_PATH_CLI_DEBUG="/fhrom/lib/libfhdrv_kdrv_cli.so"
+KERNEL_DRIVER_BIN_PATH_I2C_DEBUG_UNION_BOSA="/fhrom/bin/i2c_debug_union_bosa"
+
+# keysys
+
+# lancc
+LANCC_BIN_PATH_LANCC="/fhrom/bin/lancc"
+
+# libcap_ng
+LIBCAP_NG_LIB_PATH_LIBCAP_NG="/fhrom/lib/libcap-ng.so.0.0.0"
+
+# libdevfunc
+LIBDEVFUNC_LIB_PATH_LIBFHDEV="/fhrom/lib/libfhdev.so"
+
+# libfhapi
+LIBFHAPI_LIB_PATH_LIBFHAPI="/fhrom/lib/libfhapi.so"
+
+# libfhapiadapter
+LIBFHAPIADAPTER_LIB_PATH_LIBFHAPIADAPTER="/fhrom/lib/libfhapiadapter.so"
+
+# libfhcfg
+LIBFHCFG_LIB_PATH_LIBFHCFG="/fhrom/lib/libfhcfg.so"
+
+# libfhfile
+LIBFHFILE_LIB_PATH_LIBFHFILE="/fhrom/lib/libfhfile.so"
+
+# libfhlancc
+
+# libfhlogapp
+LIBFHLOGAPP_LIB_PATH_LIBFHLOGAPP="/fhrom/lib/libfhlogapp.so"
+
+# libfhnoti
+LIBFHNOTI_LIB_PATH_LIBFHNOTI="/fhrom/lib/libfhnoti.so"
+
+# libfhresolv
+LIBFHRESOLV_LIB_PATH_FHRESOLV="/fhrom/lib/libfhresolv.so"
+
+# libfhtimer
+LIBFHTIMER_LIB_PATH_LIBFHTIMER="/fhrom/lib/libfhtimer.so"
+
+# libfhubus
+LIBFHUBUS_LIB_PATH_MSG_REMAIN="/fhrom/lib/libmsg_remain.so"
+LIBFHUBUS_LIB_PATH_ZBUS_UTIL="/fhrom/lib/libzbus_util.so"
+LIBFHUBUS_LIB_PATH_ZBUS_MDM="/fhrom/lib/libzbus_intf.so"
+LIBFHUBUS_LIB_PATH_UBUS_INTF="/fhrom/lib/libubus_intf.so"
+
+# libiconv
+LIBICONV_LIB_PATH_ICONV="/fhrom/lib/libiconv.so.2.4.0"
+
+# libnetfilter_conntrack
+
+# libnfnetlink
+
+# link_detection
+LINK_DETECTION_LIB_PATH_MULTI_UPLINK="/fhrom/lib/libmulti_uplink.so"
+LINK_DETECTION_BIN_PATH_LINK_DETECTION="/fhrom/bin/link_detection"
+
+# logmgr
+LOGMGR_BIN_PATH_LOGMGR="/fhrom/bin/logmgr"
+LOGMGR_LIB_PATH_LIBFHLOGMGR="/fhrom/lib/libfhlogmgr.so"
+LOGMGR_CONF_PATH_SYSLOG="/fhconf/message_syslog"
+
+# maxnetdpi
+MAXNETDPI_LIB_PATH_MAXNETDPI="/fhrom/lib/maxnetdpi.ko"
+
+# mpa_common
+MPA_COMMON_BIN_PATH_MPA_COMMON="/fhrom/bin/mpa_common"
+
+# netdriver
+NETDRIVER_LIB_PATH_LIBFHDRV_NET_API="/fhrom/lib/libfhdrv_net_api.so"
+NETDRIVER_LIB_PATH_LIBFHDRV_NET_CLI="/fhrom/lib/libfhdrv_net_cli.so"
+NETDRIVER_LIB_PATH_LIBFHSPEEDTEST="/fhrom/lib/libfhspeedtest.so"
+NETDRIVER_LIB_PATH_FHDRV_NET_SPEED="/fhrom/lib/fhdrv_net_speed.ko"
+NETDRIVER_LIB_PATH_FHDRV_NET_DEV="/fhrom/lib/fhdrv_net_dev.ko"
+NETDRIVER_LIB_PATH_FHDRV_NET_FORWARD="/fhrom/lib/fhdrv_net_forward.ko"
+NETDRIVER_LIB_PATH_FHDRV_NET_MTKADP="/fhrom/lib/fhdrv_net_mtkadp.ko"
+NETDRIVER_LIB_PATH_FHDRV_NET_ONDEMAND="/fhrom/lib/fhdrv_net_ondemand.ko"
+NETDRIVER_LIB_PATH_FHDRV_NET_USERLIMIT="/fhrom/lib/fhdrv_net_userlimit.ko"
+NETDRIVER_LIB_PATH_FHDRV_NET_FDB="/fhrom/lib/fhdrv_net_fdb.ko"
+NETDRIVER_LIB_PATH_FHDRV_NET_FLOW="/fhrom/lib/fhdrv_net_flow.ko"
+NETDRIVER_LIB_PATH_FHDRV_NET_DPI="/fhrom/lib/fhdrv_net_dpi.ko"
+NETDRIVER_LIB_PATH_FHDRV_NET_INIT="/fhrom/fhshell/fhdrv_net_init.sh"
+
+# ntp
+NTP_BIN_PATH_NTPDATE="/fhrom/bin/ntpdate"
+
+# omdiag
+OMDIAG_BIN_PATH_OMDIAG="/fhrom/bin/omdiag"
+
+# openssl
+OPENSSL_LIB_PATH_CRYPTO="/fhrom/lib/libcrypto.so.1.1"
+OPENSSL_LIB_PATH_SSL="/fhrom/lib/libssl.so.1.1"
+OPENSSL_BIN_PATH_OPENSSL="/fhrom/bin/openssl"
+
+# perform
+PERFORM_BIN_PATH_PERFORM="/fhrom/bin/perform"
+
+# peripheral
+PERIPHERAL_BIN_PATH_PERIPHERAL="/fhrom/bin/peripheral"
+PERIPHERAL_BIN_PATH_DEV_MGM_DEBUG="/fhrom/bin/dev_mgm_debug"
+PERIPHERAL_LIB_PATH_LIBI2C_INTERFACE="/fhrom/lib/libi2c_interface.so"
+PERIPHERAL_LIB_PATH_LIBLED_INTERFACE="/fhrom/lib/libled_interface.so"
+PERIPHERAL_LIB_PATH_LIBDEV_MGM_CLI="/fhrom/lib/libdev_mgm_cli.so"
+PERIPHERAL_CONF_PATH_CATV_CFG="/fhrom/fhconf/catv_cfg_conf"
+
+# ping
+PING_BIN_PATH_PINGDIAG="/fhrom/bin/pingdiag"
+PING_SHELL_PATH_WEBPINGDIAG="/fhrom/fhshell/web_pingdiag.sh"
+
+# pondriver
+PONDRIVER_LIB_PATH_LIBFHDRV_PON_API="/fhrom/lib/libfhdrv_pon_api.so"
+PONDRIVER_LIB_PATH_LIBFHDRV_PON_CLI="/fhrom/lib/libfhdrv_pon_cli.so"
+PONDRIVER_LIB_PATH_FHDRV_PON_DEV="/fhrom/lib/fhdrv_pon_dev.ko"
+PONDRIVER_LIB_PATH_FHDRV_PON_DRV="/fhrom/lib/fhdrv_pon_drv.ko"
+PONDRIVER_LIB_PATH_FHDRV_LAN_DRV="/fhrom/lib/fhdrv_lan_drv.ko"
+PONDRIVER_LIB_PATH_FHDRV_ETH_DRV="/fhrom/lib/fhdrv_eth_drv.ko"
+PONDRIVER_LIB_PATH_FHDRV_ETH_HOOK="/fhrom/lib/fhdrv_eth_hook.ko"
+PONDRIVER_LIB_PATH_FHDRV_PON_SERVICE="/fhrom/lib/fhdrv_pon_service.ko"
+PONDRIVER_LIB_PATH_FHDRV_PON_INIT="/fhrom/fhshell/fhdrv_pon_init.sh"
+
+# ponhw
+PONHW_LIB_PATH_PONHWAL="/fhrom/lib/libponhwal.so"
+PONHW_SHELL_PATH_PON="/fhrom/fhshell/start_pon_process.sh"
+
+# pppoe
+PPPOE_LIB_PATH_RP_PPPOE="/fhrom/lib/rp-pppoe.so"
+PPPOE_LIB_PATH_L2TP_PPPOE="/fhrom/lib/pppol2tp.so"
+PPPOE_LIB_PATH_PASSWORD_CRYPT="/fhrom/lib/passwordcrypt.so"
+PPPOE_BIN_PATH_PPPD="/fhrom/bin/pppd"
+PPPOE_SHELL_PATH_IPDOWN="/fhrom/fhshell/ip-down"
+PPPOE_SHELL_PATH_IPUP="/fhrom/fhshell/ip-up"
+PPPOE_SHELL_PATH_IPV6DOWN="/fhrom/fhshell/ipv6-down"
+PPPOE_SHELL_PATH_IPV6UP="/fhrom/fhshell/ipv6-up"
+PPPOE_SHELL_PATH_PPP_START="/fhrom/fhshell/pppoe-start"
+PPPOE_CONF_PATH_CHAP_SECRETS="/fhrom/fhconf/chap-secrets"
+PPPOE_CONF_PATH_PAP_SECRETS="/fhrom/fhconf/pap-secrets"
+PPPOE_CONF_PATH_OPTIONS="/fhrom/fhconf/options"
+
+# pppoeproxy
+PPPOEPROXY_BIN_PATH_PPPOE_PROXY="/fhrom/bin/pppoe-proxy"
+PPPOEPROXY_BIN_PATH_PPPOE_SERVER_OPTIONS="/fhrom/fhconf/pppoe-server-options"
+
+# pptp
+PPTP_BIN_PATH_PPTP="/fhrom/bin/pptp"
+PPTP_CONF_PATH_PPTP_PPPOPTIONS="/fhrom/fhconf/pppoptions.pptp"
+
+# precheck
+PRECHECK_BIN_PATH_PRECHECK="/fhrom/bin/precheck"
+PRECHECK_CONF_PATH_FAC_PROC_START_LIST="/fhrom/fhconf/precheck_prerepair_conf"
+
+# preconfig
+PRECONFIG_CONF_PATH_SYSINFO="/fhdata/sysinfo_conf"
+PRECONFIG_CONF_PATH_KEYWORD_SYSLOGD="/fhrom/fhconf/kw.conf"
+PRECONFIG_CONF_PATH_PRE_ATTRCONFIG="/fhdata/pre_attrconfig_conf"
+PRECONFIG_CONF_PATH_PRE_USRCONFIG="/fhdata/pre_usrconfig_conf"
+PRECONFIG_CONF_PATH_PRECONF_IMG="/fhrom/preconfig"
+PRECONFIG_CONF_PATH_BASE_INFO="/fhrom/fhconf/baseinfo_conf"
+PRECONFIG_CONF_PATH_DEVICE_INFO="/fhrom/fhconf/device_info"
+PRECONFIG_CONF_PATH_FAC_PROC_START_LIST="/fhrom/fhconf/fac_process_start_list"
+PRECONFIG_CONF_PATH_PROC_START_LIST="/fhrom/fhconf/process_start_list"
+PRECONFIG_CONF_PATH_PROC_MONITOR_LIST="/fhrom/fhconf/process_monitor_list"
+PRECONFIG_CONF_PATH_FHDATA_FACTORY_CONF="/fhdata/factory_conf"
+PRECONFIG_CONF_PATH_FHROM_FACTORY_CONF="/fhrom/fhconf/factory_conf"
+PRECONFIG_CONF_PATH_FACTORY_MODE_FLAG="/fhdata/factorymodeflag"
+PRECONFIG_CONF_PATH_PONINFO_CONF="/fhconf/poninfo"
+PRECONFIG_CONF_PATH_SOFTVERSION_TABLE="/fhrom/fhconf/softvtable/SoftwareVersionTable_conf"
+
+# preconfig_handler
+PRECONFIG_HANDLER_BIN_PATH_PRECONFIGHANDLER="/fhrom/bin/preconfig_handler"
+
+# protocolmgr
+PROTOCOLMGR_BIN_PATH_PROTOCOLMGR="/fhrom/bin/protocolmgr"
+PROTOCOLMGR_SHELL_PATH_WEBPINGDIAG="/fhrom/fhshell/web_pingdiag.sh"
+PROTOCOLMGR_SHELL_PATH_START_USHARE="/fhrom/fhshell/start_ushare.sh"
+
+# qoe
+QOE_BIN_PATH_QOE="/fhrom/bin/qoe"
+
+# radvd
+RADVD_BIN_PATH_RADVD="/fhrom/bin/radvd"
+RADVD_SHELL_PATH_START_RADVD="/fhrom/fhshell/radvd_run.sh"
+RADVD_SHELL_PATH_KEEP_SEND_RS="/fhrom/fhshell/keep_sending_rs.sh"
+RADVD_SHELL_PATH_KEEP_SEND_RS_EMULATE="/fhrom/fhshell/keep_sending_rs_emulate.sh"
+
+# rastatus
+RASTATUS_BIN_PATH_RASTATUS="/fhrom/bin/rastatus"
+RASTATUS_SHELL_PATH_START_RASTATUS="/fhrom/fhshell/rastatus.sh"
+RASTATUS_SHELL_PATH_START_RASTATUS_SIMULATE="/fhrom/fhshell/rastatus_simulate.sh"
+
+# samba
+SAMBA_BIN_PATH_SAMBA="/fhrom/bin/samba_multicall"
+SAMBA_CONF_PATH_SAMBA="/etc/smb.conf"
+SAMBA_LIB_PATH_SAMBARULES="/fhrom/fhshell/smbrules.sh"
+
+# secmgr_product
+SECMGR_PRODUCT_SHELL_DEBUG_FIREWALLD="/fhrom/fhshell/fh_debug_firewalld.sh"
+
+# securityfunc
+
+# su_tool
+SU_TOOL_LIB_PATH_LIBFHSUTOOL="/fhrom/lib/libfhsutool.so"
+SU_TOOL_BIN_PATH_SU_TOOL="/fhrom/bin/su_tool"
+SU_TOOL_CONF_PATH_STATUS_VER_FLAG="/fhconf/status_version_flag"
+
+# sysmgr
+SYSMGR_BIN_PATH_SYSMGR="/fhrom/bin/sysmgr"
+SYSMGR_LIB_PATH_FHSYSMGR="/fhrom/lib/libfhsysmgr.so"
+
+# sysproxy
+SYSPROXY_BIN_PATH_SYSPROXY="/fhrom/bin/sysproxy"
+
+# tcpdump
+TCPDUMP_BIN_PATH_TCPDUMP="/sbin/tcpdump"
+
+# telnet
+TELNET_BIN_PATH_TELNETD="/fhrom/bin/telnetd_multicall"
+TELNET_SHELL_PATH_START_TELNET="/fhrom/fhshell/telnet_process.sh"
+TELNET_SHELL_PATH_TELNET_PAUSE="/fhrom/fhshell/telnet_pause_60s.sh"
+
+# tr069
+TR069_BIN_PATH_TR069="/fhrom/bin/tr069"
+TR069_LIB_PATH_LIBDATAMODELADAPTER="/fhrom/lib/libdata_model_adapter.so"
+TR069_LIB_PATH_LIBTR069ADAPTER="/fhrom/lib/libtr069_adapter.so"
+TR069_CONF_PATH_TR069_FACTORY_RESET="/fhconf/factory_reset_conf"
+
+# traceroute
+TRACEROUTE_BIN_PATH_TRACEROUTE="/fhrom/bin/traceroute"
+TRACEROUTE_SHELL_PATH_TRACEROUTE="/fhrom/fhshell/web_traceroute.sh"
+
+# ubus
+UBUS_LIB_PATH_UBOX="/fhrom/lib/libubox.so"
+UBUS_LIB_PATH_UBUS="/fhrom/lib/libubus.so"
+UBUS_BIN_PATH_UBUSD="/fhrom/bin/ubusd"
+UBUS_BIN_PATH_UBUS="/fhrom/bin/ubus"
+UBUS_LIB_PATH_JSONSCRIPT="/fhrom/lib/libjson_script.so"
+
+# uci
+UCI_LIB_PATH_UCI="/fhrom/lib/libuci.so"
+UCI_BIN_PATH_UCI="/fhrom/bin/uci"
+
+# upgrade
+UPGRADE_LIB_PATH_LIBUPGRADE="/fhrom/lib/libLedState.so"
+UPGRADE_CONF_PATH_UPGRADE_CONFIG="/fhconf/u_config_conf"
+UPGRADE_INFO_PATH_UPGRADE_STATUS="/var/u_status_info"
+UPGRADE_BIN_PATH_PRECONFIG_HANDLER_IMG="/fhrom/bin/preconfig_handler_img"
+
+# upnp
+UPNP_BIN_PATH_UPNPD="/fhrom/bin/upnpd"
+UPNP_LIB_PATH_LIBIXML="/fhrom/lib/libixml.so"
+UPNP_LIB_PATH_LIBIXML2="/fhrom/libixml.so"
+UPNP_LIB_PATH_LIBTHREADUTIL="/fhrom/lib/libthreadutil.so"
+UPNP_LIB_PATH_LIBTHREADUTIL6="/fhrom/libthreadutil.so"
+UPNP_LIB_PATH_LIBUPNP="/fhrom/lib/libupnp.so"
+UPNP_LIB_PATH_LIBUPNP6="/fhrom/libupnp.so"
+UPNP_CONF_PATH_UPNPD="/fhrom/fhconf/upnpd.conf"
+UPNP_XML_PATH_GATEDESC="/fhrom/fhconf/linuxigd"
+UPNP_BIN_PATH_USHARE="/fhrom/bin/ushare"
+UPNP_LIB_PATH_LIBAVCODEC="/fhrom/lib/libavcodec.so"
+UPNP_LIB_PATH_LIBAVCODEC52="/fhrom/libavcodec.so"
+UPNP_LIB_PATH_LIBAVDEVICE="/fhrom/lib/libavdevice.so"
+UPNP_LIB_PATH_LIBAVFORMAT="/fhrom/lib/libavformat.so"
+UPNP_LIB_PATH_LIBAVFORMAT52="/fhrom/libavformat.so"
+UPNP_LIB_PATH_LIBAVUTIL="/fhrom/lib/libavutil.so"
+UPNP_LIB_PATH_LIBAVUTIL49="/fhrom/libavutil.so"
+UPNP_LIB_PATH_LIBDLNA="/fhrom/lib/libdlna.so"
+UPNP_LIB_PATH_LIBDLNA0="/fhrom/libdlna.so"
+UPNP_CONF_PATH_USHARE="/etc/ushare.conf"
+
+# voice
+VOICE_BIN_PATH_H248="/fhrom/bin/h248"
+VOICE_BIN_PATH_SIP="/fhrom/bin/sip"
+VOICE_SHELL_PATH_VOICE="/fhrom/fhshell/voice_init.sh"
+VOICE_SHELL_DEBUG_VOICE="/fhrom/fhshell/fh_debug_voice.sh"
+VOICE_CONF_PATH_DIGITMAP="/fhconf/voice_digitmap_conf"
+
+# voicedriver
+VOICEDRIVER_LIB_PATH_LIBDSP="/fhrom/lib/libvoicedriver.so"
+
+# wancc
+WANCC_VAR_WAN_INFO="/var/wan_info"
+WANCC_VAR_PORTBIND_INFO="/var/portbind_info"
+WANCC_VAR_WAN_NAME_INFO="/var/wanname_info"
+WANCC_VAR_WANCC_INIT_FINISH_FLAG="/var/wancc_finished"
+WANCC_CONF_IP_FORWARDLIST="/fhconf/IPForwardList_conf"
+WANCC_CONF_MAC_FORWARDLIST="/fhconf/MACForwardList_conf"
+WANCC_SHELL_IPFORWARD="/fhrom/fhshell/ipforward.sh"
+WANCC_SHELL_IPFORWARD_IPV6="/fhrom/fhshell/ipforwardv6.sh"
+WANCC_SHELL_POLICY_ROUTE_RULE_IPV6="/fhrom/fhshell/policy_bindv6.sh"
+WANCC_SHELL_POLICY_ROUTE_RULE="/fhrom/fhshell/policy_route.sh"
+WANCC_SHELL_STATIC_ROUTE="/fhrom/fhshell/route_setv4.sh"
+WANCC_SHELL_IPCALC="/fhrom/fhshell/ipcalc.sh"
+
+# wancc_product
+WANCC_PRODUCT_BIN_PATH_WANCC="/fhrom/bin/wancc"
+WANCC_PRODUCT_LIB_PATH_LIBDEV_WANCC_CLI="/fhrom/lib/libdev_wancc_cli.so"
+WANCC_PRODUCT_CONF_WAN_CLI_CONF="/fhrom/fhconf/wan_cli_conf"
+WANCC_PRODUCT_LAN_ADDRESS_ISOLATE_PATH="/fhrom/fhshell/lan_address_isolate.sh"
+
+# web
+WEB_LIB_PATH_LIBFHWEB="/fhrom/lib/libfhweb.so"
+WEB_START_WEB_SERVER_FILE="/fhrom/fhshell/start_webserver.sh"
+WEB_CONF_PATH_FHWEB="/fhconf/fiberweb_conf"
+
+# webcgi
+WEBCGI_BIN_PATH_WEBS="/fhrom/bin/webs"
+
+# webkey
+WEBKEY_LIB_PATH_WEBKEY="/fhrom/lib/libwebkey.so"
+
+# webserver
+WEBSERVER_BIN_PATH_NGINX="/fhrom/bin/nginx"
+WEBSERVER_BIN_PATH_APAWN="/fhrom/bin/spawn-fcgi"
+
+# wget
+WGET_BIN_PATH_WGET="/fhrom/bin/wget"
+WGET_WGET_SHELL_PATH_WEB_FTP="/fhrom/fhshell/web_ftp.sh"
+
+# wifiadapter
+WIFIADAPTER_LIB_PATH_LIB_WIFI_ADAPTER="/fhrom/lib/libwifiadapter.so"
+WIFIADAPTER_LIB_PATH_LIB_WIFI_CLI="/fhrom/lib/libwificli.so"
+WIFIADAPTER_KO_PATH_POWER_CTRL="/fhrom/lib/power_ctrl.ko"
+WIFIADAPTER_CONF_PATH_WIFI_LED_OP="/fhrom/fhshell/wifi_led_op.sh"
+WIFIADAPTER_CONF_PATH_DEBUG_WIFI="/fhrom/fhshell/fh_debug_wifi.sh"
+WIFIADAPTER_CONF_PATH_FAC_START_WIFI="/fhrom/fhshell/fac_start_wifi.sh"
+WIFIADAPTER_CONF_PATH_WIFI_INIT="/fhrom/fhshell/fhdrv_wifi_init.sh"
+WIFIADAPTER_KO_PATH_CLOSE_RF="/fhrom/lib/fh_hi_crf.ko"
+
+# wifiapi
+WIFIAPI_LIB_PATH_LIB_OAL_WIFI="/fhrom/lib/libwifi_oal.so"
+
+# wifimgr
+WIFIMGR_BIN_PATH_WIFIMGR="/fhrom/bin/wifimgr"
+WIFIMGR_LIB_PATH_LIB_WIFI="/fhrom/lib/libwifi.so"
+WIFIMGR_LIB_PATH_LIB_DM_WIFI="/fhrom/lib/libwifi_dm.so"
+WIFIMGR_LIB_PATH_KO_ROAMING_ACCEL="/fhrom/lib/fhdrv_roaming_accel.ko"
+WIFIMGR_LIB_PATH_KO_MAP_FILTER="/fhrom/lib/fhdrv_map_filter.ko"
+WIFIMGR_SHELL_PATH_START_WIFIMGR="/fhrom/fhshell/start_wifimgr.sh"
+WIFIMGR_BIN_PATH_WIFIDIAG="/fhrom/bin/wifidiag"
+WIFIMGR_BIN_PATH_WD_CLI="/fhrom/bin/wd_cli"
+WIFIMGR_LIB_PATH_LIB_DIAGSHARED="/fhrom/lib/libdiagshared.so"
+
+# wolfssl
+WOLFSSL_LIB_PATH_WOLFSSL="/fhrom/lib/libwolfssl.so.35.3.0"
+
+# xl2tp
+XL2TP_BIN_PATH_XL2TPD="/fhrom/bin/xl2tpd"
+XL2TP_BIN_PATH_XL2TPD_CONTROL="/fhrom/bin/xl2tpd-control"
+XL2TP_BIN_PATH_XL2TPD6="/fhrom/bin/xl2tpd6"
+XL2TP_BIN_PATH_XL2TPD6_CONTROL="/fhrom/bin/xl2tpd6-control"
+
+# zlib
+ZLIB_LIB_PATH_Z="/fhrom/lib/libz.so.1.2.8"
+

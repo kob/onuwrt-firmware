@@ -1,0 +1,1 @@
+/var/wts_bss_info_config.txt

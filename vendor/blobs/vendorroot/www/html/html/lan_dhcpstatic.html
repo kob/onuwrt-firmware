@@ -1,0 +1,60 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+            document.write("<script src='..\/js\/lan_dhcpstatic.js?v=" + Math.random() + "'><\/script>");
+        </script>
+    </head>
+
+    <body class='main_config_body'>
+        <div class="main_header">
+            <p class="main_header_title">静态地址绑定</p>
+        </div>
+
+        <form id="mac_filter_list_form">
+            <div id="add_div" style="display:none">
+                <div class="main_content">
+                    <div class="main_item">
+                        <div class="main_item_name">MAC地址</div>
+                        <div class="main_item_content">
+                            <input type="input" class="input_text" id="addmac_text" name="addmac_text"/>
+                        </div>
+                        <div class='main_item_error_hint_extra' id="addmac_text_error"></div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">IP</div>
+                        <div class="main_item_content">
+                            <input type="input" class="input_text" id="addip_text" name="addip_text"/>
+                        </div>
+                        <div class='main_item_error_hint_extra' id="addip_text_error"></div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="Enable"/>&nbsp;
+                        </div>
+                    </div>
+                </div>
+                <div class="main_save_top_0">
+                    <input type="button" class="input_button" value="添加" onclick="doAdd()"/>
+                </div>
+            </div>
+            <br /><br />
+            <table width="80%" style="margin:auto" cellspacing="0" cellpadding="3px" border="1px">
+                <tr>
+                    <td width="40%">MAC地址</td>
+                    <td width="40%">IP</td>
+                    <td width="10%">使能</td>
+                    <td width="10%">操作</td>
+                </tr>
+                <tbody id="dhcpstatic_list">
+                </tbody>
+            </table>
+        </form>
+    </body>
+</html>

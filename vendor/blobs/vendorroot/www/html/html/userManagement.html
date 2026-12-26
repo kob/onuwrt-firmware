@@ -1,0 +1,75 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/userManagement.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">用户管理</p>
+        <p class="main_header_hint">提示：当前页面可修改普通用户的密码。<br />
+            您可以通过管理员和普通用户来访问网关。<br />
+            管理员可以不受限制地浏览和修改网关配置；普通用户可以访问网关，浏览配置和统计表。<br />
+            注意：用户名和密码只能在16个字符以内,且不能包含空格。</p>
+    </div>
+    <form id="userManagementForm">
+        <div class="main_item">
+            <div class="main_item_name">账户</div>
+            <div class="main_item_content">
+                <select id="username">
+                    <option value="user">普通用户</option>
+                    <!-- <option value="admin">管理员</option> -->
+                </select>
+            </div>
+        </div>
+        <div class="main_item account" style="display:none">
+            <div class="main_item_name">原密码</div>
+            <div class="main_item_content">
+                <div class="password_content">
+                    <input type="password" maxlength="16" placeholder="old password" autocomplete="off" name="password"
+                        id="PdCfm_pd">
+                    <div class="password_switch password_switch_unfocus"></div>
+                </div>
+            </div>
+        </div>
+        <div class="main_item">
+            <div class="main_item_name">新密码</div>
+            <div class="main_item_content">
+                <div class="password_content">
+                    <input type="password" maxlength="16" placeholder="new password" autocomplete="off"
+                        name="newPassword" id="PdNew_pd">
+                    <div class="password_switch password_switch_unfocus"></div>
+                </div>
+            </div>
+        </div>
+        <div class="main_item">
+            <div class="main_item_name">确认密码</div>
+            <div class="main_item_content">
+                <div class="password_content">
+                    <input type="password" maxlength="16" placeholder="confirm password" autocomplete="off"
+                        name="confirmPassword" id="confirm_pd">
+                    <div class="password_switch password_switch_unfocus"></div>
+                </div>
+            </div>
+        </div>
+        <div class="main_item">
+            <div class="main_item_name"></div>
+            <div id="password_tips">
+                <span></span><span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="main_save">
+            <button class="input_button" id="apply" onclick="saveApply()">修改密码</button>
+        </div>
+    </form>
+</body>
+
+</html>

@@ -1,0 +1,1 @@
+0 0 * * * rm -rf /var/ITMS_register /var/ITMS_ReportSerialNumber /var/oltRegisterCount.conf /var/dhcpcregister /var/dialingnumber >/dev/null 2>&1 &

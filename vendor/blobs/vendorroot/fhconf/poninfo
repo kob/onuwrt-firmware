@@ -1,0 +1,5 @@
+
+config key 'pon_mode'
+	option encryflag '0'
+	option value '2'
+

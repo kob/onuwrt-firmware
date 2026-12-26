@@ -1,0 +1,50 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+            document.write("<script src='..\/js\/dmz.js?v="+Math.random()+"'><\/script>");
+        </script>
+    </head>
+    <body class='main_config_body'>
+        <div class="main_header">
+            <p class="main_header_title">DMZ配置</p>
+            <p class="main_header_hint">用户侧的某台主机需要提供外部服务时，可以设置DMZ主机地址，使该主机可以对外提供公共服务，同时接受外部直接访问。<br>本页面功能配置会增加内网主机暴露风险。</p>
+        </div>
+        <table width="100%" style="margin:auto" cellspacing="0" cellpadding="3px" border="1px">
+            <tr>
+                <td width="15%">序号</td>
+                <td width="25%">DMZ主机地址</td>
+                <td width="35%">WAN名称</td>
+                <td width="10%">状态</td>
+                <td width="15%">操作</td>
+            </tr>
+            <tbody id="dmz_list">
+            </tbody>
+        </table>
+        <form id="dmz_form">
+            <div class="div_between_form"></div>
+            <div class="main_content">
+                <div class="main_item">
+                    <div class="main_item_name">DMZ主机地址</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" name="DMZ_text" id="DMZ_text"/>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">网络连接</div>
+                    <div class="main_item_content">
+                        <select id="WANselect_select" name="WANselect_select">
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="main_save">
+                <input type="button" class="input_button" value="保存" onclick="saveApply()"/>
+            </div>
+        </form>
+    </body>
+</html>

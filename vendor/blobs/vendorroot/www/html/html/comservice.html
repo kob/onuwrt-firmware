@@ -1,0 +1,25 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+        document.write("<script src='..\/js\/comservice.js?v="+Math.random()+"'><\/script>");
+    </script>
+</head>
+<body class='main_config_body'>
+    <form>
+        <br><br>
+        <table border='0' cellspacing='0px' cellpadding='0'>
+            <tr>
+                <td width='150'><label id='comserviceEnable_text' class='trad'>开启普遍服务:</label></td>
+                <td><input type='checkbox' id='comserviceEnable_checkbox'></td>
+            </tr>
+        </table>
+        <br>
+        <input type='button' onclick='saveApply()' i18n='confirm_button' i18n-set="value">
+    <form>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+            document.write("<script src='..\/js\/wlanbak.js?v=" + Math.random() + "'><\/script>");
+        </script>
+    </head>
+
+    <body class='main_config_body'>
+        <div class="main_header">
+            <p class="main_header_title">备用WiFi配置</p>
+        </div>
+        <form id="wlanbak_settings">
+            <div class="main_content">
+                <div id="wifi_switch_div1">
+                    <div class="main_item">
+                        <div class="main_item_name">2.4G备用WiFi开关</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="bakEnabled24g"/>&nbsp;
+                        </div>
+                    </div>
+                    <div id="wifi_ssid2_div" style="display:none;">
+                        <div class="main_item">
+                            <div class="main_item_name">SSID</div>
+                            <div class="main_item_content">
+                                <input type="text" maxlength="32" name="data.SSID1" id="wlcfg_ssidmun" class="input_text input_text_wifi">
+                            </div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name">无线网络密钥</div>
+                            <div class="main_item_content">
+                                <div class="password_content password_content_wifi">
+                                    <input type="password" maxlength="63" autocomplete="off"  name="data.PreSharedKey1" id="wlsecurity_WPAkeys">
+                                    <div class="password_switch password_switch_unfocus"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="main_item" id="wlanword_tips" style="display: none;">
+                            <div class="main_item_name"></div>
+                            <div class="main_item_content" style="color: red;">密钥建议至少8位且包括数字、小写字母、大写字母、特殊符号4类中的至少3类</div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name"></div>
+                            <div id="password_tips">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div id="wifi_switch_div2">
+                    <div class="main_item">
+                        <div class="main_item_name">5G备用WiFi开关</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="bakEnabled5g"/>&nbsp;
+                        </div>
+                    </div>
+                    <div id="wifi_ssid6_div" style="display:none;">
+                        <div class="main_item">
+                            <div class="main_item_name">SSID</div>
+                            <div class="main_item_content">
+                                <input type="text" maxlength="32" name="data.SSID6" id="wlcfg_ssidmun6" class="input_text input_text_wifi">
+                            </div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name">无线网络密钥</div>
+                            <div class="main_item_content">
+                                <div class="password_content password_content_wifi">
+                                    <input type="password" maxlength="63" autocomplete="off"  name="data.PreSharedKey6" id="wlsecurity_WPAkeys6">
+                                    <div class="password_switch password_switch_unfocus"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="main_item" id="wlanword_tips_5g" style="display: none;">
+                            <div class="main_item_name"></div>
+                            <div class="main_item_content" style="color: red;">密钥建议至少8位且包括数字、小写字母、大写字母、特殊符号4类中的至少3类</div>
+                        </div>
+                        <div class="main_item">
+                            <div class="main_item_name"></div>
+                            <div id="password_tips_5g">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="main_save">
+                <input type="button" class="input_button width-100px margin-10px" value="保存/应用" id="apply" onclick="saveApply()">
+            </div>
+        </form>
+    </body>
+</html>

@@ -1,0 +1,130 @@
+{
+    "status": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "status_overview", "title":"menu.status_overview", 
+                "thirdmenus": [
+                    {"name":"status_overview_ip", "title":"menu.status_overview", "src": "stateOverview"}
+                ]
+            },
+            {"name": "status_wan", "title":"menu.wan_info", 
+                "thirdmenus": [
+                    {"name":"status_wan_ip", "title":"menu.wan_ip", "src": "ipconInfo"},
+                    {"name":"status_wan_link", "title":"menu.wan_link", "src": "pon_link_info"}
+                ]
+            },
+            {"name": "status_lan", "title":"menu.status_lan", 
+                "thirdmenus": [
+                    {"name":"status_lan_wifi", "title":"menu.lan_wifi", "src": "wifi_info"},
+                    {"name":"status_lan_topo", "title":"menu.lan_topo", "src": "topo_new"},
+                    {"name":"status_lan_lan", "title":"menu.lan_lan", "src": "statslan"},
+                    {"name":"status_lan_usb", "title":"menu.lan_usb", "src": "usbinfo"},
+                    {"name":"status_lan_ponstatus", "title":"menu.ponlink_status", "src": "ponlink_status"},
+                    {"name":"status_lan_poninfo", "title":"menu.ponlink_info", "src": "ponlink_info"},
+                    {"name":"status_lan_poninfopol", "title":"menu.ponlink_info_pol", "src": "ponlink_info_pol"}
+                ]
+            },
+            {"name": "status_voice", "title":"menu.status_voice",
+                "thirdmenus": [
+                    {"name":"status_voice_info", "title":"menu.voice_info", "src": "voice_info"}
+                ]
+            },
+            {"name": "status_smart", "title":"智能应用管理",
+                "thirdmenus": [
+                    {"name":"status_smart_platform", "title":"应用管理平台连接状态", "src": "smart_platform_status"},
+                    {"name":"status_smart_plugin", "title":"插件信息", "src": "smart_plugin_status"}
+                ]
+            }
+        ]
+    },
+    "network": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "network_lan", "title":"menu.lan_set",
+                "thirdmenus": [
+                    {"name":"network_lan_v4", "title":"menu.lan_ipv4_set", "src": "lan_ipv4"},
+                    {"name":"network_lan_v4pol", "title":"menu.lan_ipv4_set", "src": "lan_ipv4_pol"},
+                    {"name":"network_lan_v6", "title":"menu.lan_ipv6_set", "src": "lan_ipv6"},
+                    {"name":"network_Lannego", "title":"menu.Lannego", "src": "Lannego"}
+                ]
+            },
+            {"name": "network_wifi", "title":"menu.wifi_set",
+                "thirdmenus": [
+                    {"name":"network_wifi_switch", "title":"menu.wifi_switch", "src": "wifi_switch"},
+                    {"name":"network_wifi_base2", "title":"menu.wifi_2gbase2", "src": "wlanBasicSettings2"},
+                    {"name":"network_wifi_advance2", "title":"menu.wifi_advance2", "src": "wlanAdvancedSettings2"},
+                    {"name":"network_wifi_mesh", "title":"menu.mesh_agent_settings", "src": "mesh_agent_settings"},
+                    {"name":"network_wifi_Frequency", "title":"menu.wifi_Frequency", "src": "wlanFrequency"},
+                    {"name":"network_wifi_bak", "title":"menu.wifi_bak", "src": "wlanbak"},
+                    {"name":"network_wifi_sub", "title":"menu.wifi_sub", "src": "wlansub"}
+                ]
+            },
+            {"name": "network_remote", "title":"menu.remote_set",
+                "thirdmenus": [
+                    {"name":"network_remote_loid", "title":"menu.loid", "src": "oltauth"}
+                ]
+            },
+            {"name": "network_optimization", "title":"menu.network_optimization",
+                "thirdmenus": [
+                    {"name":"network_optimization_optimization", "title":"menu.network_optimization", "src": "network_optimization"}
+                ]
+            },
+            {"name": "network_staticAddr", "title":"menu.network_staticAddr",
+                "thirdmenus": [
+                    {"name":"network_staticAddr_staticAddr", "title":"menu.network_staticAddr", "src": "staticAddr"}
+                ]
+            }
+        ]
+    },
+    "app": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "app_nat", "title":"menu.nat",
+                "thirdmenus": [
+                    {"name":"app_nat_dmz", "title":"menu.dmz", "src": "dmz"},
+                    {"name":"app_nat_virtual", "title":"menu.virtual", "src": "portmapping"}
+                ]
+            }
+        ]
+    },
+    "manage": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "manage_user", "title":"menu.user_management",
+                "thirdmenus": [
+                    {"name":"manage_user_management", "title":"menu.user_management", "src": "userManagement"}
+                ]
+            },
+            {"name": "manage_device", "title":"menu.device_management",
+                "thirdmenus": [
+                    {"name":"manage_device_resetrouter", "title":"menu.device_management", "src": "resetrouter"},
+                    {"name":"manage_network_pemission", "title":"menu.network_pemission", "src": "netAccess"}
+                ]
+            }
+        ]
+    },
+    "help": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "help_status", "title":"menu.statushelp",
+                "thirdmenus": [
+                    {"name":"help_status_device", "title":"menu.statusdevicehelp", "src": "help_status_device"},
+                    {"name":"help_status_net", "title":"menu.statusnethelp", "src": "help_status_net"},
+                    {"name":"help_status_user", "title":"menu.statususerhelp", "src": "help_status_user"}
+                ]
+            },
+            {"name": "help_net", "title":"menu.networkhelp",
+                "thirdmenus": [
+                    {"name":"help_net_WLAN", "title":"menu.networkWLANhelp", "src": "help_net_WLAN"},
+                    {"name":"help_net_remote", "title":"menu.networkremotehelp", "src": "help_net_remote"}
+                ]
+            },
+            {"name": "help_manage", "title":"menu.managehelp",
+                "thirdmenus": [
+                    {"name":"help_manage_user", "title":"menu.manageuserhelp", "src": "help_manage_user"},
+                    {"name":"help_manage_device", "title":"menu.managedevicehelp", "src": "help_manage_device"}
+                ]
+            }
+        ]
+    }
+}
