@@ -14,10 +14,12 @@ USE_PROCD=1
 
 # 在 shell 内遍历 /proc，避免 grep 自匹配；$1 为匹配串（如 bin/fhoam）
 find_pids() {
+    # 只匹配真正 exec 成 ld-linux/二进制的进程, 排除 sh 包装进程(cmdline 里含 /fhrom/bin/fhoam 字串)
     for f in /proc/[0-9]*/cmdline; do
         pid=${f#/proc/}
         pid=${pid%/cmdline}
         [ "$pid" = "$$" ] && continue
+        case "$(cat /proc/$pid/comm 2>/dev/null)" in sh|ash|bash|dash) continue ;; esac
         case "$(tr '\0' ' ' <"$f" 2>/dev/null)" in
             *"$1"*) echo "$pid" ;;
         esac
@@ -143,7 +145,8 @@ start_service() {
     # 5. 交由 procd 托管（前台常驻；崩溃自动拉起）
     if [ -n "$want" ]; then
         procd_open_instance "$want"
-        procd_set_param command /bin/sh -c "export PATH=/fhrom/fhshell:/userfs/bin:/fhrom/bin:/usr/bin:/bin:/sbin; _i=0; while [ ! -f /var/cfgmgr_finish_flag ] && [ \$_i -lt 150 ]; do sleep 2; _i=\$((_i+1)); done; if [ ! -f /var/cfgmgr_finish_flag ]; then logger -t onu-pon-chain 'cfgmgr flag missing: abort $want'; exit 1; fi; _j=0; if [ "$want" = fhoam ]; then while [ \$(dmesg | grep -c pon_type:2,) -lt 1 ] && [ \$_j -lt 60 ]; do sleep 1; _j=\$((_j+1)); done; fi; logger -t onu-pon-chain pon_type_wait=\$_j; exec /usr/bin/glibc-run /fhrom/bin/$want"
+        procd_set_param command /bin/sh -c "export PATH=/fhrom/fhshell:/userfs/bin:/fhrom/bin:/usr/bin:/bin:/sbin; _i=0; while [ ! -f /var/cfgmgr_finish_flag ] && [ \$_i -lt 150 ]; do sleep 2; _i=\$((_i+1)); done; if [ ! -f /var/cfgmgr_finish_flag ]; then logger -t onu-pon-chain 'cfgmgr flag missing: abort $want'; exit 1; fi; _j=0; if [ "$want" = fhoam ]; then while [ \$(dmesg | grep -c PON_TYPE) -lt 1 ] && [ \$_j -lt 15 ]; do sleep 1; _j=\$((_j+1)); done; fi; logger -t onu-pon-chain pon_type_wait=\$_j; exec /usr/bin/glibc-run /fhrom/bin/$want"
+        procd_set_param term_timeout 2
 
         procd_set_param respawn 3600 5 0
         procd_close_instance

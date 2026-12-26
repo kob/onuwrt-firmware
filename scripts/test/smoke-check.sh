@@ -240,6 +240,21 @@ else
   bad "LOID 判据未防占位值（冷启动会读到 loid00000000 导致认证失败）"
 fi
 
+# 11) 新 LOID 无重启重注册: fhoam 只在启动时读驱动 loid0 并缓存 ⇒ 写新值到驱动后只重启 fhoam 本体。
+#     实测两个根因会让"保存 LOID"变成整机重启或 60s 假死:
+#       (a) auth_reregister 的 auto+LOID 分支被硬编码 _stages="reboot" (sleep 3; reboot);
+#       (b) procd command 里 grep -c pon_type:2, 恒为 0 -> 每次启动空等 60s, 且 sh 包装 cmdline 含 fhoam 字串导致误判已拉起。
+if grepq usr/bin/onu-ctl '写驱动 loid0 + 仅重启 PON 应用本体' \
+   && grepv usr/bin/onu-ctl '已保存 ⇒ 整机重启重注册' \
+   && grepq usr/bin/onu-ctl '_pp/comm' \
+   && grepv etc/init.d/onu-pon-chain 'grep -c pon_type:2,' \
+   && grepq etc/init.d/onu-pon-chain 'grep -c PON_TYPE'; then
+  ok "新 LOID 无重启重注册（写驱动 loid0 + procd 重拉 fhoam 本体，无 auto⇒reboot、无 60s 空等）"
+else
+  bad "新 LOID 重注册仍含 auto⇒reboot 或错误 pon_type 判据（填 LOID 会整机重启或空等 60s）"
+fi
+
+
 
 # OnuWRT 系统加固与溯源门禁（25.12 / 24.10 一致）
 grepv etc/passwd '^telnetadmin:' && grepv etc/shadow '^telnetadmin:' \
