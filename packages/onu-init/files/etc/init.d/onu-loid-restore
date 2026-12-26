@@ -52,6 +52,9 @@ start() {
 
 	/usr/bin/glibc-run /userfs/bin/oamcfgCmd  set loid0 "$_loid" >/dev/null 2>&1
 	/usr/bin/glibc-run /userfs/bin/omcicfgCmd set loid  "$_loid" >/dev/null 2>&1
+	# [2026-12-27] fhoam 认证真源 = cfgmgr UserName/Password, 同步覆盖占位值
+	/usr/bin/glibc-run /fhrom/bin/cfg_cmd set "InternetGatewayDevice.X_CT-COM_UserInfo.UserName" "$_loid" >/dev/null 2>&1
+	[ -n "$_pwd" ] && /usr/bin/glibc-run /fhrom/bin/cfg_cmd set "InternetGatewayDevice.X_CT-COM_UserInfo.Password" "$_pwd" >/dev/null 2>&1
 	[ -n "$_pwd" ] && {
 		/usr/bin/glibc-run /userfs/bin/oamcfgCmd  set loidPasswd0 "$_pwd" >/dev/null 2>&1
 		/usr/bin/glibc-run /userfs/bin/omcicfgCmd set loid_password "$_pwd" >/dev/null 2>&1

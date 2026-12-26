@@ -118,6 +118,13 @@ start_service() {
         if loid_placeholder "$_cl"; then
             logger -t onu-pon-chain "持久 LOID 未就绪或未配置(读到 '$_cl', 等待 ${_lw}x2s), 跳过预置, 不污染 OAM 驱动"
         else
+            # [2026-12-27] fhoam 组认证帧读的是 UserName 而非驱动 loid0; 冷启动必须同步清占位值
+            _un=$(/usr/bin/glibc-run /fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_CT-COM_UserInfo.UserName" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+            if [ "$_un" != "$_cl" ]; then
+                /usr/bin/glibc-run /fhrom/bin/cfg_cmd set "InternetGatewayDevice.X_CT-COM_UserInfo.UserName" "$_cl" >/dev/null 2>&1
+                logger -t onu-pon-chain "同步认证源 UserName: $_un -> $_cl"
+            fi
+            [ -n "$_cp" ] && /usr/bin/glibc-run /fhrom/bin/cfg_cmd set "InternetGatewayDevice.X_CT-COM_UserInfo.Password" "$_cp" >/dev/null 2>&1
             _i=0
             while [ ! -x /userfs/bin/oamcfgCmd ] && [ $_i -lt 30 ]; do sleep 1; _i=$((_i+1)); done
             if [ -x /userfs/bin/oamcfgCmd ]; then
