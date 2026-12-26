@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 XB = os.path.dirname(os.path.abspath(__file__))
-SDK = os.path.abspath(os.path.join(XB, "..", ".."))
+SDK = os.path.abspath(os.path.join(XB, ".."))
 CONFIG_IN = os.path.join(XB, "Config.in")
 CONFIG_FILE = os.environ.get("XBUILD_CONFIG", os.path.join(SDK, "xbuild.config"))
 
@@ -229,8 +229,8 @@ def info(items, vals):
     print("Enabled packages  : %s" % ", ".join(k[8:] for k, v in vals.items() if k.startswith("PACKAGE_") and v))
     print("PON variant       : %s" % next((k for k, v in vals.items() if k.startswith("PON_VARIANT_") and v), "?"))
     print("Root symlinks     : %s" % ("on" if vals.get("L3_ROOT_SYMLINKS") else "off"))
-    print("Patches           : imm=%s vendor=%s verify=%s" % tuple(
-        "y" if vals.get(k) else "n" for k in ("PATCH_IMMORTALWRT", "PATCH_VENDORROOT", "PATCH_VERIFY")))
+    print("Patches           : base-rootfs=%s vendorroot=%s" % tuple(
+        "y" if vals.get(k) else "n" for k in ("PATCH_BASE_ROOTFS", "PATCH_VENDORROOT")))
     print("Live target       : %s" % vals.get("LIVE_HOST"))
 
 
@@ -245,7 +245,7 @@ def env_dump(items, vals):
 
 
 def gate_symlinks(vals, root=None):
-    root = root or os.path.join(SDK, vals.get("L1_ARTIFACT", "image/base-artifact/rootfs"))
+    root = root or os.path.join(SDK, vals.get("L1_ARTIFACT", "out/rootfs"))
     want = dict(ROOT_LINKS)
     if vals.get("L3_LEGACY_CONFIGS_LINK"):
         want["configs"] = "/vendorroot/configs"

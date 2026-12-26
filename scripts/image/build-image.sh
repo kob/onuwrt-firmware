@@ -2,19 +2,21 @@
 # 层3: 合并包 — kernel (6MB FIT) + rootfs (40MB slot, 零填充) -> onu-mainimg-40m-<mode>.bin
 # 用法: build-image.sh [xgpon|xepon]
 # 现成的 kernel 按 PON 模式关联:
-#   xgpon -> blobs/kernel-xgpon-onu_type62-pool146.img
-#   xepon -> blobs/kernel-xepon-onu_type32-pool146.bin
+#   xgpon -> vendor/blobs/kernel-xgpon-onu_type62-pool146.img
+#   xepon -> vendor/blobs/kernel-xepon-onu_type32-pool146.bin
 # 布局: kernel 占 0x600000, rootfs 占 0x2800000 槽位 (4K 对齐后零填充), 合计 0x2E00000 (48,234,496 B)
 set -e
-IMG=$(cd "$(dirname "$0")" && pwd)
+SDK=$(cd "$(dirname "$0")/../.." && pwd)
+ART="$SDK/out/artifacts"
+mkdir -p "$ART"
 MODE=${1:-xgpon}
 case "$MODE" in
-    xgpon) K="$IMG/../blobs/kernel-xgpon-onu_type62-pool146.img" ;;
-    xepon) K="$IMG/../blobs/kernel-xepon-onu_type32-pool146.bin" ;;
+    xgpon) K="$SDK/vendor/blobs/kernel-xgpon-onu_type62-pool146.img" ;;
+    xepon) K="$SDK/vendor/blobs/kernel-xepon-onu_type32-pool146.bin" ;;
     *)     echo "ERROR: unknown mode '$MODE' (use xgpon|xepon)"; exit 2 ;;
 esac
-R="$IMG/base-artifact/rootfs-ponfix-$MODE.sqfs"
-O="$IMG/base-artifact/onu-mainimg-40m-$MODE.bin"
+R="$ART/rootfs-ponfix-$MODE.sqfs"
+O="$ART/onu-mainimg-40m-$MODE.bin"
 [ -f "$K" ] || { echo "ERROR: kernel missing: $K"; exit 1; }
 [ -f "$R" ] || { echo "ERROR: rootfs missing: $R (run image target first)"; exit 1; }
 python3 - "$K" "$R" "$O" "$MODE" <<'PY'

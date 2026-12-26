@@ -1,12 +1,12 @@
 #!/bin/bash
-# apply-vendorroot-patches.sh — L4 vendorroot 补丁应用/校验
-# 目标：staging rootfs 的 /vendorroot（或 --source 时的 02-vendorroot/files）
-# 补丁路径 a/package/onu-vendor-root/files/<rel> -> 在 vendorroot 根下用 -p5 落地 <rel>
-# 注意：git mv 后 git diff 生成的 5 个 "deleted file" patch 是移动痕迹，不是内容补丁，
-#       本脚本自动跳过（详见 patches/vendorroot/README.md）。
+# apply-vendorroot-patches.sh — patches/vendorroot 历史差异的校验/诊断工具
+# 说明：vendorroot-xg040g.tar.gz 已是裁剪合并后的原厂基线，patches/vendorroot/ 中
+#       5 个 +++ /dev/null 条目为历史移动删除记录（自动 SKIP），另 1 个 *-from-factory-orig.patch
+#       为原厂 rcS 基线参考（对基线自然报 baseline drift）。因此 compile 不会自动打这组补丁，
+#       本脚本仅供 prepare 信息性预检或人工诊断，不参与默认镜像装配。
+# 用法：apply-vendorroot-patches.sh [--dry-run] [--source | <vendorroot目录>]
 set -e
-XB=$(cd "$(dirname "$0")" && pwd)
-SDK=$(cd "$XB/../.." && pwd)
+SDK=$(cd "$(dirname "$0")/../.." && pwd)
 CFG=${XBUILD_CONFIG:-$SDK/xbuild.config}
 PDIR="$SDK/patches/vendorroot"
 DRY=0
@@ -14,13 +14,13 @@ TARGET=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --dry-run) DRY=1; shift ;;
-        --source)  TARGET="$SDK/02-vendorroot/files"; shift ;;
+        --source)  TARGET="$SDK/out/vendorroot/files"; shift ;;
         *)         TARGET="$1"; shift ;;
     esac
 done
 if [ -z "$TARGET" ]; then
     ART=$(sed -n 's/^CONFIG_L1_ARTIFACT="\(.*\)"$/\1/p' "$CFG" 2>/dev/null | head -1)
-    TARGET="$SDK/${ART:-image/base-artifact/rootfs}/vendorroot"
+    TARGET="$SDK/${ART:-out/rootfs}/vendorroot"
 fi
 [ -d "$TARGET" ] || { echo "ERROR: vendorroot target missing: $TARGET"; exit 1; }
 

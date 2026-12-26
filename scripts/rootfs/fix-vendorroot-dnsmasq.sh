@@ -8,10 +8,11 @@
 #      -> dnsmasX（保持字节长度不变，避免破坏二进制串表偏移）
 #   2) 原厂 dnsmasq.sh 启动脚本改为 no-op
 #   3) fhshell 脚本内 killall dnsmasq 改为 dnsmasX；set_dns_conf.sh 不再 killproc / 启动原厂 dnsmasq
-# 用法：fix-vendorroot-dnsmasq.sh [rootfs_dir]   （默认 image/base-artifact/rootfs）
+# 用法：fix-vendorroot-dnsmasq.sh [rootfs_dir]   （默认 out/rootfs）
 set -e
-cd "$(dirname "$0")/.."
-ROOT=${1:-image/base-artifact/rootfs}
+SDK=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$SDK"
+ROOT=${1:-$SDK/out/rootfs}
 V="$ROOT/vendorroot"
 [ -d "$V" ] || { echo "fix-vendorroot-dnsmasq: skip (no $V)"; exit 0; }
 

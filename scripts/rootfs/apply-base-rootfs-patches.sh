@@ -3,10 +3,10 @@
 # 底座层(onuwrt-baserootfs)只保留服务于编译的补丁；XG040 设备相关的
 # inittab / platform.sh / gpio-switches / firstboot / mount-root / passwd 等
 # 统一在这里对解包后的 base rootfs 打补丁（与 L3/L2 装配解耦）。
-# 用法: ROOTFS_DIR=<rootfs> bash image/apply-base-rootfs-patches.sh [--check]
+# 用法: ROOTFS_DIR=<rootfs> bash scripts/rootfs/apply-base-rootfs-patches.sh [--check]
 set -e
-SDK=$(cd "$(dirname "$0")/.." && pwd)
-R=${ROOTFS_DIR:-}
+SDK=$(cd "$(dirname "$0")/../.." && pwd)
+R=${ROOTFS_DIR:-$SDK/out/rootfs}
 [ -d "$R" ] || { echo "ERROR: ROOTFS_DIR 未设置或不存在: $R"; exit 1; }
 CHECK=0
 [ "${1:-}" = "--check" ] && CHECK=1
