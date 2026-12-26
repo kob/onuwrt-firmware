@@ -87,6 +87,8 @@ endif
 	done
 	@echo "  harden: telnetadmin cleanup, device guard baseline & network hook"
 	@ROOTFS_DIR="$(R)" bash $(SROOT)/harden-system-config.sh
+	@echo "  upgrade: fix stage2 ramfs sysupgrade (size without tr, RAMFS_COPY_BIN +tr, fail-fast do_stage2)"
+	@ROOTFS_DIR="$(R)" bash $(SROOT)/fix-upgrade-ramfs.sh
 	@for t in ubiattach ubiformat ubimkvol; do \
 	    [ -x "$(R)/usr/sbin/$$t" ] || { echo "ERROR: UBI tool missing: $$t"; exit 1; }; \
 	done

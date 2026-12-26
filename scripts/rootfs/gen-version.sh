@@ -77,13 +77,10 @@ printf '%s\n' "$FULL" > "$R/etc/xg040-build"
 printf 'R%s-%s\n' "$DATE_TAG" "$SEG" > "$R/etc/xg040-cfgver"
 chmod 644 "$R/etc/xg040-build" "$R/etc/xg040-cfgver"
 
-# openwrt_release 仅改 DISTRIB_DESCRIPTION（不动 DISTRIB_TARGET / ARCH）
+# openwrt_release：对齐 DISTRIB_ID / DISTRIB_RELEASE / DISTRIB_REVISION / DISTRIB_DESCRIPTION，
+# 使 LuCI 底栏（${DISTRIB_ID} ${DISTRIB_RELEASE} ${DISTRIB_REVISION}）直接显示 OnuWRT <分支> R<版本>-<sha>
 if [ -f "$R/etc/openwrt_release" ]; then
-    if grep -q '^DISTRIB_DESCRIPTION=' "$R/etc/openwrt_release"; then
-        sed -i "s|^DISTRIB_DESCRIPTION=.*|DISTRIB_DESCRIPTION='${FULL}'|" "$R/etc/openwrt_release"
-    else
-        printf "DISTRIB_DESCRIPTION='%s'\n" "$FULL" >> "$R/etc/openwrt_release"
-    fi
+    sed -i         -e "s|^DISTRIB_ID=.*|DISTRIB_ID='OnuWRT'|"         -e "s|^DISTRIB_RELEASE=.*|DISTRIB_RELEASE='${BRANCH}'|"         -e "s|^DISTRIB_REVISION=.*|DISTRIB_REVISION='${VER}'|"         -e "s|^DISTRIB_DESCRIPTION=.*|DISTRIB_DESCRIPTION='${FULL}'|"         "$R/etc/openwrt_release"
 fi
 
 # banner
