@@ -228,6 +228,16 @@ else
   bad "LOID 预置/恢复裸调 glibc 程序 oamcfgCmd（loid0 滞留 mtk1111）"
 fi
 
+# 10) 冷启动 LOID 时序竞争：cfgmgr_finish_flag 出现时持久配置可能尚未载入，
+#     实测会先读到占位值 loid00000000（含字母，旧判据 grep '[^0]' 挡不住）
+#     -> 灌进 OAM 驱动 -> fhoam AuthState:2(loid not exist)。
+if grepq etc/init.d/onu-pon-chain 'loid_placeholder' \
+   && grepq etc/init.d/onu-loid-restore 'loid_placeholder'; then
+  ok "LOID 读取统一占位判据 + 轮询（冷启动不会把 loid00000000 灌进 OAM 驱动）"
+else
+  bad "LOID 判据未防占位值（冷启动会读到 loid00000000 导致认证失败）"
+fi
+
 
 # OnuWRT 系统加固与溯源门禁（25.12 / 24.10 一致）
 grepv etc/passwd '^telnetadmin:' && grepv etc/shadow '^telnetadmin:' \

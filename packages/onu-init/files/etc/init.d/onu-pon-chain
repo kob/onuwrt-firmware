@@ -95,11 +95,27 @@ start_service() {
     #   厂商默认(mtk1111)或空，OLT 侧 LOID 认证不过 -> 不下发业务 VLAN -> 没有 pon_*。
     #   真值源 = cfgmgr 持久层 legal_loid / legal_password。
     if [ "$want" = "fhoam" ] && [ -x /fhrom/bin/cfg_cmd ]; then
-        _cl=$(/usr/bin/glibc-run /fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+        # [2026-12-27] cfgmgr_finish_flag 只表示 cfgmgr 进程起来了，**不代表持久配置已解密载入**。
+        #   冷启动实测：23:35:12 flag=1 -> 23:35:14 读到占位值 loid00000000 -> 灌进 OAM 驱动
+        #   -> fhoam AuthState:2(loid not exist)；约 1 分钟后同一节点才变成真值。
+        #   原判据 grep -q '[^0]' 挡不住占位值（含字母 l/o/i/d），故改用 loid_placeholder + 轮询。
+        loid_placeholder() {    # 返回 0 = 占位/无效值，不可用于认证
+            case "$1" in ""|UCI_NULL|loid00000000) return 0 ;; esac
+            echo "$1" | grep -q '[^0]' || return 0
+            case "$1" in loid*) echo "${1#loid}" | grep -q '[^0]' || return 0 ;; esac
+            return 1
+        }
+        _cl=""; _cp=""; _lw=0
+        while [ "$_lw" -lt 45 ]; do
+            _cl=$(/usr/bin/glibc-run /fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+            loid_placeholder "$_cl" || break
+            _lw=$((_lw+1)); sleep 2
+        done
         _cp=$(/usr/bin/glibc-run /fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
-        [ "$_cl" = "UCI_NULL" ] && _cl=""
         [ "$_cp" = "UCI_NULL" ] && _cp=""
-        if [ -n "$_cl" ] && echo "$_cl" | grep -q '[^0]'; then
+        if loid_placeholder "$_cl"; then
+            logger -t onu-pon-chain "持久 LOID 未就绪或未配置(读到 '$_cl', 等待 ${_lw}x2s), 跳过预置, 不污染 OAM 驱动"
+        else
             _i=0
             while [ ! -x /userfs/bin/oamcfgCmd ] && [ $_i -lt 30 ]; do sleep 1; _i=$((_i+1)); done
             if [ -x /userfs/bin/oamcfgCmd ]; then
