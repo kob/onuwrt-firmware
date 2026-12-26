@@ -3,14 +3,14 @@
 #
 # 背景: onu 自研服务的 S*/K* 链本应由各包安装时 procd 依据 init.d 脚本的
 #       START/STOP 声明自动生成。云编译从头 make world 时这一步漏掉，导致
-#       onu-cfgrestore/onu-nat/onu-portctl/onu-rps/igmpproxy/onu-accel 等
+#       onu-cfgrestore/onu-portctl/onu-rps/igmpproxy/onu-accel 等
 #       服务链缺失，开机不自启。不能硬套老固件的静态清单（SDK 已迭代），
 #       改为扫描声明自动重建，新服务自动覆盖。
 #
 # 策略: 幂等增量——只补缺失的链，不删已存在的链（保留手工/历史命名，如
 #       S99_xg040-ovl-confirm）。脚本无 START/STOP 声明或目标脚本不存在则跳过。
-#       START=00/STOP=09 等按两位补零。与 ensure-rc-links.sh（标准链权威清单）
-#       互补：前者保证标准 imm 链，本脚本保证 onu 自研链。
+#       START=00/STOP=09 等按两位补零。统一按 init.d 的 START/STOP
+#       声明生成 /etc/rc.d 服务链。
 #
 # 用法:
 #   bash image/auto-rc-links.sh
@@ -67,9 +67,25 @@ for f in "$ID"/*; do
 done
 echo "  链统计: 已存在=$exist 新增=$created 失败=$skipped"
 
-# 关键 onu 服务链自检：本轮生成或已存在均应就位
-missing=0
-for key in S20onu-cfgrestore S21onu-nat S22onu-portctl S95onu-rps S99igmpproxy S99onu-accel S99onu-tuning; do
+# 清理指向已不存在 init.d 脚本的失效软链（如已删除服务残留的旧链）
+pruned=0
+for lnk in "$RD"/*; do
+  [ -L "$lnk" ] || continue
+  tgt=$(readlink "$lnk")
+  case "$tgt" in
+    ../init.d/*|*/init.d/*)
+      svc=$(basename "$tgt")
+      if [ ! -f "$ID/$svc" ]; then
+        rm -f "$lnk"; pruned=$((pruned+1))
+      fi ;;
+  esac
+done
+echo "  失效链清理: 删除=$pruned"
+
+# 关键 onu 服务链自检：仅当对应 init.d 脚本存在时才校验（已删除的脚本不报警）
+for key in S20onu-cfgrestore S22onu-portctl S95onu-rps S99igmpproxy S99onu-accel S99onu-tuning S18onu-nft-extra; do
+  svc=${key#S??}
+  [ -f "$ID/$svc" ] || continue
   if [ ! -e "$RD/$key" ] && [ ! -L "$RD/$key" ]; then
     echo "  WARN 关键链缺: $key (脚本可能已裁剪)"
   fi

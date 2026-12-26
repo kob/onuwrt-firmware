@@ -14,7 +14,7 @@ ok()   { pass=$((pass+1)); echo "  OK   $1"; }
 bad()  { fail=$((fail+1)); echo "  FAIL $1"; }
 warn() { warn=$((warn+1)); echo "  WARN $1"; }
 has()  { [ -e "$R/$1" ]; }
-executable() { [ -x "$R/$1" ] || [ -f "$R/$1" ]; }
+executable() { [ -x "$R/$1" ]; }
 grepq() { grep -q "$2" "$R/$1" 2>/dev/null; }
 grepv() { ! grep -q "$2" "$R/$1" 2>/dev/null; }
 
@@ -158,20 +158,41 @@ if grepq lib/netifd/ppp-up 'ip route replace default via'; then
 else
   bad "ppp-up 缺少默认路由兜底（1223 之后的修复未整合）"
 fi
-if has etc/init.d/microsocks && has usr/bin/microsocks; then
-  ok "microsocks 服务与二进制就位（与 1223 基线一致，默认 disabled）"
+if executable etc/init.d/microsocks && executable usr/bin/microsocks; then
+  ok "microsocks 服务与二进制就位且可执行（默认 disabled）"
 else
-  bad "microsocks 缺失（1223 基线回归）"
+  bad "microsocks 缺失或不可执行（0644 权限回归）"
 fi
-if has etc/init.d/onu-nft-extra && has etc/rc.d/onu_nft_extra.sh; then
-  ok "init.d/onu-nft-extra 早期加载 nf_tproxy_shim + tproxy/socket ko"
+if executable etc/init.d/onu-nft-extra && executable etc/rc.d/onu_nft_extra.sh && has etc/rc.d/S18onu-nft-extra; then
+  ok "init.d/onu-nft-extra 可执行且 S18 链就位（早于 S19 firewall/chroot 加载 shim + tproxy/socket ko）"
 else
-  bad "init.d/onu-nft-extra 或 /etc/rc.d/onu_nft_extra.sh 缺失"
+  bad "init.d/onu-nft-extra 不可执行或 S18 启动链缺失（检查 git 100755 与 START=18）"
 fi
 if has etc/modules.d/nf-socket || has etc/modules.d/nf-tproxy || has etc/modules.d/nft-socket || has etc/modules.d/nft-tproxy; then
   bad "tproxy/socket 的 modules.d 条目仍在（kmodloader 会先加载并报 Unknown symbol udp4_lib_l00kup）"
 else
   ok "tproxy/socket modules.d 条目已移除（由 onu-nft-extra 加载）"
+fi
+if has lib/modules/6.6.23/modules.dep && has lib/modules/6.6.23/modules.alias \
+   && grepq etc/modules.d/30-onu-6.6.23 nft_redir; then
+  ok "本类注入模块 depmod 索引与 nft_redir/diag modules.d 条目就位"
+else
+  bad "缺少 lib/modules/6.6.23 modules.dep/modules.alias 或 30-onu-6.6.23 条目（pull-kbuild.sh 未跑 depmod）"
+fi
+if has etc/hotplug.d/block/15-automount; then
+  bad "非标准 15-automount 仍存在（会与 block-mount 10-mount 抢挂载）"
+else
+  ok "挂载仅走 block-mount 10-mount + fstab（15-automount 已移除）"
+fi
+if grepq etc/config/fstab "anon_mount.*'1'"; then
+  ok "fstab anon_mount=1（未显式配置的 U 盘分区可自动挂载）"
+else
+  bad "fstab anon_mount 非 1（onu-init fstab 覆盖回归）"
+fi
+if has etc/init.d/onu-nat || has etc/rc.d/S21onu-nat; then
+  bad "onu-nat 死服务残留（依赖不存在的 onu-nat-apply）"
+else
+  ok "onu-nat 死服务已移除"
 fi
 
 # 9) PON OAM 认证链：glibc-run + fhdrv 节点 + LOID 预置（2026-12-26 实测三重根因）

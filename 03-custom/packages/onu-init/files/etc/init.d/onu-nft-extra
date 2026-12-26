@@ -8,7 +8,7 @@
 # kmodloader 不能传参，所以 /etc/modules.d 里的 nf-socket/nf-tproxy/nft-socket/nft-tproxy
 # 由本脚本接管（镜像里已移除这几个 modules.d 文件，避免 kmodloader 先加载失败）。
 # 脚本本体：/etc/rc.d/onu_nft_extra.sh
-START=11
+START=18
 STOP=10
 
 start() {
