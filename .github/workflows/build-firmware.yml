@@ -75,20 +75,62 @@ jobs:
       - name: Smoke check (LAN / DHCPv4 / DNS / RA invariants)
         run: bash scripts/test/smoke-check.sh
 
-      - name: Generate MD5SUMS
+      - name: Prepare branch-tagged release files and metadata
+        id: meta
         run: |
-          cd out/artifacts
-          md5sum rootfs-ponfix-*.sqfs onu-mainimg-40m-*.bin > MD5SUMS.txt
-          cat MD5SUMS.txt
+          set -e
+          BR="${{ github.ref_name }}"
+          case "$BR" in
+            25.12) BASE_HINT="底座 25.12（base-20261226-2512 系列）" ;;
+            24.10) BASE_HINT="底座 24.10（base-20261226 系列）" ;;
+            *)     BASE_HINT="分支 $BR" ;;
+          esac
+          BASE_VER=$(sed -n 's/^BASE_VERSION=//p' base.lock | tr -d '"' | head -1)
+          FW_VER=$(cat out/rootfs/etc/xg040-build 2>/dev/null || echo "OnuWRT $BR")
+          RUN_ID="${{ github.run_number }}"
+          TAG="fw-${BR}-r${RUN_ID}"
+          TITLE="OnuWRT ${BR} 固件 ${TAG}（${BASE_VER}）"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+          echo "branch=$BR" >> "$GITHUB_OUTPUT"
+
+          mkdir -p out/release-assets
+          rm -f out/release-assets/*
+          for m in xgpon xepon; do
+            if [ -f "out/artifacts/rootfs-ponfix-$m.sqfs" ]; then
+              cp "out/artifacts/rootfs-ponfix-$m.sqfs" "out/release-assets/rootfs-ponfix-${BR}-${m}.sqfs"
+            fi
+            if [ -f "out/artifacts/onu-mainimg-40m-$m.bin" ]; then
+              cp "out/artifacts/onu-mainimg-40m-$m.bin" "out/release-assets/onu-mainimg-${BR}-40m-${m}.bin"
+            fi
+          done
+          (cd out/release-assets && md5sum *.sqfs *.bin > MD5SUMS.txt && sha256sum *.sqfs *.bin > SHA256SUMS.txt)
+          {
+            echo "## OnuWRT $BR 固件（与 24.10 / 25.12 明确区分）"
+            echo ""
+            echo "- **所属分支 / 底座线**：\`$BR\`（$BASE_HINT）"
+            echo "- **锁定底座版本**：\`$BASE_VER\`"
+            echo "- **固件版本号**：\`$FW_VER\`"
+            echo "- **源码提交**：\`${{ github.sha }}\`（分支 \`$BR\`）"
+            echo "- **Actions 构建**：https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo ""
+            echo "### 镜像文件（文件名均含分支号 \`$BR\`）"
+            echo "- XGPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-40m-xgpon.bin\`"
+            echo "- EPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-40m-xepon.bin\`"
+            echo "- 纯 rootfs（squashfs）：\`rootfs-ponfix-${BR}-xgpon.sqfs\` / \`rootfs-ponfix-${BR}-xepon.sqfs\`"
+            echo ""
+            echo "### MD5SUMS"
+            echo '```text'
+            cat out/release-assets/MD5SUMS.txt
+            echo '```'
+          } > out/release-notes.md
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: onuwrt-firmware
+          name: onuwrt-firmware-${{ github.ref_name }}
           path: |
-            out/artifacts/*.sqfs
-            out/artifacts/*.bin
-            out/artifacts/MD5SUMS.txt
+            out/release-assets/*
           if-no-files-found: error
           retention-days: 90
 
@@ -96,10 +138,12 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish_release != 'false'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: fw-r${{ github.run_number }}
-          name: XG040 OnuWRT Firmware fw-r${{ github.run_number }}
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.title }}
+          body_path: out/release-notes.md
           files: |
-            out/artifacts/rootfs-ponfix-*.sqfs
-            out/artifacts/onu-mainimg-40m-*.bin
-            out/artifacts/MD5SUMS.txt
-          generate_release_notes: true
+            out/release-assets/*.sqfs
+            out/release-assets/*.bin
+            out/release-assets/MD5SUMS.txt
+            out/release-assets/SHA256SUMS.txt
+          generate_release_notes: false
