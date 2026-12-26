@@ -1,0 +1,72 @@
+# XBuild 配置定义（OpenWrt 风格 Config.in）
+# 新增选项只需在此添加 config/choice 段，menuconfig 自动生成菜单，无需改代码。
+
+menu "1. Base Rootfs (from onuwrt-baserootfs)"
+config L1_ARTIFACT
+	string "Base rootfs staging dir (relative to repo root)"
+	default "out/rootfs"
+endmenu
+
+menu "2. Vendorroot (factory userspace)"
+config L2_SYNC
+	bool "Sync out/vendorroot/files into staging /vendorroot"
+	default y
+config L2_FHCONF_SEED
+	bool "Seed fhconf/fhbak from reserve-seed on first boot"
+	default y
+endmenu
+
+menu "3. Self-developed Packages & Rootfs Layout"
+config PACKAGE_onu-init
+	bool "onu-init: boot chain, rc.d, hotplug, default configs"
+	default y
+config PACKAGE_onu-rpcd
+	bool "onu-rpcd: rpcd backend + onu-ctl + onu_ponlib"
+	default y
+config PACKAGE_luci-app-onu
+	bool "luci-app-onu: LuCI Web UI"
+	default y
+config L3_ROOT_SYMLINKS
+	bool "Create ONU root symlinks (fhrom/userfs/fhconf/fhdata/fhbak -> /vendorroot/*)"
+	default y
+config L3_LEGACY_CONFIGS_LINK
+	bool "Create legacy /configs symlink (5.4/040, unused on 6.6/5855F)"
+	default n
+endmenu
+
+menu "4. Patches"
+config PATCH_VENDORROOT
+	bool "Run informational preflight on patches/vendorroot in prepare"
+	default y
+endmenu
+
+menu "Image & Output"
+choice PON_VARIANT
+	prompt "Rootfs variants to build"
+	default PON_VARIANT_BOTH
+config PON_VARIANT_XGPON
+	bool "XG-PON only (mode=4)"
+config PON_VARIANT_XEPON
+	bool "EPON only (mode=2)"
+config PON_VARIANT_BOTH
+	bool "Both XG-PON + EPON"
+endchoice
+config IMAGE_MAINIMG
+	bool "Pack mainimg after rootfs variants (uses vendor/blobs/kernel-* + out/artifacts/*.sqfs)"
+	default y
+config IMAGE_SLOT
+	string "Rootfs slot size (hex)"
+	default "0x2800000"
+config LIVE_HOST
+	string "Live ONU SSH target for flash"
+	default "root@192.168.1.1"
+endmenu
+
+menu "Build Behavior"
+config BUILD_VERBOSE
+	bool "Verbose build output"
+	default n
+config BUILD_PARALLEL
+	int "Parallel jobs"
+	default 4
+endmenu

@@ -9,8 +9,7 @@
 # 不创建 configs（5.4/040 legacy，真机 0 文件且无引用）；lib64/var/run 属 L1 imm 底座。
 # 用法：ensure-root-symlinks.sh [--check-only] [rootfs_dir]
 set -e
-XB=$(cd "$(dirname "$0")" && pwd)
-SDK=$(cd "$XB/../.." && pwd)
+SDK=$(cd "$(dirname "$0")/../.." && pwd)
 CFG=${XBUILD_CONFIG:-$SDK/xbuild.config}
 
 cfg_bool() {
@@ -22,7 +21,7 @@ cfg_get() {
 
 CHECK_ONLY=0
 [ "${1:-}" = "--check-only" ] && { CHECK_ONLY=1; shift; }
-R="${1:-$SDK/$(cfg_get L1_ARTIFACT || echo image/base-artifact/rootfs)}"
+R="${1:-$SDK/$(cfg_get L1_ARTIFACT || echo out/rootfs)}"
 [ -d "$R/vendorroot" ] || { echo "ERROR: vendorroot not found in $R"; exit 1; }
 
 # 从 Config.in 同源清单读取（本文件与 xbuild.py 的 ROOT_LINKS 保持一致）

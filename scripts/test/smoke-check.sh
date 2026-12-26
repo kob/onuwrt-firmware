@@ -2,10 +2,10 @@
 # smoke-check.sh — CI 最小回归冒烟：验证 LAN IP / DHCPv4 / DNS / RA 权威模型关键不变量
 # 用法：
 #   bash image/smoke-check.sh [rootfs_dir]
-# 默认检查 image/base-artifact/rootfs；任一 FAIL 即退出 1，阻止把坏固件发布为 Release。
+# 默认检查 out/rootfs；任一 FAIL 即退出 1，阻止把坏固件发布为 Release。
 set -u
-FW=$(cd "$(dirname "$0")/.." && pwd)
-R=${1:-$FW/image/base-artifact/rootfs}
+FW=$(cd "$(dirname "$0")/../.." && pwd)
+R=${1:-$FW/out/rootfs}
 [ -d "$R" ] || { echo "SMOKE FAIL: rootfs 不存在: $R"; exit 1; }
 R=$(cd "$R" && pwd)
 
@@ -109,7 +109,7 @@ else
 fi
 
 # 6) 底座 odhcpd fad2c8b4 回移植补丁（BASE-MANIFEST.txt 由 pull-base.sh 拉取）
-M="$FW/image/base-artifact/BASE-MANIFEST.txt"
+M="$FW/out/base-artifact/BASE-MANIFEST.txt"
 if [ -f "$M" ]; then
   if grep -q 'PACKAGE_PATCH_SHA256 .*network/services/odhcpd/0001-config-keep-inuse-interface-over-reload.patch' "$M"; then
     ok "底座含 odhcpd fad2c8b4 回移植补丁"

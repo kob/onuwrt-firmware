@@ -4,4 +4,5 @@
 *.py text eol=lf
 *.tar.gz binary
 *.ko binary
-files/lib/modules/** binary
+overlay/** binary
+

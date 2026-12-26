@@ -3,18 +3,18 @@
 # 用法：./xbuild.sh [menuconfig|oldconfig|info|prepare|compile|install|image|flash|cloud|shell|clean|distclean]
 set -e
 SDK=$(cd "$(dirname "$0")" && pwd)
-XB="$SDK/03-custom/xbuild"
+XB="$SDK/xbuild"
 XB_MAKE="$XB/Makefile"
 [ -f "$XB_MAKE" ] || { echo "ERROR: $XB_MAKE missing"; exit 1; }
 CMD=${1:-info}
 case "$CMD" in
-    menuconfig|oldconfig|info|prepare|compile|install|image|mainimg|flash|cloud|clean|distclean|all)
+    menuconfig|oldconfig|info|prepare|apply-patches|compile|install|image|mainimg|flash|cloud|clean|distclean|all)
         exec make -f "$XB_MAKE" "$CMD" ;;
     shell)
         exec bash --rcfile "$XB/shellrc.sh" -i ;;
     env)
         exec python3 "$XB/xbuild.py" env ;;
     *)
-        echo "Usage: ./xbuild.sh <menuconfig|oldconfig|info|prepare|compile|install|image|flash|cloud|shell|clean|all>"
+        echo "Usage: ./xbuild.sh <menuconfig|oldconfig|info|prepare|apply-patches|compile|install|image|mainimg|flash|cloud|shell|clean|distclean|all>"
         exit 2 ;;
 esac

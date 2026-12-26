@@ -9,7 +9,7 @@
 #   1) 环境变量 MODEL（build.sh 里的 MODEL=xg040g）
 #   2) .config 中 CONFIG_PACKAGE_onu-vendor-blob-<型号>=y（真正被编进镜像的型号）
 #
-# 型号段表在 image/model-version-table.conf，格式：
+# 型号段表在 scripts/rootfs/model-version-table.conf，格式：
 #   <型号>|<芯片系列-厂家-设备型号>
 # 新增型号：在该表加一行即可，无需改本脚本。
 #
@@ -18,9 +18,9 @@
 #   $R/etc/xg040-cfgver = R<日期>-<型号段>
 #
 set -e
-SDK=$(cd "$(dirname "$0")/.." && pwd)
-TABLE=$SDK/image/model-version-table.conf
-R=${ROOTFS_DIR:-$SDK/build_dir/target-aarch64_generic_musl/root-armsr}
+SDK=$(cd "$(dirname "$0")/../.." && pwd)
+TABLE="$SDK/scripts/rootfs/model-version-table.conf"
+R=${ROOTFS_DIR:-$SDK/out/rootfs}
 
 say() { echo "[gen-version] $*"; }
 
@@ -30,7 +30,7 @@ say() { echo "[gen-version] $*"; }
 MODEL=${MODEL:-}
 if [ -z "$MODEL" ]; then
     # 从 .config 找激活的型号 blob 包（排除 common/base）
-    for m in $(grep -oP '(?<=^CONFIG_PACKAGE_onu-vendor-blob-)[a-z0-9]+(?==y)' "$SDK/.config" 2>/dev/null); do
+    for m in $(grep -oP '(?<=^CONFIG_PACKAGE_onu-vendor-blob-)[a-z0-9]+(?==y)' "$SDK/xbuild.config" 2>/dev/null); do
         case "$m" in common|base) continue ;; esac
         MODEL=$m
         break

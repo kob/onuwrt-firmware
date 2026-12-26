@@ -1,0 +1,76 @@
+#!/bin/bash
+# pull-kbuild.sh — 从 onuwrt-kbuild Release 拉取 pinned 外编模块并注入 rootfs
+# 默认按 kbuild.lock 固定版本；KBUILD_RELEASE_OVERRIDE 用于上游 kbuild 发布联动
+# 有 GH_TOKEN 时走 API asset 端点（兼容私有仓库），无 GH_TOKEN 时走公开 browser 下载链接
+set -e
+FW=$(cd "$(dirname "$0")/../.." && pwd)
+source "$FW/kbuild.lock"
+DL="$FW/out/downloads"
+R="$FW/out/rootfs"
+GH_REPO=${KBUILD_REPO#https://github.com/}
+
+download_asset() {
+    local tag="$1" name="$2" out="$3"
+    mkdir -p "$DL"
+    if [ -n "${GH_TOKEN:-}" ]; then
+        local asset_id
+        asset_id=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GH_REPO}/releases/tags/${tag}" \
+          | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(a["id"] for a in d["assets"] if a["name"]==sys.argv[1]))' "$name")
+        curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/octet-stream" -o "$out" \
+            "https://api.github.com/repos/${GH_REPO}/releases/assets/${asset_id}"
+    else
+        curl -fsSL --retry 3 -o "$out" \
+            "https://github.com/${GH_REPO}/releases/download/${tag}/${name}"
+    fi
+}
+
+SHA="$KBUILD_MODULE_SHA256"
+if [ -n "${KBUILD_RELEASE_OVERRIDE:-}" ]; then
+    KBUILD_RELEASE="$KBUILD_RELEASE_OVERRIDE"
+    download_asset "$KBUILD_RELEASE" "KBUILD-MANIFEST.txt" "$DL/KBUILD-MANIFEST.txt"
+    MANIFEST_SHA=$(awk -F= -v k="MODULE_SHA256_${KBUILD_MODULE}" '$1==k{print $2}' "$DL/KBUILD-MANIFEST.txt")
+    [ -n "$MANIFEST_SHA" ] && SHA="$MANIFEST_SHA"
+fi
+
+echo "=== 拉取外编模块 $KBUILD_MODULE @ $KBUILD_RELEASE ==="
+download_asset "$KBUILD_RELEASE" "$KBUILD_MODULE" "$DL/$KBUILD_MODULE"
+echo "$SHA  $DL/$KBUILD_MODULE" | sha256sum -c -
+
+# 注入本仓库 kmods/lib/modules/6.6.23（设备厂商 6.6.23 内核 ABI 对齐的 ko 包），
+# 并清掉底座 rootfs 里上游 6.12 kmod，避免混入不兼容 vermagic。
+MODSRC="$FW/kmods/lib/modules/6.6.23"
+[ -d "$MODSRC" ] || { echo "ERROR: 缺少内核模块目录: $MODSRC"; exit 1; }
+rm -rf "$R/lib/modules"/6.*
+mkdir -p "$R/lib/modules/6.6.23"
+cp -a "$MODSRC/." "$R/lib/modules/6.6.23/"
+cp -f "$DL/$KBUILD_MODULE" "$R/lib/modules/6.6.23/$KBUILD_MODULE"
+
+# 仅为注入到宿主机 rootfs 的本类模块生成 modules.dep / modules.alias 索引。
+# /vendorroot 官方模块固定，索引与加载方式由 chroot 内原厂链维护，不纳入此处 depmod。
+export PATH="$PATH:/usr/sbin:/sbin"
+command -v depmod >/dev/null 2>&1 || { echo "ERROR: 宿主缺少 depmod（需 kmod 包）" >&2; exit 1; }
+MODDIR="$R/lib/modules/6.6.23"
+: > "$MODDIR/modules.builtin"
+: > "$MODDIR/modules.order"
+rm -f "$MODDIR/modules.builtin.modinfo"
+dep_err=$(depmod -b "$R" 6.6.23 2>&1 >/dev/null || true)
+[ -z "$dep_err" ] || echo "$dep_err" >&2
+echo "$dep_err" | grep -q "ERROR" && { echo "ERROR: depmod 报错" >&2; exit 1; }
+for idx in modules.dep modules.dep.bin modules.alias modules.alias.bin; do
+    [ -s "$MODDIR/$idx" ] || { echo "ERROR: depmod 未生成 $idx" >&2; exit 1; }
+done
+modprobe -d "$R" -S 6.6.23 -n -v nft-expr-redir 2>/dev/null | grep -q "nft_redir.ko" \
+    || { echo "ERROR: modprobe 无法通过 alias nft-expr-redir 定位 nft_redir.ko" >&2; exit 1; }
+
+mkdir -p "$R/etc/modules.d"
+cat > "$R/etc/modules.d/30-onu-6.6.23" <<'MODS'
+nft_redir
+inet_diag
+tcp_diag
+udp_diag
+raw_diag
+MODS
+echo "=== 内核模块已注入 $R/lib/modules/6.6.23（$(ls "$R/lib/modules/6.6.23"/*.ko | wc -l) 个 ko，depmod 索引 + 30-onu-6.6.23 已生成） ==="

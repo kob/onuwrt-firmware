@@ -13,12 +13,11 @@
 #       声明生成 /etc/rc.d 服务链。
 #
 # 用法:
-#   bash image/auto-rc-links.sh
-#   ROOTFS_DIR=/tmp/verify bash image/auto-rc-links.sh
+#   bash scripts/rootfs/auto-rc-links.sh
+#   ROOTFS_DIR=/path/to/rootfs bash scripts/rootfs/auto-rc-links.sh
 set -e
-IMG=$(cd "$(dirname "$0")" && pwd)
-SDK=$(cd "$IMG/.." && pwd)
-R=${ROOTFS_DIR:-$SDK/build_dir/target-aarch64_generic_musl/root-armsr}
+SDK=$(cd "$(dirname "$0")/../.." && pwd)
+R=${ROOTFS_DIR:-$SDK/out/rootfs}
 ID=$R/etc/init.d
 RD=$R/etc/rc.d
 
