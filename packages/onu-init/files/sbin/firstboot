@@ -1,0 +1,25 @@
+#!/bin/sh
+# XG-040 恢复出厂：根文件系统为 squashfs + overlay，直接清空 overlay upper 内容即可回到固件初始配置。
+# 注意：只删 /overlay/upper 里面的内容（含隐藏文件），保留 upper 目录本身（overlayfs 挂载正引用它）。
+for a in "$@"; do
+	case "$a" in
+		-y) ;;
+	esac
+done
+
+OVL=${ONU_FIRSTBOOT_OVERLAY_DIR:-/overlay}
+[ -d "$OVL/upper" ] || { echo "ERROR: $OVL/upper not found" >&2; exit 1; }
+
+logger -t firstboot "Factory reset: clearing $OVL/upper" 2>/dev/null || true
+rm -rf "$OVL"/upper/* "$OVL"/upper/.[!.]* "$OVL"/upper/..?*
+sync
+
+for a in "$@"; do
+	case "$a" in
+		-r)
+			reboot -f
+			sleep 5
+			;;
+	esac
+done
+exit 0
