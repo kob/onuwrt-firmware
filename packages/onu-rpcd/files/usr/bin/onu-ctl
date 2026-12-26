@@ -7,7 +7,7 @@
 #   wan_redial | precfg_load <file.enc> | precfg_remove | precfg_status
 #   security_get | fix_shell
 #   auth_get | auth_set loid=X [authtype=N password=X ploam=X ascii=N hex=N onutype=HGU|SFU sn=X] | auth_reregister   (PON 认证, 移植自 luci-xpon)
-#     └ auth_set sn=<MfrID><G984Serial> (注册序列号 MfrID4+G984Serial8hex, 写 RI 并立即重新注册, XGPON/XEPON 双模通用)
+#     └ auth_set sn=<MfrID><G984Serial> (注册序列号 MfrID4+G984Serial8hex, 写 factory_conf GponSN 并无重启重拉 PON 应用)
 #     └ auth_reregister [auto|soft|chain|reboot]: 让 LOID 生效并完成注册。
 #       ⛔ phy 档(phy loss/ready)已**彻底废弃移除**, 不再保留任何调用入口。
 #       [2026-09-26 z45 用户定案重写] auto+LOID = 直通注册一条线(尽快完成注册):
@@ -880,29 +880,39 @@ _loid_saved() {
 	[ -f "$_f" ] || _f=/var/loid_info
 	awk -F"'" '/option value/ {print $2; exit}' "$_f" 2>/dev/null | tr -d '\r\n\t '
 }
-# SN 写: 真机硬件只认 load_cli set gpon_sn <12位,FHTT/IPGT开头>(strings 实锤白名单);
-#   ritool 在 5855F 栈不存在。入参 MfrID(4)+G984Serial(8hex), 组合成 12 位 SN。
+# SN 写: [2026-12-27 反汇编+实测修正] PLOAM SN 真源 = /fhdata/factory_conf 的 GponSN
+#   (16hex = MfrID4 的 ASCII 码 hex + G984Serial 8hex), 由 fhomci 启动经 get_gponsn_and_pwd
+#   -> fh_sys_mgr_get_gponsn 读取并 ponhwadpt_attr_set(1) 下发芯片。
+#   旧原厂 CLI 工具非交互参数被其 main 直接忽略(argc!=2 退出0, 实测零写入), 且有厂商前缀白名单。
+#   改走 factory_ident.sh: 按键合并 GponSN/SerialNumber/VendorCode/vendor_id 并同步 ri.bin 记录。
+#   入参 MfrID(4 字母数字) + G984Serial(8hex), 支持任意合法 MfrID。
 ri_sn_set() {
 	_m="$1"; _ser="$2"
-	_sn="${_m}${_ser}"
-	case "$_sn" in
-		FHTT*|IPGT*) : ;;
-		*) echo "SN 前缀非法: 5855F 硬件仅接受 FHTT/IPGT (得到 $_m)"; return 1;;
-	esac
-	[ ${#_sn} -eq 12 ] || { echo "SN 长度非法: $_sn"; return 1; }
-	_lc=$(command -v load_cli 2>/dev/null)
-	[ -n "$_lc" ] || _lc=/fhrom/bin/load_cli
-	[ -x "$_lc" ] || { echo "load_cli missing"; return 1; }
-	"$_lc" set gpon_sn "$_sn" 2>&1
+	[ ${#_m} -eq 4 ] || { echo "MfrID 长度非法 (须 4 位): '$_m'"; return 1; }
+	case "$_m" in *[!A-Za-z0-9]*) echo "MfrID 非法 (4 位字母数字): '$_m'"; return 1;; esac
+	[ ${#_ser} -eq 8 ] || { echo "G984Serial 长度非法 (须 8 位 hex): '$_ser'"; return 1; }
+	case "$_ser" in *[!0-9a-fA-F]*) echo "G984Serial 非法 (8 位十六进制): '$_ser'"; return 1;; esac
+	_fi=/usr/script/factory_ident.sh
+	[ -x "$_fi" ] || { echo "factory_ident.sh missing: $_fi"; return 1; }
+	"$_fi" set mfr="$_m" serial="$_ser"
 }
-# SN 读: 返回 "MfrID G984Serial" 两串(空格分隔); 取自 DB X_CT-COM_SNCode hex(前4字节ASCII+后8hex)。
+# SN 读: 返回 "MfrID G984Serial" 两串(空格分隔); 直读 PLOAM 真源 /fhdata/factory_conf 的 GponSN,
+#   不再依赖 cfgmgr 缓存节点 X_CT-COM_SNCode (该节点由上层写入时同步, 仅作显示用途)。
 ri_sn_get() {
-	_c=$(command -v cfg_cmd 2>/dev/null); [ -n "$_c" ] || _c=/fhrom/bin/cfg_cmd
-	[ -x "$_c" ] || return 1
-	_h=$(glrun "$_c" get InternetGatewayDevice.DeviceInfo.X_CT-COM_SNCode 2>/dev/null | sed -n 's/^get success!value=//p')
-	[ -n "$_h" ] || return 1
-	_m=$(printf '%%b' "$(printf '%s' "${_h%????????}" | sed 's/../\\x&/g')" 2>/dev/null)
-	printf '%s %s\n' "$_m" "${_h#????????}"
+	_fc=/fhdata/factory_conf
+	[ -f "$_fc" ] || return 1
+	_hex=$(uci -q -c /fhdata get factory_conf.GponSN.value 2>/dev/null | tr -d '\r\n\t ')
+	case "$_hex" in *[!0-9A-Fa-f]*) _hex="" ;; esac
+	[ ${#_hex} -eq 16 ] || _hex=$(sed -n "/^config key 'GponSN'/,/^config / s/^[[:space:]]*option value[[:space:]]*'\([^']*\)'.*/\1/p" "$_fc" 2>/dev/null | head -n 1)
+	case "$_hex" in
+		????????????????) ;;
+		*) return 1 ;;
+	esac
+	case "$_hex" in *[!0-9A-Fa-f]*) return 1 ;; esac
+	_m=$(printf '%b' "$(printf '%s' "${_hex%????????}" | sed 's/../\\x&/g')" 2>/dev/null)
+	_ser=$(printf '%s' "${_hex#????????}" | tr 'a-f' 'A-F')
+	[ ${#_m} -eq 4 ] || return 1
+	printf '%s %s\n' "$_m" "$_ser"
 }
 
 # 在独立会话里后台拉起一个 vendor 进程, 使其脱离 CGI 进程组, 请求结束后仍存活
@@ -2887,9 +2897,11 @@ auth_get)
 	echo "  注册成功标记:        ${_lr:-(读取不到)}"
 	echo "  LOID(运行态 loid0):  $(glrun /userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://' | tr -d '\r\n\t ')"
 	echo "  认证方式:            3 (EPON LOID)"
+	rs=$(ri_sn_get 2>/dev/null); _om=${rs%% *}; _os=${rs#* }; [ "$rs" = "$_om" ] && _os=""
 	echo
-	echo "== 运行态 (ponmgr, SN 只读) =="
+	echo "== 运行态 (ponmgr, 当前芯片 SN) =="
 	glrun "$(find_bin ponmgr)" xgpon get info 2>/dev/null | grep -E 'ONU State|ONU ID|SN:|regid' || true
+	[ -n "$_om" ] && echo "  SN: ${_om}${_os}"
 	;;
 
 auth_loid)
@@ -3001,20 +3013,26 @@ auth_set)
 		_out="$_out ONUType=$_ot(DB)"
 	fi
 	# [注册时自定义 SN] sn = MfrID(4 字母数字) + G984Serial(8 位十六进制)
-	#   写入 RI(mtd7) 即注册序列号; 与当前 RI 相同则跳过擦写, 避免无谓 NAND 写。
+	#   真源 = /fhdata/factory_conf GponSN (非 mtd7 RI 分区), 与当前相同则跳过写。
 	if [ -n "$_sn" ]; then
 		[ ${#_sn} -ne 12 ] && { echo "SN 非法 (须 12 位: MfrID4 + G984Serial8hex): '$_sn'"; exit 1; }
 		_mfr="${_sn%????????}"; _ser="${_sn#????}"
 		case "$_mfr" in *[!A-Za-z0-9]*) echo "MfrID 非法 (4 位字母数字): '$_mfr'"; exit 1;; esac
 		case "$_ser" in *[!0-9a-fA-F]*) echo "G984Serial 非法 (8 位十六进制): '$_ser'"; exit 1;; esac
+		_mfr=$(printf '%s' "$_mfr" | tr 'a-z' 'A-Z')
+		_ser=$(printf '%s' "$_ser" | tr 'a-f' 'A-F')
 		rs=$(ri_sn_get 2>/dev/null); _om=${rs%% *}; _os=${rs#* }; [ "$rs" = "$_om" ] && _os=""
-		if [ "$_om$_os" = "$_mfr$_ser" ]; then
-			_out="$_out SN=$_mfr$_ser(与 RI 相同, 跳过写)"
+		_os=$(printf '%s' "$_os" | tr 'a-f' 'A-F')
+		if [ -n "$_om" ] && [ "${_om}${_os}" = "${_mfr}${_ser}" ]; then
+			_out="$_out SN=$_mfr$_ser(factory_conf 相同, 跳过写)"
 		else
-			ri_sn_set "$_mfr" "$_ser" > /tmp/onu_ident_detail.log 2>&1 || { echo "load_cli set gpon_sn 失败(需 FHTT/IPGT 前缀)"; exit 1; }
-			# 同步身份面 uci (与 onu-ri-apply 一致, 确保 xpon.device.gpon_sn/epon_sn 刷新)
-			[ -x /etc/init.d/onu-ri-apply ] && /etc/init.d/onu-ri-apply start >/dev/null 2>&1
-			_out="$_out SN=$_mfr$_ser(写 RI)"
+			ri_sn_set "$_mfr" "$_ser" > /tmp/onu_ident_detail.log 2>&1 || { echo "写 factory_conf GponSN 失败:"; tail -n 5 /tmp/onu_ident_detail.log; exit 1; }
+			_vb=$(ri_sn_get 2>/dev/null | tr -d ' ')
+			[ "$_vb" = "${_mfr}${_ser}" ] || { echo "SN 写后回读不一致: 读到 '$_vb', 期望 '${_mfr}${_ser}'"; exit 1; }
+			# 同步 cfgmgr 显示节点 X_CT-COM_SNCode (前4字节 ASCII hex + 8hex), 保持页面显示一致
+			_mhex=$(MFR="$_mfr" /usr/bin/lua -e 'io.write((os.getenv("MFR"):gsub(".", function(c) return string.format("%02X", string.byte(c)) end)))' 2>/dev/null)
+			[ ${#_mhex} -eq 8 ] && cfgset InternetGatewayDevice.DeviceInfo.X_CT-COM_SNCode "${_mhex}${_ser}" >/dev/null 2>&1
+			_out="$_out SN=$_mfr$_ser(factory_conf GponSN+SerialNumber)"
 			_sn_changed=1
 		fi
 	fi
@@ -3025,7 +3043,11 @@ sync
 	#   onu-pon-chain restart 会从持久层 legal_loid 重灌 OAM 驱动并让 fhoam 重走认证。
 	if [ -n "$_sn_changed" ] || [ -n "$_l" ] || [ -n "$_pw" ]; then
 		echo "认证参数已保存, 正在后台重新注册 (约 10-60 秒, 进度见 /tmp/onu_auth_relog.log), 无需重启设备"
-		( onu-ctl auth_reregister >/tmp/onu_sn_rereg.log 2>&1 </dev/null & )
+		if [ -n "$_sn_changed" ]; then
+			( onu-ctl auth_reregister sn >/tmp/onu_sn_rereg.log 2>&1 </dev/null & )
+		else
+			( onu-ctl auth_reregister >/tmp/onu_sn_rereg.log 2>&1 </dev/null & )
+		fi
 	else
 		echo "认证相关变更请点「重新注册」生效 (业务中断约 10-60 秒)"
 	fi
@@ -3258,24 +3280,31 @@ auth_reregister)
     [ "$_rpa" = fhomci ] && _rpa_log=/tmp/omci.log
     _nl=${_rereg_loid:-$_l}
     case "$_nl" in ""|UCI_NULL|loid00000000|LOID00000000|mtk1111|MTK1111) _nl="" ;; esac
-    if [ -z "$_nl" ]; then
+    if [ -z "$_nl" ] && [ "$_rpa" != "fhomci" ]; then
       echo "$(_ts)   [应用链] ✗ 新 LOID 为空或占位值, 拒绝写入认证源" >> "$_log"
       return 1
     fi
-    # fhoam 组包真正读 UserName(密码读 Password), 这里清掉占位/旧值并落盘到 cfgmgr
-    cfgset InternetGatewayDevice.X_CT-COM_UserInfo.UserName "$_nl" >>"$_log" 2>&1
-    _npw=$(cfgget InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password 2>/dev/null | tr -d '\r\n\t ')
-    case "$_npw" in ""|UCI_NULL|00000000) ;; *) cfgset InternetGatewayDevice.X_CT-COM_UserInfo.Password "$_npw" >/dev/null 2>&1; cfgset InternetGatewayDevice.X_CT-COM_UserInfo.UserId "$_npw" >/dev/null 2>&1 ;; esac
-    cfgset InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid "$_nl" >/dev/null 2>&1
-    glrun /userfs/bin/oamcfgCmd set loid0 "$_nl" >/dev/null 2>&1
-    printf "config register 'logic_id'\n\toption value '%s'\n" "$_nl" > /fhconf/register_config_ok 2>/dev/null
-    cp /fhconf/register_config_ok /var/loid_info 2>/dev/null
+    if [ "$_rpa" = "fhomci" ]; then
+      # GPON/XGPON 走 SN+PLOAM 认证: fhomci 启动读 /fhdata/factory_conf GponSN 下发芯片, 不依赖 LOID。
+      _rsn=$(ri_sn_get 2>/dev/null)
+      echo "$(_ts)   [应用链] 本次 fhomci 重拉应用 factory_conf GponSN (MfrID G984 = ${_rsn:-读取失败})" >> "$_log"
+    fi
+    if [ -n "$_nl" ]; then
+      # fhoam 组包真正读 UserName(密码读 UserId), 清掉占位/旧值并落盘到 cfgmgr
+      cfgset InternetGatewayDevice.X_CT-COM_UserInfo.UserName "$_nl" >>"$_log" 2>&1
+      _npw=$(cfgget InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password 2>/dev/null | tr -d '\r\n\t ')
+      case "$_npw" in ""|UCI_NULL|00000000) ;; *) cfgset InternetGatewayDevice.X_CT-COM_UserInfo.Password "$_npw" >/dev/null 2>&1; cfgset InternetGatewayDevice.X_CT-COM_UserInfo.UserId "$_npw" >/dev/null 2>&1 ;; esac
+      cfgset InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid "$_nl" >/dev/null 2>&1
+      glrun /userfs/bin/oamcfgCmd set loid0 "$_nl" >/dev/null 2>&1
+      printf "config register 'logic_id'\n\toption value '%s'\n" "$_nl" > /fhconf/register_config_ok 2>/dev/null
+      cp /fhconf/register_config_ok /var/loid_info 2>/dev/null
+      _unow=$(cfgget InternetGatewayDevice.X_CT-COM_UserInfo.UserName 2>/dev/null | tr -d '\r\n\t ')
+      echo "$(_ts)   [应用链] 认证源 UserName = $_unow (目标 $_nl)" >> "$_log"
+      [ "$_unow" = "$_nl" ] || return 1
+    fi
     sync
-    _unow=$(cfgget InternetGatewayDevice.X_CT-COM_UserInfo.UserName 2>/dev/null | tr -d '\r\n\t ')
-    echo "$(_ts)   [应用链] 认证源 UserName = $_unow (目标 $_nl)" >> "$_log"
-    [ "$_unow" = "$_nl" ] || return 1
 
-    # 只 kill fhoam 真本体(排除 sh 包装), 由 procd respawn 5s 重拉; 不碰 cfgmgr/ponmgr, 不重启机器
+    # 只 kill $_rpa 真本体(排除 sh 包装), 由 procd respawn 5s 重拉; 不碰 cfgmgr/ponmgr, 不重启机器
     date +%s > /tmp/onu_reregister_active 2>/dev/null
     echo "$(_ts)   [应用链] 仅重启 $_rpa 本体 (procd 托管, 整机与 cfgmgr 保持存活)" >> "$_log"
     _killed=0
@@ -3353,7 +3382,7 @@ auth_reregister)
   case "$_l" in loid00000000|LOID00000000|mtk1111|MTK1111|00000000) _l="" ;; esac
   [ -z "$_l" ] && _l=$(_loid_saved)
   case "$_l" in loid00000000|LOID00000000|mtk1111|MTK1111|00000000) _l="" ;; esac
-  if _pon_is_epon && [ -z "$_l" ]; then
+  if _pon_is_epon && [ -z "$_l" ] && [ "${_sn_only:-0}" != 1 ]; then
     echo "$(_ts) ✗ LOID 未配置(legal_loid 为空) — 请先在「认证设置」填写并保存" >> "$_log"
     exit 0
   fi
@@ -3385,9 +3414,11 @@ auth_reregister)
   #     chain  ⚠ 含 cfgmgr 的整链重拉, 仅排障用; 当前镜像缺恢复脚本可能起不来
   #     reboot 整机重启 (显式排障档, 默认流程不再走)
   _stage=""
+  _sn_only=0
   case "${2:-auto}" in
     soft)   _stages="app" ;;
     app)    _stages="app" ;;
+    sn)     _stages="app"; _sn_only=1 ;;
     chain)  _stages="chain" ;;
     reboot) _stages="app" ;;   # [2026-12-27] 重新注册彻底禁用整机重启档
     *)      _stages="app" ;;
@@ -3396,10 +3427,14 @@ auth_reregister)
   #   密码真源 = UserId(ponhw_get_loid_password)。先写 UserName/UserId 清占位, 再只 kill fhoam/fhomci
   #   真本体由 procd respawn 拉起即可重新认证, 全程不重启整机。
   _rereg_fast=0
-  if [ "${2:-auto}" = "auto" ] && [ -n "$_l" ]; then
+  if { [ "${2:-auto}" = "auto" ] && [ -n "$_l" ]; } || [ "${_sn_only:-0}" = 1 ]; then
     _rereg_fast=1
     _stages="app"
-    echo "$(_ts) LOID [$_l] 已保存 ⇒ 无重启重注册 (写认证源 UserName + 仅重启 PON 应用本体)" >> "$_log"
+    if [ -n "$_l" ]; then
+      echo "$(_ts) LOID [$_l] 已保存 ⇒ 无重启重注册 (写认证源 UserName + 仅重启 PON 应用本体)" >> "$_log"
+    else
+      echo "$(_ts) SN 已保存 ⇒ 无重启重注册 (仅重启 PON 应用本体, 跳过空 LOID 写入)" >> "$_log"
+    fi
   fi
   for _s in $_stages; do
     case "$_s" in
@@ -3486,13 +3521,13 @@ auth_reregister)
 #   —— 即"注册显示成功但接口没起来"。此时不必再走一遍耗时的 phy 重注册,
 #   直接执行: 上行口 admin up → 等载波 → 补建业务 VLAN 口 → WAN 重拨。
 sn_get)
-	# 只读: 当前 PON 注册序列号 = MfrID(4) + G984Serial(8hex), 来自 RI(mtd7)
+		# 只读: 当前 PON 注册序列号 = MfrID(4) + G984Serial(8hex), 真源 /fhdata/factory_conf GponSN
 		rs=$(ri_sn_get 2>/dev/null); _om=${rs%% *}; _os=${rs#* }; [ "$rs" = "$_om" ] && _os=""
-	echo "注册序列号 (MfrID+G984Serial): ${_mfr}${_ser}"
-	echo "  MfrID:      $_mfr"
-	echo "  G984Serial: $_ser"
-	echo "  (PLOAM 注册携带, XGPON/XEPON 双模通用; 修改用 auth_set sn=<MfrID4+G984Serial8hex>)"
-	;;
+		echo "注册序列号 (MfrID+G984Serial): ${_om}${_os}"
+		echo "  MfrID:      $_om"
+		echo "  G984Serial: $_os"
+		echo "  (来源 /fhdata/factory_conf GponSN; 修改用 auth_set sn=<MfrID4+G984Serial8hex>)"
+		;;
 
 uplink_up)
 	_log=/tmp/onu_uplink_up.log
