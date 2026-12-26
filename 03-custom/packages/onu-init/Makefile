@@ -36,6 +36,7 @@ define Package/onu-init/install
 	$(INSTALL_BIN) ./files/usr/bin/* $(1)/usr/bin/
 	$(INSTALL_DIR) $(1)/lib/netifd
 	$(INSTALL_BIN) ./files/lib/netifd/dhcpv6.script $(1)/lib/netifd/dhcpv6.script
+	$(INSTALL_BIN) ./files/lib/netifd/ppp-up $(1)/lib/netifd/ppp-up
 	$(INSTALL_DIR) $(1)/usr/share/acl.d
 	$(CP) ./files/usr/share/acl.d/* $(1)/usr/share/acl.d/
 	$(INSTALL_DIR) $(1)/usr/share/onu
