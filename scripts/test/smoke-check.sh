@@ -81,21 +81,23 @@ done
 [ "$broken" -eq 0 ] && ok "rc.d 无断链" || bad "rc.d 存在 $broken 条断链"
 
 # 5) 恢复出厂 / sysupgrade 平台脚本关键不变量
-if grepq sbin/firstboot 'ubiupdatevol'; then
-  ok "firstboot 使用 ubiupdatevol 擦除 rootfs_data UBI 卷"
+executable usr/sbin/ubiupdatevol && ok "ubiupdatevol 工具就位" || bad "ubiupdatevol 缺失"
+if [ -x "$R/sbin/firstboot" ] && grepq sbin/firstboot '/overlay' && grepq sbin/firstboot 'upper' && grepq sbin/firstboot 'reboot'; then
+  ok "firstboot 清空 /overlay/upper 内容并按 -r 重启（保留 upper 目录本身）"
 else
-  bad "firstboot 仍走 jffs2reset（UBIFS overlay 上会失败）"
+  bad "firstboot 恢复出厂逻辑不正确"
 fi
-executable usr/sbin/ubiupdatevol && ok "ubiupdatevol 工具就位" || bad "firstboot 依赖的 ubiupdatevol 缺失"
-if grepq www/luci-static/resources/view/system/flash.js 'rootfs_data /overlay '; then
-  ok "flash.js has_rootfs_data 识别 UBI overlay（恢复出厂设置按钮可见）"
+if grepq etc/rc.button/reset 'firstboot -y -r'; then
+  ok "物理复位键（长按 5s）走 firstboot 清 /overlay/upper"
 else
-  bad "flash.js has_rootfs_data 不识别 UBI rootfs_data /overlay（LuCI 会隐藏恢复出厂设置按钮）"
+  bad "物理复位键未走统一 firstboot"
 fi
-if grepq sbin/firstboot '"-r"'; then
-  ok "firstboot 支持 -r 重启（LuCI 恢复出厂后自动重启）"
+if grepq www/luci-static/resources/view/system/flash.js '恢复出厂设置' \
+   && grepq www/luci-static/resources/view/system/flash.js '/sbin/firstboot' \
+   && grepq www/luci-static/resources/view/system/flash.js 'const has_rootfs_data=true'; then
+  ok "LuCI 页面顶部中文恢复出厂按钮就位（调 firstboot，ACL 原生放行）"
 else
-  bad "firstboot 忽略 -r（LuCI 恢复出厂后不会自动重启）"
+  bad "flash.js 恢复出厂按钮缺失"
 fi
 if grepq lib/upgrade/platform.sh 'get_image_size'; then
   bad "platform.sh 调用未定义的 get_image_size（本版 OpenWrt common.sh 无此函数）"
