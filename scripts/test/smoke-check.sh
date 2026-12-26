@@ -251,6 +251,25 @@ else
   bad "新 LOID 重注册未同步 UserName 认证源或仍含 auto⇒reboot / 错误 pon_type 判据"
 fi
 
+
+# 12) LuCI 去重启化与认证密码源 UserId:
+#     - 认证页「重新注册」后端固定 app 档、前端无 luci.system reboot RPC、onu-ctl 不再执行 sleep 3; reboot；
+#     - 密码真源 X_CT-COM_UserInfo.UserId (ponhw_get_loid_password) 在 auth_set / 重拉 / 开机恢复三处同步；
+#     - 全部 wan*.js 无「重启设备使配置生效」按钮与 callReboot 引用。
+if grepq usr/bin/onu-ctl 'X_CT-COM_UserInfo.UserId' \
+   && grepq etc/init.d/onu-pon-chain 'X_CT-COM_UserInfo.UserId' \
+   && grepq etc/init.d/onu-loid-restore 'X_CT-COM_UserInfo.UserId' \
+   && grepq usr/libexec/rpcd/luci.onu 'ctl("auth_reregister", "app")' \
+   && grepv usr/bin/onu-ctl '整机重启重拉 (3s 后执行' \
+   && grepq usr/bin/onu-ctl 'reboot) _stages="app"' \
+   && grepq www/luci-static/resources/view/onu/auth.js 'X_CT-COM_UserInfo.UserName' \
+   && grepv www/luci-static/resources/view/onu/auth.js 'luci.system' \
+   && ! grep -qs '重启设备使配置生效\|callReboot' "$R"/www/luci-static/resources/view/onu/wan*.js; then
+  ok "LuCI 重新注册/WAN 页去重启化 + 密码源 UserId 同步（无整机重启入口，UserId 三处同步）"
+else
+  bad "LuCI 仍存在重注册重启或 WAN 重启按钮，或 UserId 密码源未同步"
+fi
+
 # OnuWRT 系统加固与溯源门禁（25.12 / 24.10 一致）
 grepv etc/passwd '^telnetadmin:' && grepv etc/shadow '^telnetadmin:' \
   && ok "无 telnetadmin 后门账户（passwd/shadow 均无）" || bad "仍存在 telnetadmin 账户"

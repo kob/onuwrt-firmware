@@ -125,6 +125,7 @@ start_service() {
                 logger -t onu-pon-chain "同步认证源 UserName: $_un -> $_cl"
             fi
             [ -n "$_cp" ] && /usr/bin/glibc-run /fhrom/bin/cfg_cmd set "InternetGatewayDevice.X_CT-COM_UserInfo.Password" "$_cp" >/dev/null 2>&1
+            [ -n "$_cp" ] && /usr/bin/glibc-run /fhrom/bin/cfg_cmd set "InternetGatewayDevice.X_CT-COM_UserInfo.UserId" "$_cp" >/dev/null 2>&1
             _i=0
             while [ ! -x /userfs/bin/oamcfgCmd ] && [ $_i -lt 30 ]; do sleep 1; _i=$((_i+1)); done
             if [ -x /userfs/bin/oamcfgCmd ]; then

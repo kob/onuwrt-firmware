@@ -8,12 +8,9 @@ var setAuth = rpc.declare({
 	object: 'luci.onu', method: 'setAuth',
 	params: ['loid', 'authtype', 'password', 'ploam', 'ascii', 'hex', 'sn']
 });
-/* [2026-09-27 z48] 前端不再传重启放行参数（z45 反转：失败自动直接重启，无弹窗确认）；
- *   rpcd 的 args schema 仅为 API 兼容保留该可选参数（强制 reboot 档运维入口）。 */
+/* [2026-12-27] 重新注册固定为无重启路径：后端 authReregister 固定走 app 档，前端不再声明任何重启 RPC */
 var callRereg = rpc.declare({ object: 'luci.onu', method: 'authReregister' });
 var getAuthLog = rpc.declare({ object: 'luci.onu', method: 'getAuthLog' });
-/* [2026-09-27 z50] 注册成功后的可选重启（标准 LuCI 系统重启 RPC） */
-var sysReboot = rpc.declare({ object: 'luci.system', method: 'reboot' });
 var callStatus = rpc.declare({ object: 'luci.onu', method: 'getStatus', params: ['details'] });
 var getPonMode = rpc.declare({ object: 'luci.onu', method: 'getPonMode' });
 var setPonMode = rpc.declare({
@@ -59,7 +56,7 @@ return view.extend({
 			common.style(),
 			E('h2', {}, ['认证设置']),
 			E('div', { 'class': 'onu-note' },
-				['PON 认证参数。LOID/密码按原厂 legal_loid / legal_password 落盘（cfgmgr 加密存 /fhconf）。保存后点「重新注册」生效（EPON 会整机重启，约 1~2 分钟自动恢复；整机重启同样保留）。']),
+				['PON 认证参数。LOID 同步写入认证源 X_CT-COM_UserInfo.UserName（fhoam 组帧与 OMCI Logical SN 均读此项），密码同步写 UserId/legal_password（cfgmgr 加密存 /fhconf）。保存后点「重新注册」仅重启 PON 应用本体，不重启整机。']),
 
 			/* 当前状态：默认折叠，点击展开 */
 			collapsible('auth-cur', '当前认证参数（点击展开）', 'auth-cur-body'),
@@ -207,7 +204,6 @@ return view.extend({
 	rereg: function () {
 		var box = document.getElementById('auth-rereg');
 		var self = this;
-		self._rebootReminded = false; /* 旧重启提醒标记（保留以兼容旧流程，不再弹窗） */
 		if (!box) return;
 		box.innerHTML = '';
 		box.appendChild(common.section('重新注册进度',
