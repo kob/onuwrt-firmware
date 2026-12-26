@@ -60,6 +60,8 @@ ifeq ($(CONFIG_L2_SYNC),y)
 	@rm -rf "$(R)/vendorroot"
 	@mkdir -p "$(R)/vendorroot"
 	@cp -a "$(SDK)/vendor/blobs/vendorroot/." "$(R)/vendorroot/"
+	@# 去掉仅为让 git 保留原厂空目录而加的 .gitkeep 占位文件
+	@find "$(R)/vendorroot" -name .gitkeep -type f -delete
 else
 	@echo "  vendorroot: keep existing staging vendorroot (CONFIG_L2_SYNC=n)"
 endif
