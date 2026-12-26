@@ -1,0 +1,45 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script type="text/javascript" src="/plugins/jquery.formFill.js"></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/wifi_switch.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form id="wlan_basic_settings">
+        <div class="main_content">
+            <div class="main_item" id="wifi_switch_div1">
+                <div class="main_item_name">2.4G SSID总开关</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="2gssid_Enable" />&nbsp;
+                </div>
+            </div>
+
+            <div class="main_item" id="wifi_switch_div2">
+                <div class="main_item_name">5G SSID总开关</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="5gssid_Enable" />&nbsp;
+                </div>
+            </div>
+            
+            <div class="main_item" id="tips_div" style="display:none">
+                <div class="main_item_content">
+                    <p style="color:red; font-weight: bold" id="tips_content">当前处于mesh组网模式，请通过主设备修改WiFi配置。如需修改请关闭组网！</p>&nbsp;
+                </div>
+            </div>
+        </div>
+        <div class="main_save">
+            <input type="button" class="input_button" value="保存设置" id="apply" onclick="saveApply()">
+        </div>
+    </form>
+</body>
+
+</html>

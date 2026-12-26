@@ -1,0 +1,11 @@
+#!/bin/sh
+
+for i in $(seq 1 16)
+do
+	result=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnectionNumberOfEntries | grep "value=1" 2>/dev/null)
+	
+	if [ -n "$result" ]; then
+		username=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnection.1.Username | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+		echo $username
+	fi
+done

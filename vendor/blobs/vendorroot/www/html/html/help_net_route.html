@@ -1,0 +1,32 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+    </script>
+</head>
+<body class='main_config_body'>
+     <form>
+        <label><b>静态路由</b></label>
+        <br><br>
+        <table width="60%" cellspacing="0" cellpadding="3px" border="0px">
+            <tr>
+                <td>目的: 数据包到达的IP地址。</td>
+            </tr>
+            <tr>
+                <td>掩码： 目的IP的子网掩码。</td>
+            </tr>
+            <tr>
+                <td>网关: 数据包将通过的网关。</td>
+            </tr>
+            <tr>
+                <td>接口： 数据包通过终端时选择的接口。</td>
+            </tr>
+        </table>
+        <br>
+    </form>
+</body>
+</html>

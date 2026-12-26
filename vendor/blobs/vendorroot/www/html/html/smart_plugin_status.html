@@ -1,0 +1,29 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/smart_plugin_status.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form>
+        <b id="b1">在本页面上，您可以查看当前安装的所有插件名称及运行状态.</b>
+        <br><br>
+        <b>已安装插件和运行状态</b><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px" id="status">
+        </table>
+        <br><br>
+        <b id="b2" style="display:none">插件配置下发状态</b><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px" id="log" style="display:none">
+        </table>
+    </form>
+</body>
+
+</html>

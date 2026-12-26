@@ -1,0 +1,8 @@
+# PPP options for the PPPoE server
+# LIC: GPL
+# require-chap
+require-pap
+
+lcp-echo-interval 10
+lcp-echo-failure 2
+ms-dns 192.168.1.1

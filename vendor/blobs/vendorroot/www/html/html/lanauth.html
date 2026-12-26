@@ -1,0 +1,144 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/lanauth.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form id="lanauth_form">
+        <div class="main_content">
+            <div class="main_item">
+                <div class="main_item_name">启用LAN口认证</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="enable" onclick="enablechange()" />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">IP地址</div>
+                <div class="main_item_content">
+                    <input type='text' class="input_text" id='ip' name='ip' onblur="ipchange(this.value)" />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">子网掩码</div>
+                <div class="main_item_content">
+                    <input type='text' class="input_text" id='mask' name='mask' />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">DHCP初始IP</div>
+                <div class="main_item_content">
+                    <input type='text' class="input_text" id='startip' name='startip' />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">DHCP结束IP</div>
+                <div class="main_item_content">
+                    <input type='text' class="input_text" id='endip' name='endip' />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">DHCP延续时间</div>
+                <div class="main_item_content">
+                    <select id="lease">
+                        <option value="60">一分钟</option>
+                        <option value="1800">半小时</option>
+                        <option value="3600">一小时</option>
+                        <option value="86400">一天</option>
+                        <option value="604800">一周</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">绑定端口</div>
+                <div class="main_item_content">
+                    <input type='checkbox' id='lan1' />LAN1&nbsp;&nbsp;&nbsp;
+                    <input type='checkbox' id='lan2' />LAN2&nbsp;&nbsp;&nbsp;
+                    <span id="port34">
+                        <input type='checkbox' id='lan3' />LAN3&nbsp;&nbsp;&nbsp;
+                        <input type='checkbox' id='lan4' />aWiFiLAN4
+                    </span>
+                    <br />
+                    <span id="wifiport" style="display:none">
+                        <input type='checkbox' id='wlan1' />chinanetSSID1&nbsp;&nbsp;
+                        <input type='checkbox' id='wlan2' disabled><span id="SSID2name"></span>&nbsp;&nbsp;
+                        <input type='checkbox' id='wlan3' />SSID3&nbsp;&nbsp;
+                        <input type='checkbox' id='wlan4' /><span id="SSID4name"></span>&nbsp;&nbsp;
+                    </span>
+                </div>
+            </div>
+            <div class="main_save">
+                <input type='button' id='SaveApply_button' onclick='SaveApply()' value="保存" />
+            </div>
+        </div>
+        <!--<table border='0' cellspacing='0px' cellpadding='0'>
+				<tr>
+					<td width='170px'><label class="" key="">启用LAN口认证</label></td>
+					<td><input type="checkbox" id="enable" onclick="enablechange()"/></td>
+				</tr>
+			</table>
+			
+			<table id="enableshow" border='0' cellspacing='0px' cellpadding='0' width='100%' height='250px'>
+				<tr>
+					<td width='170px'><label class="" key="">IP地址</label></td>
+					<td width="200px"><input type='text' id='ip' name='ip' onblur="ipchange(this.value)" /></td>
+				</tr>
+				<tr>
+					<td width='170px'><label class="" key="">子网掩码</label></td>
+					<td width="200px"><input type='text' id='mask' name='mask'></td>
+				</tr>
+				<tr>
+					<td width='170px'><label class="" key="">DHCP初始IP</label></td>
+					<td width="200px"><input type='text' id='startip' name='startip'></td>
+				</tr>
+				<tr>
+					<td width='170px'><label class="" key="">DHCP结束IP</label></td>
+					<td width="200px"><input type='text' id='endip' name='endip'></td>
+				</tr>
+				<tr>
+					<td width='170px'><label class="" key="">DHCP延续时间</label></td>
+					<td width='200px'>
+						<select id="lease">
+							<option value="60">一分钟</option>
+							<option value="1800">半小时</option>
+							<option value="3600">一小时</option>
+							<option value="86400">一天</option>
+							<option value="604800">一周</option>
+						</select>
+					</td>
+				</tr>
+            </table>
+            <table border='0' cellspacing='0px' cellpadding='0' width='100%'>
+				<tr>
+					<td width='170px'><label class="" key="">绑定端口</label></td>
+					<td>
+						<input type='checkbox' id='lan1' />LAN1&nbsp;&nbsp;&nbsp;
+						<input type='checkbox' id='lan2' />LAN2&nbsp;&nbsp;&nbsp;
+						<span id="port34">
+						<input type='checkbox' id='lan3' />LAN3&nbsp;&nbsp;&nbsp;
+						<input type='checkbox' id='lan4' />aWiFiLAN4
+						</span>
+						<br />
+						<span id="wifiport" style="display:none">
+						<input type='checkbox' id='wlan1' />chinanetSSID1&nbsp;&nbsp;
+						<input type='checkbox' id='wlan2' disabled><span id="SSID2name"></span>&nbsp;&nbsp;
+						<input type='checkbox' id='wlan3' />SSID3&nbsp;&nbsp;
+						<input type='checkbox' id='wlan4' /><span id="SSID4name"></span>&nbsp;&nbsp;
+						</span>
+					</td>
+				</tr>
+			</table>
+			<br>
+			<input type='button' id='SaveApply_button' onclick='SaveApply()' value="保存">-->
+        <form>
+</body>
+
+</html>

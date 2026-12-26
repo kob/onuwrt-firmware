@@ -1,0 +1,39 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <title>中国电信智能网关</title>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+    </script>
+    <script language="javascript">
+        function frmLoad() {
+            $(".return_tologin").bind("click", function () {
+                window.location.href = "../index.html";
+            });
+            setTimeout(function () {
+                window.location.href = "../index.html";
+            }, 50000);
+        }
+    </script>
+</head>
+
+<body onLoad='frmLoad();'>
+    <div id="first_div">
+        <div id="register_div">
+            <div class="register_title">
+                <div style="float:left">设备注册</div>
+                <div class="return_tologin">返回登录页面</div>
+            </div>
+            <div class="register_item">
+                <div class="register_item_title3">家庭网关恢复出厂配置正在进行中，在此期间请确保家庭网关设备不被断电或重启，两分钟后自动重启</div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

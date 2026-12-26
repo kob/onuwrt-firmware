@@ -1,0 +1,402 @@
+{
+    "status": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "status_overview", "title":"menu.status_overview", 
+                "thirdmenus": [
+                    {"name":"status_overview_ip", "title":"menu.status_overview", "src": "stateOverview"}
+                ]
+            },
+            {"name": "status_wan", "title":"menu.wan_info", 
+                "thirdmenus": [
+                    {"name":"status_wan_ip", "title":"menu.wan_ip", "src": "ipconInfo"},
+                    {"name":"status_wan_link", "title":"menu.wan_link", "src": "pon_link_info"}
+                ]
+            },
+            {"name": "status_lan", "title":"menu.status_lan", 
+                "thirdmenus": [
+                    {"name":"status_lan_wifi", "title":"menu.lan_wifi", "src": "wifi_info"},
+                    {"name":"status_lan_topo", "title":"menu.lan_topo", "src": "topo_new"},
+                    {"name":"status_lan_lan", "title":"menu.lan_lan", "src": "statslan"},
+                    {"name":"status_lan_detectionstatus", "title":"menu.detectionstatus", "src": "detectionstatus"},
+                    {"name":"status_lan_access", "title":"menu.access", "src": "lan_access"},
+                    {"name":"status_lan_usb", "title":"menu.lan_usb", "src": "usbinfo"},
+                    {"name":"status_lan_ponstatus", "title":"menu.ponlink_status", "src": "ponlink_status"},
+                    {"name":"status_lan_poninfo", "title":"menu.ponlink_info", "src": "ponlink_info"},
+                    {"name":"status_lan_mainInquiry", "title":"menu.mainInquiry", "src": "mainInquiry"},
+                    {"name":"status_lan_poninfopol", "title":"menu.ponlink_info_pol", "src": "ponlink_info_pol"}
+                ]
+            },
+            {"name": "status_voice", "title":"menu.status_voice", 
+                "thirdmenus": [
+                    {"name":"status_voice_info", "title":"menu.voice_info", "src": "voice_info"}
+                ]
+            },
+            {"name": "status_remote", "title":"menu.status_remote", 
+                "thirdmenus": [
+                    {"name":"status_remote_interaction", "title":"menu.remote_interaction", "src": "connect_status"},
+                    {"name":"status_remote_status", "title":"menu.remote_status", "src": "acs_config_status"}
+                ]
+            },
+            {"name": "status_smart", "title":"智能应用管理",
+                "thirdmenus": [
+                    {"name":"status_smart_platform", "title":"应用管理平台连接状态", "src": "smart_platform_status"},
+                    {"name":"status_smart_plugin", "title":"插件配置下发状态", "src": "smart_plugin_status"}
+                ]
+            },
+            {"name": "status_service", "title":"menu.status_service", 
+                "thirdmenus": [
+                    {"name":"status_service_info", "title":"menu.service_info", "src": "universalService"}
+                ]
+            },
+            {"name": "status_interface", "title":"menu.interface_service", 
+                "thirdmenus": [
+                    {"name":"status_interface_info", "title":"menu.service_interface", "src": "interfaceService"}
+                ]
+            }
+        ]
+    },
+    "awifi": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "awifi_lanauth", "title":"menu.awifi_lanauth", 
+                "thirdmenus": [
+                    {"name":"awifi_lanauth_config", "title":"menu.awifi_lanauth", "src": "lanauth"}
+                ]
+            },
+            {"name": "awifi_site", "title":"menu.awifi_site", 
+                "thirdmenus": [
+                    {"name":"awifi_site_config", "title":"menu.awifi_site", "src": "awifireg"}
+                ]
+            },
+            {"name": "awifi_wifi", "title":"menu.awifi_wifi", 
+                "thirdmenus": [
+                    {"name":"awifi_wifi_config", "title":"menu.awifi_wifi", "src": "awifi_wifi_en"}
+                ]
+            },
+            {"name": "awifi_wifidog", "title":"menu.awifi_wifidog", 
+                "thirdmenus": [
+                    {"name":"awifi_wifidog_config", "title":"menu.awifi_wifidog", "src": "awificfg_wifidog"}
+                ]
+            }    
+        ]
+    },    
+    "network": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "network_wan", "title":"menu.wan_set",
+                "thirdmenus": [
+                    {"name":"network_wan_broadbund", "title":"menu.wan_broadbund", "src": "broadband"},
+                    {"name":"network_wan_vlan", "title":"menu.vlanbind", "src": "vlanbind"},
+                    {"name":"network_wan_vlanpol", "title":"menu.vlanbind", "src": "vlanbind_pol"},
+                    {"name":"network_wan_fullrouting", "title":"全路由配置", "src": "full_routing"},
+                    {"name":"network_wan_uplinksetting", "title":"menu.uplink_setting", "src": "uplink_setting"},
+                    {"name":"network_wan_iptv", "title":"menu.iptvbind", "src": "iptvbind"},
+                    {"name":"network_wan_second", "title":"menu.secondwan", "src": "secondwan"}
+                ]
+            },
+            {"name": "network_lan", "title":"menu.lan_set",
+                "thirdmenus": [
+                    {"name":"network_lan_v4", "title":"menu.lan_ipv4_set", "src": "lan_ipv4"},
+                    {"name":"network_lan_v4pol", "title":"menu.lan_ipv4_set", "src": "lan_ipv4_pol"},
+                    {"name":"network_lan_v6", "title":"menu.lan_ipv6_set", "src": "lan_ipv6"},
+                    {"name":"network_lan_dhcpstatic", "title":"menu.lan_dhcpstatic_set", "src": "lan_dhcpstatic"},
+                    {"name":"network_lan_domain", "title":"menu.lan_domain", "src": "domain"},
+                    {"name":"network_lan_poniptv", "title":"menu.ponlink_iptv", "src": "ponlink_iptv"},
+                    {"name":"network_Lannego", "title":"menu.Lannego", "src": "Lannego"}
+                ]
+            },
+            {"name": "network_wifi", "title":"menu.wifi_set",
+                "thirdmenus": [
+                    {"name":"network_wifi_switch", "title":"menu.wifi_switch", "src": "wifi_switch"},
+                    {"name":"network_wifi_base2", "title":"menu.wifi_2gbase2", "src": "wlanBasicSettings2"},
+                    {"name":"network_wifi_advance2", "title":"menu.wifi_advance2", "src": "wlanAdvancedSettings2"},
+                    {"name":"network_wifi_mesh", "title":"menu.mesh_agent_settings", "src": "mesh_agent_settings"},
+                    {"name":"network_wifi_main", "title":"menu.mesh_main_settings", "src": "mesh_main_settings"},
+                    {"name":"network_wifi_Frequency", "title":"menu.wifi_Frequency", "src": "wlanFrequency"},
+                    {"name":"network_wifi_bak", "title":"menu.wifi_bak", "src": "wlanbak"},
+                    {"name":"network_wifi_Access", "title":"menu.wifi_Access", "src": "wlanAccess"},
+                    {"name":"network_wifi_mlo", "title":"menu.wifi_mlo", "src": "wlanmlo"},
+                    {"name":"network_wifi_sub", "title":"menu.wifi_sub", "src": "wlansub"},
+                    {"name":"network_wifi_ios", "title":"menu.wifi_ios", "src": "wlanios"}
+                ]
+            },
+            {"name": "network_remote", "title":"menu.remote_set",
+                "thirdmenus": [
+                    {"name":"network_remote_tr69", "title":"menu.tr69", "src": "tr69"},
+                    {"name":"network_remote_loid", "title":"menu.loid", "src": "oltauth"}
+                ]
+            },
+            {"name": "network_qos", "title":"menu.qos",
+                "thirdmenus": [
+                    {"name":"network_qos_base", "title":"menu.qos_base", "src": "qos_base"},
+                    {"name":"network_qos_high", "title":"menu.qos_high", "src": "qos_high"}
+                ]
+            },
+            {"name": "network_downlinkqos", "title":"menu.downlinkqos",
+                "thirdmenus": [
+                    {"name":"network_downlinkqos_base", "title":"menu.downlinkqos_base", "src": "downlink_qos_base"},
+                    {"name":"network_downlinkqos_high", "title":"menu.downlinkqos_high", "src": "downlink_qos_high"}
+                ]
+            },
+            {"name": "network_time", "title":"menu.time",
+                "thirdmenus": [
+                    {"name":"network_time_time", "title":"menu.time_server", "src": "ntp"}
+                ]
+            },
+            {"name": "network_route", "title":"menu.route",
+                "thirdmenus": [
+                    {"name":"network_route_route", "title":"menu.route_route", "src": "route"}
+                ]
+            },
+            {"name": "network_optimization", "title":"menu.network_optimization",
+                "thirdmenus": [
+                    {"name":"network_optimization_optimization", "title":"menu.network_optimization", "src": "network_optimization"}
+                ]
+            },
+            {"name": "network_staticAddr", "title":"menu.network_staticAddr",
+                "thirdmenus": [
+                    {"name":"network_staticAddr_staticAddr", "title":"menu.network_staticAddr", "src": "staticAddr"}
+                ]
+            }
+        ]
+    },
+    "security": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "security_wan", "title":"menu.url_filter",
+                "thirdmenus": [
+                    {"name":"security_wan_wan", "title":"menu.url_filter", "src": "url_filter"}
+                ]
+            },
+            {"name": "security_firewall", "title":"menu.firewall",
+                "thirdmenus": [
+                    {"name":"security_firewall_firewall", "title":"menu.firewall", "src": "firewall"}
+                ]
+            },
+            {"name": "security_mac", "title":"menu.mac_filter",
+                "thirdmenus": [
+                    {"name":"security_mac_mac", "title":"menu.mac_filter", "src": "mac_filter"},
+                    {"name":"security_mac_Blackmac", "title":"menu.mac_Black_filter", "src": "mac_Black_filter"},
+                    {"name":"security_mac_Whitemac", "title":"menu.mac_White_filter", "src": "mac_White_filter"}
+                ]
+            },
+            {"name": "security_port", "title":"menu.port_filter",
+                "thirdmenus": [
+                    {"name":"security_port_ipfilter", "title":"menu.ipfilter", "src": "main_ipfilter"}
+                ]
+            },
+            {"name": "security_portIsolatePol", "title":"menu.portIsolatePol",
+                "thirdmenus": [
+                    {"name":"security_portIsolatePol_portIsolatePol", "title":"menu.portIsolatePol", "src": "portIsolatePol"}
+                ]
+            },
+            {"name": "security_onlineBehaviorPol", "title":"menu.onlineBehaviorPol",
+                "thirdmenus": [
+                    {"name":"security_onlineBehaviorPol_controlledAppPol", "title":"menu.controlledAppPol", "src": "controlledAppPol"}
+                ]
+            },
+            {"name": "security_subBlacklist", "title":"menu.subBlacklist",
+                "thirdmenus": [
+                    {"name":"security_subBlacklist_subBlacklist", "title":"menu.subBlacklist", "src": "subBlacklist"}
+                ]
+            },
+            {"name": "security_other", "title":"menu.other",
+                "thirdmenus": [
+                    {"name":"security_other_other", "title":"menu.other", "src": "other"}
+                ]
+            }
+        ]
+    },
+    "app": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "app_vpn", "title":"menu.vpn",
+                "thirdmenus": [
+                    {"name":"app_vpn_client", "title":"menu.vpn_client", "src": "vpn_client"}
+                ]
+            },
+            {"name": "app_ddns", "title":"menu.ddns",
+                "thirdmenus": [
+                    {"name":"app_ddns_ddns", "title":"menu.ddns", "src": "ddns"}
+                ]
+            },
+            {"name": "app_nat", "title":"menu.nat",
+                "thirdmenus": [
+                    {"name":"app_nat_alg", "title":"menu.alg", "src": "alg"},
+                    {"name":"app_nat_dmz", "title":"menu.dmz", "src": "dmz"},
+                    {"name":"app_nat_virtual", "title":"menu.virtual", "src": "portmapping"}
+                ]
+            },
+            {"name": "app_upnp", "title":"menu.upnp",
+                "thirdmenus": [
+                    {"name":"app_upnp_upnp", "title":"menu.upnp", "src": "upnp"}
+                ]
+            },
+            {"name": "app_voice", "title":"menu.voice_set",
+                "thirdmenus": [
+                    {"name":"app_voice_base", "title":"menu.voice_base", "src": "voice_base"},
+                    {"name":"app_voice_advance", "title":"menu.voice_advance", "src": "voice_advance"},
+                    {"name":"app_voice_add", "title":"menu.voice_add", "src": "voice_add"},
+                    {"name":"app_voice_dial", "title":"menu.voice_dial", "src": "voice_dial"},
+                    {"name":"app_voice_fax", "title":"menu.voice_fax", "src": "voice_fax"},
+                    {"name":"app_voice_map", "title":"menu.voice_map", "src": "voice_map"}
+                ]
+            },
+            {"name": "app_igmp", "title":"menu.igmp",
+                "thirdmenus": [
+                    {"name":"app_igmp_igmp", "title":"menu.igmp_set", "src": "igmp"},
+                    {"name":"app_LANBinding", "title":"menu.LANBinding_set", "src": "LANBinding"}
+                ]
+            },
+            {"name": "app_comservice", "title":"menu.comservice",
+                "thirdmenus": [
+                    {"name":"app_comservice_comservice", "title":"menu.comservice_set", "src": "comservice"}
+                ]
+            },
+            {"name": "app_usbcrt", "title":"menu.usbcrt",
+                "thirdmenus": [
+                    {"name":"app_usbcrt_download", "title":"menu.usbcrt_download", "src": "usbcrt"}
+                ]
+            },
+            {"name": "app_elink", "title":"menu.elink",
+                "thirdmenus": [
+                    {"name":"app_elink_elink", "title":"menu.elink", "src": "elink"}
+                ]
+            }
+        ]
+    },
+    "manage": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "manage_user", "title":"menu.user_management",
+                "thirdmenus": [
+                    {"name":"manage_user_management", "title":"menu.user_management", "src": "userManagement"}
+                ]
+            },
+            {"name": "manage_device", "title":"menu.device_management",
+                "thirdmenus": [
+                    {"name":"manage_device_resetrouter", "title":"menu.device_management", "src": "resetrouter"},
+                    {"name":"manage_device_timedrestart", "title":"menu.timed_restart", "src": "timedrestart"},
+                    {"name":"manage_device_ledswitch", "title":"menu.device_management_led", "src": "ledswitch"},
+                    {"name":"manage_network_pemission", "title":"menu.network_pemission", "src": "netAccess"},
+                    {"name":"manage_network_Ponadapt", "title":"menu.network_Ponadapt", "src": "Ponadapt"}
+                ]
+            },
+            {"name": "manage_log", "title":"menu.log_management",
+                "thirdmenus": [
+                    {"name":"manage_log_view", "title":"menu.log_view", "src": "logView"},
+                    {"name":"manage_log_set", "title":"menu.log_set", "src": "logSettings"},
+                    {"name":"manage_log_omcilogview", "title":"menu.omcilogview", "src": "omcilogview"}
+                ]
+            },
+            {"name": "manage_maintenance", "title":"menu.maintenance",
+                "thirdmenus": [
+                    {"name":"manage_maintenance_diago", "title":"menu.maintenance", "src": "maintenance"}
+                ]
+            },
+            {"name": "manage_framework", "title":"Framework管理", 
+                "thirdmenus": [
+                    {"name":"manage_framework_reboot", "title":"重启Framework", "src": "smart_framework_reboot"},
+                    {"name":"manage_framework_pause", "title":"暂停Framework", "src": "smart_framework_pause"}
+                ]
+            },
+            {"name": "manage_timingexportcfg", "title":"menu.timingexportcfg",
+                "thirdmenus": [
+                    {"name":"manage_timingexportcfg_timingexportcfg", "title":"menu.timingexportcfg", "src": "timingexportcfg"}
+                ]
+            }
+        ]
+    },
+    "diag": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "diag_network", "title":"menu.network_diag", 
+                "thirdmenus": [
+                    {"name":"diag_network_ping", "title":"menu.ping", "src": "ping"},
+                    {"name":"diag_network_tracert", "title":"menu.traceroute", "src": "traceroute"},
+                    {"name":"diag_network_inform", "title":"menu.manualinform", "src": "manual_inform"},
+                    {"name":"diag_network_Qoe", "title":"menu.Qoe_diag", "src": "Qoe"},
+                    {"name":"diag_network_Intelligent", "title":"menu.Intelligent", "src": "intelligent_diag"},
+                    {"name":"diag_network_wifidiag", "title":"menu.wifidiag", "src": "wifidiag"}
+                ]
+            },
+            {"name": "diag_app", "title":"menu.app_diag", 
+                "thirdmenus": [
+                    {"name":"diag_app_voice", "title":"menu.voice", "src": "diag_voice"}
+                ]
+            }
+        ]
+    },
+    "portalPol": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "portalPol_controlParam", "title":"menu.controlParam_pol",
+                "thirdmenus": [
+                    {"name":"portalPol_controlParam_controlParam", "title":"menu.controlParam_pol", "src": "controlParam_pol"}
+                ]
+            },
+            {"name": "portalPol_accountPwd", "title":"menu.accountPwd_pol",
+                "thirdmenus": [
+                    {"name":"portalPol_accountPwd_accountPwd", "title":"menu.accountPwd_pol", "src": "accountPwd_pol"}
+                ]
+            },
+            {"name": "portalPol_macWhite", "title":"menu.macWhite_pol",
+                "thirdmenus": [
+                    {"name":"portalPol_macWhite_macWhite", "title":"menu.macWhite_pol", "src": "macWhite_pol"}
+                ]
+            },
+            {"name": "portalPol_onlineState", "title":"menu.onlineState_pol",
+                "thirdmenus": [
+                    {"name":"portalPol_onlineState_onlineState", "title":"menu.onlineState_pol", "src": "onlineState_pol"}
+                ]
+            }
+        ]
+    },
+    "help": {
+        "childMenuPosition": "both",
+        "secondmenus":[
+            {"name": "help_status", "title":"menu.statushelp",
+                "thirdmenus": [
+                    {"name":"help_status_device", "title":"menu.statusdevicehelp", "src": "help_status_device"},
+                    {"name":"help_status_net", "title":"menu.statusnethelp", "src": "help_status_net"},
+                    {"name":"help_status_user", "title":"menu.statususerhelp", "src": "help_status_user"}
+                ]
+            },
+            {"name": "help_net", "title":"menu.networkhelp",
+                "thirdmenus": [
+                    {"name":"help_net_network", "title":"menu.networknethelp", "src": "help_net_network"},
+                    {"name":"help_net_WLAN", "title":"menu.networkWLANhelp", "src": "help_net_WLAN"},
+                    {"name":"help_net_remote", "title":"menu.networkremotehelp", "src": "help_net_remote"},
+                    {"name":"help_net_QOS", "title":"menu.networkQOShelp", "src": "help_net_QOS"},
+                    {"name":"help_net_time", "title":"menu.networktimehelp", "src": "help_net_time"},
+                    {"name":"help_net_route", "title":"menu.networkroutehelp", "src": "help_net_route"}
+                ]
+            },
+            {"name": "help_security", "title":"menu.securityhelp",
+                "thirdmenus": [
+                    {"name":"help_security_wan", "title":"menu.safewanhelp", "src": "help_safe_wan"},
+                    {"name":"help_security_firewall", "title":"menu.safefirewallhelp", "src": "help_safe_firewall"},
+                    {"name":"help_security_mac", "title":"menu.safemachelp", "src": "help_safe_mac"},
+                    {"name":"help_security_port", "title":"menu.safeporthelp", "src": "help_safe_port"}
+                ]
+            },            
+            {"name": "help_app", "title":"menu.apphelp",
+                "thirdmenus": [
+                    {"name":"help_app_DDNS", "title":"menu.appDDNShelp", "src": "help_use_DDNS"},
+                    {"name":"help_app_nat", "title":"menu.appnathelp", "src": "help_use_nat"},
+                    {"name":"help_app_UPNP", "title":"menu.appUPNPhelp", "src": "help_use_UPNP"},
+                    {"name":"help_app_IGMP", "title":"menu.appIGMPhelp", "src": "help_use_IGMP"},
+                    {"name":"help_app_usual", "title":"menu.appusualhelp", "src": "help_use_usual"}
+                ]
+            },
+            {"name": "help_manage", "title":"menu.managehelp",
+                "thirdmenus": [
+                    {"name":"help_manage_user", "title":"menu.manageuserhelp", "src": "help_manage_user"},
+                    {"name":"help_manage_device", "title":"menu.managedevicehelp", "src": "help_manage_device"},
+                    {"name":"help_manage_file", "title":"menu.managefilehelp", "src": "help_manage_file"}
+                ]
+            }
+        ]
+    }
+}

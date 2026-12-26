@@ -1,0 +1,187 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+	<head>
+		<title>中国电信智能网关</title>
+		<meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+		<meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+		<script type="text/javascript" src='/plugins/jquery.min.js'></script>
+		<script>
+			document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+			document.write("<script src='..\/js\/itms_register_Fujian.js?v=" + Math.random() + "'><\/script>");
+		</script>
+		<script language="javascript">
+			function formload()
+			{
+				XHR.get("get_factory_mode", null, showPONMODETip);
+			}
+			
+			function showPONMODETip(getdata)
+			{
+				var devName = "";
+
+				if(getdata.ponflag == 'GPON')
+				{
+					devName += "该终端是GPON的";
+				}
+				else
+				{
+					devName += "该终端是EPON的";
+				}
+
+				if(getdata.gateway_type == "nofttr_ty")
+				{
+					if(getdata.customized_ty4 == 1)
+					{
+						devName += "天翼4.0网关";
+					}
+					else
+					{
+						devName += "天翼3.0网关";
+					}
+				}
+				else if(getdata.gateway_type == "fttr_main")
+				{
+					devName += "FTTR主设备";
+				}	
+				else
+				{
+					devName += "FTTR从设备";
+				}	
+				
+				document.getElementById("PON_font2").innerHTML=devName;
+			
+			}
+
+		</script>
+	</head>
+	<body onload='formload()'>
+		<div id="first_div">
+		<!--<div id="registergd_div">	
+		<TABLE cellSpacing=0 cellPadding=0 width=808 align=center border=0>
+			<TR>
+				<TD ><IMG height=137 src="../image/register_banner.gif" width=808 height=500/></TD>
+			</TR>
+			<TR>
+				<TD>
+					<TABLE cellSpacing=0 cellPadding=0 align=middle width=808 border=0>
+					<TR>
+						<TD width=77 background="../image/bg.gif" rowSpan=3></TD>
+						<TD align=center width=653 height=395 background="../image/register_route.png">
+							<TABLE cellSpacing=0 cellPadding=0 width=96% height=15% border=0>
+								<TR height=8>
+									<TD colspan=2></TD>
+								</TR>							
+								<TR>
+								<TD align=center style="float:left;padding-left: 100px;height:50px;width:400px;"><FONT size=3 colSpan=2 ><b>此功能仅限电信专业人员使用，普通用户请勿操作</b></FONT></TD>
+								<TD align=right><A href="../index.html"><FONT size=2 color=#000000>返回登录页面</FONT></A></TD>
+								</TR>
+							</TABLE>		
+							<TABLE cellSpacing=0 cellPadding=0 width=380 border=0 height=70%>								
+								<TR>
+									<TD align=middle colSpan=2 height=15>按要求插紧光纤后再确认终端光信号灯熄灭</TD>
+								</TR>
+								<TR>
+									<TD valign=bottom align=right width=130 height=25>LOID：</TD>
+									<TD valign=bottom align=left width=130><input type="text" id="loid" name="loid" size=24 maxlength=24><FONT color=red>*</TD>
+								</TR>
+								<TR height=8>
+									<TD colspan=2></TD>
+								</TR>
+								<TR>
+									<TD valign=top align=right width=130 height=25>Password：</TD>
+									<TD valign=top align=left width=130><input type="text"  id="password" name="password" size=24></TD>
+								</TR>
+								<TR>
+									<TD align=middle size=6 colSpan=2 height=5>提示：光信号熄灭后输入LOID和PASSWORD(密码)进行注册。密码可以为宽带账号(不带@后缀)、电话号码(不加区号)
+									或LOID(纯ITV接入)</TD>
+								</TR>								
+								<TR>
+									<TD align=middle colSpan=2 height=35>
+										<input type="button" class="input_button2" id="reg_button" value="注册" style="width:100px"/>
+										<input type="button" class="input_button" id="cancel_button" name="cancel" value="取消" style="width:100px"/>
+									</TD>							
+								</TR>
+								<TR>
+									<TD align=center colSpan=2 width=100% height=20><font size=2>中国电信上网障碍客服热线10000号</TD>
+								</TR>
+								<TR>
+									<TD align=left colSpan=2 height=60></TD>
+								</TR>
+							</TABLE>
+						</TD>
+						<TD width=78 background="../image/bg.gif" rowSpan=3></TD>
+					</TR>
+					</TABLE>
+				</TD>
+			</TR>
+		</TABLE>
+		</div>-->
+		<div id="progressgd_div" style="display:none">			
+			<TABLE cellSpacing=0 cellPadding=0 width=808 align=center border=0>
+				<TR>
+					<TD ><IMG height=137 src="../image/register_banner.gif" width=808 height=500/></TD>
+				</TR>
+				<TR>
+					<TD>
+						<TABLE cellSpacing=0 cellPadding=0 align=middle width=808 border=0>
+						<TR>
+							<TD width=77 background="../image/bg.gif" rowSpan=3></TD>
+							<TD align=center width=653 height=390 background="../image/register_route.png">
+								<TABLE cellSpacing=0 cellPadding=0 width=96% height=15% border=0>
+									<TR>
+									<TD align=right><A href="../index.html"><FONT size=2 color=#000000>返回登录页面</FONT></A></TD>
+									</TR>
+								</TABLE>
+								<TABLE cellSpacing=0 cellPadding=0 width=96% height=10% border=0>
+									<TR>
+										<TD colSpan=2 height=20></TD>
+									</TR>
+								</TABLE>								
+								<TABLE cellSpacing=0 cellPadding=0 width=380 border=0 height=70%>
+									<TR>
+										<TD align=left colSpan=2 height=10>提示：在注册过程中不要随意拔插光纤(10分钟内)</TD>
+									</TR>								
+									<TR>
+										<TD align=left colSpan=2 height=10 id='PON_font2'></TD>
+									</TR>	
+									<TR>
+										<TD align=center colSpan=2 width=100% height=10></TD>
+									</TR>									
+									<TR>
+										<TD align=center colSpan=2 width=100% height=20 id='timeinform'>正在配置中<font color=red>(历时2秒)</font>最长耗时600s，请稍候...</TD>
+									</TR>										
+									<TR>
+										<TD align=middle colSpan=2 height=5>			
+											<div class="progressgd_container"> 
+												<div id="progress_bar" style="width:0%;"></div>  
+											</div>
+										</TD>
+									</TR>
+									<TR>
+										<TD align=middle colSpan=2 height=10 id="progressgd_hint">终端正在向OLT发起注册</TD>
+									</TR>		
+									<TR>
+										<TD align=center colSpan=2 width=100% height=10></TD>
+									</TR>										
+									<TR>
+										<TD align=center colSpan=2 width=100% height=20><font color=red>注：在下载配置过程中不要随意拔插光纤（10分钟内）</font></TD>
+									</TR>									
+									<TR>
+										<TD align=center colSpan=2 width=100% height=20><font size=2>中国电信上网障碍客服热线10000号</TD>
+									</TR>
+									<TR>
+										<TD align=left colSpan=2 height=60></TD>
+									</TR>
+								</TABLE>
+							</TD>
+							<TD width=78 background="../image/bg.gif" rowSpan=3></TD>
+						</TR>
+						</TABLE>
+					</TD>
+				</TR>
+			</TABLE>								
+		</div>		
+		</div>
+	</body>
+</html>

@@ -1,0 +1,652 @@
+#!/bin/sh
+echo Content-type: text/html
+echo 
+
+USERERROR=0
+PASSWORDERROR=0
+ACCEPTVALUE=0
+RETURNCODE=0
+area=`uci -c /fhdata get sysinfo_conf.area_code.value`
+CONF_USER=`cfg_cmd get InternetGatewayDevice.DeviceInfo.X_CT-COM_TeleComAccount.Name |grep 'value' |cut -d '=' -f 2`
+CONF_PASSWORD=`cfg_cmd get InternetGatewayDevice.DeviceInfo.X_CT-COM_TeleComAccount.Password |grep 'value' |cut -d '=' -f 2`
+RESULT=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.Result |grep 'value' |cut -d '=' -f 2`
+if [ ! -f /var/fiberweb_session/sessionidfile ]; then
+sessionidstr=""
+else
+sessionidstr=`uci -c /var/fiberweb_session get sessionidfile.sessionid.value` 
+fi
+
+operators_code_ex=`uci -c /fhrom/fhconf get fiberweb_conf.operators_code_ex.value 2>/dev/null`
+
+if [ "${REQUEST_METHOD}" == "POST" ]; then
+	LINE=`./cgi-bin/getpostdata.cgi $CONTENT_LENGTH`
+	[ "x$LINE" == "x" ] && READERR=1
+	[ "x$LINE" != "x" ] && LINE=`./cgi-bin/urldecode.cgi $LINE`
+	QUERY_STRING=$LINE
+	if [ "x$QUERY_STRING" != "x" ]; then
+		for paramIndex in 1 2 3 4
+		do
+			CGIParam=`echo "$QUERY_STRING&" | cut -d '&' -f ${paramIndex}`
+			par=`echo "$CGIParam" | cut -d '=' -f 1`
+			val=`echo "$CGIParam" | cut -d '=' -f 2`
+			if [ -z "$val" ]; then
+				val="NULL"
+			fi
+			if [ "$val" != "" -a -n "$val" ]; then
+				case $par
+				in
+				"username")
+				USER=$val
+				;;
+				"passwd")
+				PASSWORD=$val
+				;;
+				"amp;passwd")
+				ampPASSWORD=$val
+				;;
+				"sn")
+				SN=$val
+				;;
+				"accept")
+				ACCEPTVALUE=$val
+				;;
+				"snpwd")
+				SNPWD=$val
+				;;
+				"pwd")
+				PWD=$val
+				;;
+				esac
+			fi
+		done
+	fi
+elif [ "${REQUEST_METHOD}" == "GET" ]; then
+	if [ -n "$QUERY_STRING" ]; then
+		for paramIndex in 1 2 3 4
+		do
+			CGIParam=`echo "$QUERY_STRING&" | cut -d '&' -f ${paramIndex}`
+			par=`echo "$CGIParam" | cut -d '=' -f 1`
+			val=`echo "$CGIParam" | cut -d '=' -f 2`
+			if [ "$val" != "" ]; then
+				case $par
+				in
+				"username")
+				USER=$val
+				;;
+				"passwd")
+				PASSWORD=$val
+				;;
+				"amp;passwd")
+				ampPASSWORD=$val
+				;;
+				"sn")
+				SN=$val
+				;;
+				"accept")
+				ACCEPTVALUE=$val
+				;;
+                                "snpwd")
+				SNPWD=$val
+				;;
+				"pwd")
+                                PWD=$val
+                                ;;
+				esac
+			fi
+		done
+	fi
+fi
+
+if [ "$USER" != "$CONF_USER" ]; then
+  USERERROR=1
+fi
+if [ "$area" == "Shan_xi" ]; then
+    if [ "$ampPASSWORD" != "$CONF_PASSWORD" ]; then
+      PASSWORDERROR=1
+    fi
+elif [ "$area" == "Jiangsu" -o "$area" == "Tianjin" -o "$area" == "Chongqing" -o "$area" == "Guangdong" -o "$area" == "Hubei" -o "$area" == "Zhejiang" -o "$area" == "Ningxia" -o "$area" == "Gansu" -o "$area" == "Hunan" -o "$area" == "Trunk" -o "$area" == "trunk" ]; then
+    if [ "$PASSWORD" != "$CONF_PASSWORD" ]; then
+      PASSWORDERROR=1
+    fi
+else
+    PASSWORD=$(echo $PASSWORD | grep "^{{.*}}$")
+    if [ -n "$PASSWORD" ]; then
+        PASSWORD1=${PASSWORD#*\{\{}
+        PASSWORD2=${PASSWORD1%\}\}*}
+        if [ "$PASSWORD2" != "$CONF_PASSWORD" ]; then
+            PASSWORDERROR=1
+        fi
+    else
+        PASSWORDERROR=1
+    fi
+fi
+
+
+SNNEW=$(echo $SN | grep "^{{.*}}$")
+PWDNEW=$(echo $PWD | grep "^{{.*}}$")
+
+
+if [ "$area" == "Jiangsu" -a "$USERERROR" == "1" ]; then
+	echo "<html><head>
+	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">
+	</head>
+	<body>
+	失败
+	</body>
+	</html>"
+elif [ "$area" == "Jiangsu" -a "$PASSWORDERROR" == "1" ]; then
+	echo "<html><head>
+	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">
+	</head>
+	<body>
+	失败
+	</body>
+	</html>"
+elif [ "$area" == "Jiangsu" -a "$RESULT" == "1" ]; then
+    echo "<html><head>
+    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">
+    <script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+    </head>
+    <script type='text/javascript'>
+        window.location.href=\"./html/registed.html\";
+    </script>
+    </html>"
+elif [ "$area" == "Jiangsu" ]; then	
+	RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.UserName $SN 2>/dev/null`
+	RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.UserId "" 2>/dev/null`
+	if [ "$operators_code_ex" != "FTTR_SUB" ]; then
+		RETURNSTR=`ubus call tr069 register_inform "{'register_username':\"$SN\", 'register_password':\"\"}" 2>/dev/null`
+		RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.Status "99" 2>/dev/null`
+		RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.Result "99" 2>/dev/null`
+	fi
+	echo "<html><head>
+	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">
+	</head>
+	<body>
+	成功
+	</body>
+	</html>"
+elif [ "$area" == "Shan_xi" -a "$USERERROR" == "1" ]; then
+	echo "<html><head>
+	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">
+	</head>
+	<body>
+	失败
+	</body>
+	</html>"
+elif [ "$area" == "Shan_xi" -a "$PASSWORDERROR" == "1" ]; then	
+	echo "<html><head>
+	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">
+	</head>
+	<body>
+	失败
+	</body>
+	</html>"
+elif [ "$area" == "Shan_xi" ]; then	
+	UserId=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.UserId |grep 'value' |cut -d '=' -f 2`
+	RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.UserName $SN 2>/dev/null`
+	if [ "$operators_code_ex" != "FTTR_SUB" ]; then
+		RETURNSTR=`ubus call tr069 register_inform "{'register_username':\"$SN\", 'register_password':\"$UserId\"}" 2>/dev/null`
+		RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.Status "99" 2>/dev/null`
+		RETURNSTR=`cfg_cmd set InternetGatewayDevice.X_CT-COM_UserInfo.Result "99" 2>/dev/null`
+	fi
+	echo "<html><head>
+	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">
+	</head>
+	<body>
+	成功
+	</body>
+	</html>"
+elif [ "$area" == "Tianjin" ]; then
+	echo "<html><head>
+	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">
+	<script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+	<script src=\"./js/xhr.js\"></script>
+	</head>
+	<body>
+	<script type='text/javascript'>
+		var USERERROR = '$USERERROR';
+		var PASSWORDERROR = '$PASSWORDERROR';
+		var postdata = new Object();
+		var SN = '$SN';	
+		if ($USERERROR==1)
+		{
+			document.writeln(\" 用户名错误!\");
+		}
+		else
+		{
+			if ($PASSWORDERROR==1)
+			{
+				document.writeln(\" 密码错误!\");
+			}
+			else
+			{
+				postdata.loid = \"${SN}\";
+				postdata.password = \"\";
+				XHR.post(\"do_loidregister\", postdata, null);
+				setTimeout(\"window.location.href='./html/itms_register_Tianjin.html';\",2000);
+			}
+		}
+	</script>
+	</body>
+	</html>"
+elif [ "$area" == "Chongqing" ]; then
+	echo "<html><head>
+	<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">
+	<script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+	<script src=\"/js/xhr.js\"></script>
+	</head>
+	<body>
+	<script type='text/javascript'>
+		var USERERROR = '$USERERROR';
+		var PASSWORDERROR = '$PASSWORDERROR';
+		var postdata = new Object();
+		var SN = '$SN';
+		if ($USERERROR==1 || $PASSWORDERROR==1)
+		{
+			document.writeln(\" 烧制终端序列号错误，请长按复位键15秒，复位清空终端数据后重新尝试。\");
+		}
+		else
+		{
+			postdata.loid = \"${SN}\";
+			postdata.password = \"\";
+			(new XHR()).get(\"get_factory_mode\", null,  function(getdata){
+				if ( getdata.loid_result != 1)
+				{
+					XHR.post(\"do_loidregister\", postdata, null);
+					setTimeout(\"window.location.href='./html/itms_register_Chongqing.html';\",2000);
+				}
+				else
+				{
+					window.location.href=\"./html/register_Chongqinged.html\";
+				};
+			});		
+		}
+	</script>
+	</body>
+	</html>"
+elif [ "$area" == "Guangdong" ]; then
+	echo "
+		<!DOCTYPE html>
+		<html>
+		<head>
+		<meta charset=\"utf-8\">
+		<script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+		<script src=\"/js/xhr.js\"></script>
+		<script>
+		var postdata = new Object();
+		var SN = '$SN';
+		function formload()
+		{
+			if ($USERERROR==1)
+			{
+				document.writeln(\" 用户名错误!\");
+			}
+			else
+			{
+				if ($PASSWORDERROR==1)
+				{
+					document.writeln(\" 密码错误!\");
+				}
+				else
+				{
+					postdata.loid = \"${SN}\";
+					postdata.password = \"${SN}\";
+					(new XHR()).get(\"get_factory_mode\", null,  function(getdata){
+						if (getdata.loid_result != 1)
+						{
+							XHR.post(\"do_loidregister\", postdata, null);	
+							setTimeout(\"window.location.href='./html/itms_Guangdong.html';\",2000);
+						}
+						else
+						{
+							window.location.href=\"./html/register_Guangdonged.html\";
+						};
+					});	
+				}
+			}			
+		}	
+		</script>
+		</head>
+		<body onload='formload()'>
+		</body>
+		</html>"
+elif [ "$area" == "Hubei" -o "$area" == "Zhejiang" ]; then
+	echo "
+		<!DOCTYPE html>
+		<html>
+		<head>
+		<meta charset=\"utf-8\">
+		<script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+		<script src=\"/js/xhr.js\"></script>
+		<script>
+		var postdata = new Object();
+		var SN = '$SN';
+		function formload()
+		{
+			if ($USERERROR==1)
+			{
+				document.writeln(\" 用户名错误!\");
+			}
+			else
+			{
+				if ($PASSWORDERROR==1)
+				{
+					document.writeln(\" 密码错误!\");
+				}
+				else
+				{
+					postdata.loid = \"${SN}\";
+					postdata.password = \"\";                  
+					(new XHR()).get(\"get_factory_mode\", null,  function(getdata){
+						if (getdata.loid_result != 1)
+						{
+							XHR.post(\"do_loidregister\", postdata, null);
+							setTimeout(\"window.location.href='./html/itms_register.html';\",2000);
+						}
+						else
+						{
+							window.location.href=\"./html/registed.html\";
+						}
+					});
+				}
+			}			
+		}	
+		</script>
+		</head>
+		<body onload='formload()'>
+		</body>
+		</html>"
+elif [ "$area" == "Ningxia" ]; then
+	echo "
+		<!DOCTYPE html>
+		<html>
+		<head>
+		<meta charset=\"utf-8\">
+		<script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+		<script src=\"/js/xhr.js\"></script>
+		<script>
+		var postdata = new Object();
+		var SN = '$SN';
+		function formload()
+		{
+			if ($USERERROR==1)
+			{
+				document.writeln(\" 用户名错误!\");
+			}
+			else
+			{
+				if ($PASSWORDERROR==1)
+				{
+					document.writeln(\" 密码错误!\");
+				}
+				else
+				{
+					postdata.loid = \"${SN}\";
+					postdata.password = \"\";
+					XHR.post(\"do_loidregister\", postdata, null);
+					setTimeout(\"window.location.href='./html/itms_register.html';\",2000);
+				}
+			}			
+		}	
+		</script>
+		</head>
+		<body onload='formload()'>
+		</body>
+		</html>"
+elif [ "$area" == "Gansu" ]; then
+	echo "
+		<!DOCTYPE html>
+		<html>
+		<head>
+		<meta charset=\"utf-8\">
+		<script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+		<script src=\"/js/xhr.js\"></script>
+		<script>
+		var postdata = new Object();
+		var SN = '$SN';
+		var SNPWD = '$SNPWD';
+		function formload()
+		{
+			if ($USERERROR==1)
+			{
+				document.writeln(\" 用户名错误!\");
+			}
+			else
+			{
+				if ($PASSWORDERROR==1)
+				{
+					document.writeln(\" 密码错误!\");
+				}
+				else
+				{
+					postdata.loid = \"${SN}\";
+					postdata.password = \"${SNPWD}\";
+					(new XHR()).get(\"get_factory_mode\", null,  function(getdata){
+						if (getdata.loid_result != 1)
+						{
+							XHR.post(\"do_loidregister\", postdata, null);
+							setTimeout(\"window.location.href='./html/itms_register.html';\",2000);
+						}
+						else
+						{
+							window.location.href=\"./html/registed.html\";
+						}
+					});
+				}
+			}
+		}
+		</script>
+		</head>
+		<body onload='formload()'>
+		</body>
+		</html>"
+elif [ "$area" == "Hunan" ]; then
+	echo "
+		<!DOCTYPE html>
+		<html>
+		<head>
+		<meta charset=\"utf-8\">
+		<script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+		<script src=\"/js/xhr.js\"></script>
+		<script>
+		var postdata = new Object();
+		var SN = '$SNNEW';
+		var PWD = '$PWDNEW';
+		function formload()
+		{
+			if ($USERERROR==1)
+			{
+				document.writeln(\" 用户名错误!\");
+			}
+			else
+			{
+				if ($PASSWORDERROR==1)
+				{
+					document.writeln(\" 密码错误!\");
+				}
+				else
+				{
+					if (SN == '')
+					{
+						document.writeln(\" SN格式错误!\");
+					}
+					else if (PWD == '')
+					{
+						document.writeln(\" PWD格式错误!\");
+					}
+					else
+					{
+						postdata.loid = SN.slice(2,-2);
+						postdata.password = PWD.slice(2,-2);
+						XHR.post(\"do_loidregister\", postdata, null);
+						setTimeout(\"window.location.href='./html/itms_register.html';\",2000);	
+					}
+				}
+			}
+		}
+		</script>
+		</head>
+		<body onload='formload()'>
+		</body>
+		</html>"
+elif [ "$area" == "Sichuan" -o "$area" == "Fujian" -o "$area" == "Anhui" -o "$area" == "Hainan" -o "$area" == "Hebei" -o "$area" == "Jiangxi" -o "$area" == "Heilongjiang" -o "$area" == "Trunk" -o "$area" == "trunk" ]; then
+	echo "
+		<!DOCTYPE html>
+		<html>
+		<head>
+		<meta charset=\"utf-8\">
+		<script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+		<script src=\"/js/xhr.js\"></script>
+		<script>
+		var postdata = new Object();
+		var area = '$area';
+		if (area != \"Trunk\" && area != \"trunk\")
+		{
+			var SN = '$SNNEW';
+			var PWD = '$PWDNEW';
+		}
+		function formload()
+		{
+			if ($USERERROR==1)
+			{
+				document.writeln(\" 用户名错误!\");
+			}
+			else
+			{
+				if ($PASSWORDERROR==1)
+				{
+					document.writeln(\" 密码错误!\");
+				}
+				else
+				{
+					if (SN == '')
+					{
+						document.writeln(\" SN格式错误!\");
+					}
+					else if (PWD == '')
+					{
+						document.writeln(\" PWD格式错误!\");
+					}
+					else
+					{
+						if (area == \"Trunk\" || area == \"trunk\")
+						{
+							postdata.loid = \"${SN}\";
+							postdata.password = \"${PWD}\";
+						}
+						else
+						{
+							postdata.loid = SN.slice(2,-2);
+							postdata.password = PWD.slice(2,-2);
+						}
+						(new XHR()).get(\"get_factory_mode\", null,  function(getdata){
+							if (getdata.loid_result != 1)
+							{
+								if (getdata.area_code == \"Sichuan\")
+								{
+									XHR.post(\"do_loidregister\", postdata, null);
+									setTimeout(\"window.location.href='./html/itms_register_Sichuan.html';\",2000);
+								}
+								else if (getdata.area_code == \"Fujian\")
+								{
+									XHR.post(\"do_loidregister\", postdata, null);
+									setTimeout(\"window.location.href='./html/itms_register_Fujian.html';\",2000);
+								}
+								else if (getdata.area_code == \"Anhui\")
+								{
+									postdata.password = \"\";
+									XHR.post(\"do_loidregister\", postdata, null);
+									setTimeout(\"window.location.href='./html/itms_register_Anhui.html';\",2000);
+								}
+								else if (getdata.area_code == \"Hainan\")
+								{
+									XHR.post(\"do_loidregister\", postdata, null);
+									setTimeout(\"window.location.href='./html/itms_register_Hainan.html';\",2000);
+								}
+								else if (getdata.area_code == \"Hebei\")
+								{
+									XHR.post(\"do_loidregister\", postdata, null);
+									setTimeout(\"window.location.href='./html/itms_register_Hebei.html';\",2000);
+								}
+								else
+								{
+									XHR.post(\"do_loidregister\", postdata, null);
+									setTimeout(\"window.location.href='./html/itms_register.html';\",2000);
+								}
+							}
+							else
+							{
+								if (getdata.area_code == \"Fujian\")
+								{
+									window.location.href=\"./html/register_Fujianed.html\";
+								}
+								else if (getdata.area_code == \"Hainan\")
+								{
+									window.location.href=\"./html/register_Hainaned.html\";
+								}
+								else
+								{
+									window.location.href=\"./html/registed.html\";
+								}
+							}
+						});
+					}
+				}
+			}
+		}
+		</script>
+		</head>
+		<body onload='formload()'>
+		</body>
+		</html>"
+else
+	echo "
+		<!DOCTYPE html>
+		<html>
+		<head>
+		<meta charset=\"utf-8\">
+		<script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+		<script src=\"/js/xhr.js\"></script>
+		<script>
+		var postdata = new Object();
+		var SN = '$SNNEW';
+		var PWD = '$PWDNEW';
+		function formload()
+		{
+			if ($USERERROR==1)
+			{
+				document.writeln(\" 用户名错误!\");
+			}
+			else
+			{
+				if ($PASSWORDERROR==1)
+				{
+					document.writeln(\" 密码错误!\");
+				}
+				else
+				{
+					if (SN == '')
+					{
+						document.writeln(\" SN格式错误!\");
+					}
+					else if (PWD == '')
+					{
+						document.writeln(\" PWD格式错误!\");
+					}
+					else
+					{
+						postdata.loid = SN.slice(2,-2);
+						postdata.password = PWD.slice(2,-2);
+						XHR.post(\"do_loidregister\", postdata, null);
+						setTimeout(\"window.location.href='./html/itms_register.html';\",2000);
+					}
+				}
+			}
+		}
+		</script>
+		</head>
+		<body onload='formload()'>
+		</body>
+		</html>"
+fi

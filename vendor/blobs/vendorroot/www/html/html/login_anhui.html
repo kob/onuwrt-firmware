@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <title>中国电信智能网关</title>
+    <link href="../css/login.css" rel="stylesheet">
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script src="../js/xhr.js"></script>
+    <script src="../js/util_functions.js"></script>
+    <script src="../js/util_global_vars.js"></script>
+    <style type="text/css">
+        #loginan_content {
+            width: 653px;
+            align: center;
+            MARGIN-RIGHT: auto;
+            MARGIN-LEFT: auto;
+            height: 323px;
+            background: url(../image/register_new_bg.png) no-repeat;
+        }
+
+        .loginpage_line {
+            height: 34px;
+            width: 400px;
+            color: black;
+            margin: auto;
+            margin-left: 220px;
+        }
+
+        .text_desc {
+            float: left;
+            width: 50px;
+        }
+
+        #login_btn,
+        #reset_btn,
+        #register_btn {
+            margin-left: 2px;
+            margin-top: 0;
+            margin-bottom: 0;
+            margin-right: 0;
+            background-color: white;
+            border: 1px solid black;
+        }
+
+        #loginan {
+            MARGIN-RIGHT: auto;
+            MARGIN-LEFT: auto;
+            width: 808px;
+            float: right;
+            height: 323px;
+        }
+
+        #loginan_header {
+            width: 808px;
+            align: center;
+            left: 50px;
+            height: 137px;
+            background: url(../image/register_header.gif) no-repeat;
+        }
+        
+        //Anhui POL Version
+        .anhui_pol_form ul 
+        {
+            list-style-type:none;
+            font-size:12px;
+        }
+        .anhui_pol_form li
+        {
+            margin-top:10px;
+        }
+        .dl_text
+        {
+            width:115px;
+            border:1px #87a6c3 solid;
+            background:#edeced;
+        }
+        .anhui_pol_form td 
+        {
+            font-size:12px;
+        }
+        .an
+        {
+            background:url(../image/dl.jpg);
+            width:58px;
+            height:16px;
+            margin:0px;
+            padding:0px;
+            border:0px;
+            font-size:12px;
+        }
+        .anhui_pol_form
+        {
+            margin-top:10%;
+        }
+    </style>
+</head>
+
+<body>
+    <div style="position:absolute;top:15%;left:20%;width:40%;display:none" id="anhui_common">
+        <div style="width:808px;MARGIN-RIGHT: auto; MARGIN-LEFT: auto;">
+            <div id="loginan_header"></div>
+            <div id="loginan">
+                <table cellSpacing=0 cellPadding=0>
+                    <tr>
+                        <td width=77 background="../image/bg.gif" style="border:0;"></td>
+                        <td style="border:0;">
+                            <div id="loginan_content">
+                                <div style="height:100px;"></div>
+                                <div style="margin-left:120px;font-size:18px;">终端管理登录</div>
+                                <div style="height:20px;">
+                                    &nbsp;
+                                </div>
+                                <div class="loginpage_line">
+                                    <div class="text_desc trad">用户:</div>
+                                    <input name="user_name" id="user_name" value="useradmin" type="text"></input>
+                                </div>
+                                <div class="loginpage_line">
+                                    <span class="text_desc trad">密码:</span>
+                                    <span style="width:35%;MARGIN-RIGHT: auto; MARGIN-LEFT: auto;"><input name="loginpp"
+                                            id="loginpp" class="board" type="password"
+                                            autocomplete="off"></input></span>
+                                    <span id="login_error_hint" align="right"
+                                        style="float:right; width:45%;display:none;">
+                                        <font color='red'>密码输入错误，请重新输入</font>
+                                    </span>
+                                </div>
+                                <div style="width:180px;margin: auto auto auto 275px;">
+                                    <span style="float:left;"><input id="login_btn" onclick="onlogin(1)" value="登录"
+                                            type="button" /></span>
+                                    <span style="float:left;"><input type="reset" id="reset_btn" onclick='onlogin(2)'
+                                            value="取消" /></span>
+                                    <span style="float:right;"><input type="button" id="register_btn"
+                                            onclick='onlogin(3)' value="设备注册" /></span>
+                                </div>
+                                <div style="float:left;color:red;font-size:16px;margin-left:100px;margin-top: 15px;">
+                                    非电信维护人员，请勿操作‘设备注册’按钮，否则易导致故障</div>
+                            </div>
+                        </td>
+                        <td width=78 background="../image/bg.gif" style="border:0;"></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div align="center" style="display:none" id="anhui_pol">
+        <div class="anhui_pol_form">
+            <table background="../image/back.gif" width="640px;" height="323px;" align="center" cellpadding="0px" cellspacing="0px;">
+                <tr>
+                    <td width="50%"></td>
+                    <td width="50%">
+                        <table width="100%">
+                            <tr height="25px"><td></td></tr>
+                            <tr>
+                                <td align="right">用户名</td>
+                                <td>
+                                    <input type="text" class="dl_text" name="user_name_pol" id="user_name_pol" value="useradmin" />
+                                </td>
+                            </tr> 
+                            <tr>
+                                <td align="right">密&nbsp;&nbsp;码</td>
+                                <td>
+                                    <input type="password" class="dl_text" name="loginpp_pol" id="loginpp_pol" autocomplete="off" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td align="right"></td>
+                                <td>
+                                    <span id="login_error_hint_pol" style="display:none;">
+                                        <font color='red'>密码输入错误，请重新输入</font>
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr height="8px"></tr>
+                            <tr>
+                                <td colspan="2" align="left" style="padding-left:60px;">
+                                    <input type="button" name="login" value="登录" class="an" id="login_btn_pol" onclick="onlogin(1)" />
+                                    <input type="reset" name="reset" value="重置" class="an" id="reset_btn_pol" onclick='onlogin(2)' />
+                                    <input id="register_btn_pol" type="button" name="register_btn_pol" onclick='onlogin(3)' value="LOID注册" class="an" />
+                                </td>
+                            </tr> 
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+<script type="text/javascript" src="/plugins/polyfill" data-main="/js/login.js"></script>
+</body>
+</html>

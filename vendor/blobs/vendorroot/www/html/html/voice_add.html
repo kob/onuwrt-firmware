@@ -1,0 +1,262 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/voice_add.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">补充业务设置</p>
+        <p class="main_header_hint">在本页面，您可以修改宽带电话补充业务参数。</p>
+    </div>
+    <form id="voice_add_form">
+        <div class="main_content">
+            <div class="main_item sip_item ims_item" style="display:none">
+                <div class="main_item_name">极性反转</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="PolarityReversalMode" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">时间同步</div>
+                <div class="main_item_content">
+                    <select id="TimeSyncMode" class="main_select">
+                        <option value="0">不同步</option>
+                        <option value="1">同步系统时间</option>
+                        <option value="2">同步核心网时间</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">来显模式</div>
+                <div class="main_item_content">
+                    <select id="CountryRegion" class="main_select">
+                        <option value="MDMF">FSK</option>
+                        <option value="DTMF">DTMF</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item ims_item" style="display:none">
+                <div class="main_item_name">订阅开关[线路1]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="EnableSubsAfterReg_1" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item ims_item ims_line2_item" style="display:none">
+                <div class="main_item_name">订阅开关[线路2]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="EnableSubsAfterReg_2" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item ims_item ims_line3_item" style="display:none">
+                <div class="main_item_name">订阅开关[线路3]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="EnableSubsAfterReg_3" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item ims_item ims_line4_item" style="display:none">
+                <div class="main_item_name">订阅开关[线路4]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="EnableSubsAfterReg_4" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item ims_item" style="display:none">
+                <div class="main_item_name">三方通话控制方式</div>
+                <div class="main_item_content">
+                    <select id="ThreePartyInIMS" class="main_select">
+                        <option value="0">终端本地</option>
+                        <option value="1">服务器</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item ims_item" style="display:none">
+                <div class="main_item_name">三方通话URI[线路1]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="conferenceuri_1" name="conferenceuri_1" />
+                </div>
+            </div>
+            <div class="main_item ims_item ims_line2_item" style="display:none">
+                <div class="main_item_name">三方通话URI[线路2]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="conferenceuri_2" name="conferenceuri_2" />
+                </div>
+            </div>
+            <div class="main_item ims_item ims_line3_item" style="display:none">
+                <div class="main_item_name">三方通话URI[线路3]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="conferenceuri_3" name="conferenceuri_3" />
+                </div>
+            </div>
+            <div class="main_item ims_item ims_line4_item" style="display:none">
+                <div class="main_item_name">三方通话URI[线路4]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="conferenceuri_4" name="conferenceuri_4" />
+                </div>
+            </div>
+            <div class="main_item sip_item" style="display:none">
+                <div class="main_item_name">热线启用[线路1]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="HotlineEnable_1" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line2_item" style="display:none">
+                <div class="main_item_name">热线启用[线路2]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="HotlineEnable_2" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line3_item" style="display:none">
+                <div class="main_item_name">热线启用[线路3]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="HotlineEnable_3" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line4_item" style="display:none">
+                <div class="main_item_name">热线启用[线路4]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="HotlineEnable_4" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item" style="display:none">
+                <div class="main_item_name">热线延时[线路1]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="L1_HotlineTimer" maxlength="12"
+                        name="L1_HotlineTimer" />
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line2_item" style="display:none">
+                <div class="main_item_name">热线延时[线路2]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="L2_HotlineTimer" maxlength="12"
+                        name="L2_HotlineTimer" />
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line3_item" style="display:none">
+                <div class="main_item_name">热线延时[线路3]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="L3_HotlineTimer" maxlength="12"
+                        name="L3_HotlineTimer" />
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line4_item" style="display:none">
+                <div class="main_item_name">热线延时[线路4]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="L4_HotlineTimer" maxlength="12"
+                        name="L4_HotlineTimer" />
+                </div>
+            </div>
+            <div class="main_item ims_item sip_item" style="display:none">
+                <div class="main_item_name">热线号码[线路1]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="hotlineuri_1" name="hotlineuri_1" />
+                </div>
+            </div>
+            <div class="main_item ims_item sip_item ims_line2_item sip_line2_item" style="display:none">
+                <div class="main_item_name">热线号码[线路2]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="hotlineuri_2" name="hotlineuri_2" />
+                </div>
+            </div>
+            <div class="main_item ims_item sip_item ims_line3_item sip_line3_item" style="display:none">
+                <div class="main_item_name">热线号码[线路3]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="hotlineuri_3" name="hotlineuri_3" />
+                </div>
+            </div>
+            <div class="main_item ims_item sip_item ims_line4_item sip_line4_item" style="display:none">
+                <div class="main_item_name">热线号码[线路4]</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="hotlineuri_4" name="hotlineuri_4" />
+                </div>
+            </div>
+            <div class="main_item sip_item" style="display:none">
+                <div class="main_item_name">三方通话[线路1]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="ThreeWayCallingEnable_1" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line2_item" style="display:none">
+                <div class="main_item_name">三方通话[线路2]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="ThreeWayCallingEnable_2" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line3_item" style="display:none">
+                <div class="main_item_name">三方通话[线路3]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="ThreeWayCallingEnable_3" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line4_item" style="display:none">
+                <div class="main_item_name">三方通话[线路4]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="ThreeWayCallingEnable_4" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item" style="display:none">
+                <div class="main_item_name">呼叫等待[线路1]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="CallWaitingEnable_1" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line2_item" style="display:none">
+                <div class="main_item_name">呼叫等待[线路2]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="CallWaitingEnable_2" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line3_item" style="display:none">
+                <div class="main_item_name">呼叫等待[线路3]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="CallWaitingEnable_3" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item sip_item sip_line4_item" style="display:none">
+                <div class="main_item_name">呼叫等待[线路4]</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="CallWaitingEnable_4" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item h248_item" style="display:none" id="h248_item_heartbeatstyle">
+                <div class="main_item_name">心跳方式</div>
+                <select id="heartbeatstyle" class="main_select">
+                    <option class="option_1" value="1">被动心跳回应</option>
+                    <option class="option_2" value="0">被动心跳关闭</option>
+                </select>
+            </div>
+            <div class="main_item h248_item" style="display:none">
+                <div class="main_item_name" id="heartbeatswitch_title">心跳开关</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="HeartbeatMode" />&nbsp;
+                </div>
+            </div>
+            <div class="main_item h248_item" style="display:none">
+                <div class="main_item_name" id="HeartbeatPeriod">心跳周期</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="HeartbeatCycle" maxlength="12"
+                        name="HeartbeatCycle" />
+                </div>
+            </div>
+            <div class="main_item h248_item" style="display:none">
+                <div class="main_item_name">心跳次数</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="HeartbeatCount" maxlength="12"
+                        name="HeartbeatCount" />
+                </div>
+            </div>
+        </div>
+        <div class="main_save">
+            <input type="button" class="input_button" value="保存" onclick="saveApply()" />
+        </div>
+    </form>
+</body>
+
+</html>

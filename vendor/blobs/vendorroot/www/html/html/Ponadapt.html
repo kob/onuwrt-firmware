@@ -1,0 +1,40 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+        </script>
+        <script language="javascript" src="../js/Ponadapt.js"></script>
+        </script>
+    </head>
+    <body class='main_config_body'>
+        <div class="main_header">
+            <p class="main_header_hint"></p>
+        </div>
+        <fh-fo-rm>
+            <div class="main_content">
+                <div class="main_item">
+                    <div class="main_item_name">启用PON自适应</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="X_FH_SwitchAutoEnable"/>&nbsp;
+                    </div>
+                </div>
+            </div>
+            <div class="main_content">
+                <div class="main_item" id="X_FH_WanInterface_div">
+                    <div class="main_item_name">切换PON模式</div>
+                    <div class="main_item_content">
+                        <select id="PONMode">
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="main_save">
+                <input type="button" class="input_button width-100px margin-10px" value="保存" onclick="saveApply()"/>
+            </div>
+        </fh-fo-rm>
+    </body>
+</html>

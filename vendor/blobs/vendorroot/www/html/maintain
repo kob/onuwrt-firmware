@@ -1,0 +1,155 @@
+#!/bin/sh
+echo Content-type: text/html
+
+echo "
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset=\"utf-8\">
+    <script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+    <script src=\"/js/xhr.js\"></script>
+    <script>
+    var g_area_code = \"Trunk\";
+    var g_loid_result;
+    function formload()
+    {
+        XHR.get(\"get_factory_mode\", null, showFactoryTip);
+    }
+    function showFactoryTip(getdata)
+    {
+        g_area_code = getdata.area_code;
+        g_loid_result = getdata.loid_result;
+        if(getdata.area_code == 'Anhui')
+        {
+            window.location=\"html/login_anhui.html\";
+        }
+        else if(getdata.area_code == 'Fujian')
+        {
+            window.location=\"html/login.html\";
+        }
+        if((getdata.loid_result == '1') && (getdata.area_code == 'Anhui' || getdata.area_code == 'Zhejiang' || getdata.area_code == 'Hebei' || getdata.area_code == 'Hainan' || getdata.area_code == 'Heilongjiang'))
+        {
+          document.getElementById(\"register\").innerHTML =\"<br>此设备已注册,无需再进行注册\";
+          document.getElementById(\"register_btn\").disabled = true;
+        }
+        if (getdata.area_code == 'Tianjin')
+        {
+            document.getElementById(\"ping_lab\").style.display = \"\";
+            document.getElementById(\"wan_lab\").style.display = \"\";
+        }
+        else
+        {
+            document.getElementById(\"ping_lab\").style.display = \"none\";
+            document.getElementById(\"wan_lab\").style.display = \"none\";
+        }
+    }
+    function onlogin(a) 
+    {
+        if (a ==1)
+        {
+            if(g_area_code == \"Tianjin\")
+            {
+                window.location=\"html/register_ty.html\";
+            }
+            else if(g_area_code == \"Gansu\" && g_loid_result == \"1\")
+            {
+                alert(\"光猫已经注册，无需重新注册，如需注册，需进行恢复出厂设置，该操作可能导致业务异常，需谨慎使用!\")
+            }    
+            else if(g_area_code == \"Chongqing\")
+            {
+                if(g_loid_result == \"1\")
+                {
+                    window.location=\"html/register_Chongqinged.html\";
+                }
+                else
+                {
+                    if (confirm(\"注册前请拔掉光纤！注册操作如下：1.拔掉光纤 2.填写LOID 3.点击“注册”按钮 4.插上光纤\"))
+                    {
+                        window.location=\"html/register_Chongqing.html\";
+                    }
+                }
+            }
+            else if (g_area_code == \"Hebei\")
+            {
+                window.location=\"html/register_Hebei.html\";
+            }
+            else if ((g_area_code == \"Hubei\" || g_area_code == \"Hunan\") && g_loid_result == \"1\")
+            {
+                window.location=\"html/registed.html\";
+            }
+            else if (g_area_code == \"Hainan\")
+            {
+                window.location=\"html/register_Hainan.html\";
+            }
+            else
+            {
+                window.location=\"html/register.html\";
+            }
+        }    
+        else if (a ==2)
+        {
+            window.location=\"html/ping_TJ.html\";
+        }    
+        else if (a ==3)
+        {
+            window.location=\"html/ipconInfo_TJ.html\";
+        }
+    }
+    function backToLoginPage() 
+    {
+        if (g_area_code == \"Hainan\")
+        {
+            window.location.href = \"index.html\";
+        }
+        else
+        {
+        var host = window.location.host;
+        var ipaddr = host.substring(0, host.length - 5);
+        window.location.href = \"http://\"+ipaddr;
+        }
+    }    
+    </script>
+    </head>
+    <link type="text/css" rel="stylesheet" href="/css/main_style.css">
+    <body onload='formload()'>
+        <div id='first_div'>
+            <div id='main_body_div2'>
+                <img id='login_big_logo' src='/image/login_logo.png'>
+                <div id='login_input_div'>
+                    <table style='border: 0px none;color: #3c4c4c;' cellspacing=0 cellpadding=0>
+                        <tr style='height: 60px;' valign='bottom'>
+                            <td></td>
+                            <td align='left'>
+                                <br>
+                                <input type='button' id='register_btn' class='submit_button' value='设备注册' onclick='onlogin(1)'>    
+                                <span id='register'><span>
+                            </td>
+                        </tr>
+                        <tr style='height: 60px;display:none;' valign='bottom'  id='ping_lab'>
+                            <td></td>
+                            <td align='left'>
+                                <br>
+                                <input type='button' id='ping_btn' class='submit_button' value='ping测试' onclick='onlogin(2)'>                                                
+                            </td>
+                        </tr>
+                        <tr style='height: 60px;display:none;' valign='bottom'  id='wan_lab'>
+                            <td></td>
+                            <td align='left'>
+                                <br>
+                                <input type='button' id='wan_btn' class='submit_button' value='网络侧信息' onclick='onlogin(3)'>                                                
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div id='login_input_div2'>    
+                    <div align=right><A href=\"javascript:void(0);\" onclick='backToLoginPage()'><FONT size=2 color=#000000>返回登录页面</FONT></A></div>
+                </div>
+                <!--暂不知中国电信智能网关管理平台的网址，所以用中国电信的网址-->
+                <div id='copyright_div2'>Copyright &copy; 2015 中国电信 All Rights Reserved.&nbsp;&nbsp;
+                    <img src='/image/tianyi.png'/>
+                    <a>中国电信智能网关管理平台</a>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>"

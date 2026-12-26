@@ -1,0 +1,144 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+	<head>
+		<title>中国电信智能网关</title>
+		<meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+		<meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+		<script type="text/javascript" src='/plugins/jquery.min.js'></script>
+		<script>
+			document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+			document.write("<script src='..\/js\/itms_register_Tianjin.js?v=" + Math.random() + "'><\/script>");
+		</script>
+	</head>
+	<script language="javascript">
+	function returnah()
+	{
+		window.location="../index.html";
+	}			
+	</script>
+	<body>
+	<div>
+		<!--<div id="register_div" style="top:0">
+		<TABLE cellSpacing=0 cellPadding=0 width=808 align=center border=0>
+			<TR>
+				<TD ><IMG height=137 src="../image/register_header.gif" width=808 /></TD>
+			</TR>
+			<TR>
+				<TD>
+					<TABLE cellSpacing=0 cellPadding=0 align=middle width=808 border=0>
+					<TR>
+						<TD width=77 background="../image/bg.gif" rowSpan=3></TD>
+						<TD align=center width=653 height="200" background="../image/register_new_bg.png">
+							<TABLE cellSpacing=0 cellPadding=0 width=96% height=15% border=0>
+								<TR><TD align=right><A href="../index.html"><FONT size=2 color=#000000>返回登录页面</FONT></A></TD></TR>
+							</TABLE>
+							<TABLE cellSpacing=0 cellPadding=0 width=470 border=0 height=80%>
+								<TR>
+									<TD colSpan=2 height=32></TD>
+								</TR>
+								<TR>
+									<TD colSpan=2 height=8></TD>
+								</TR>
+								<TR>
+									<TD colSpan=2 style=\"font-size: 12px;\">终端业务注册提示：</TD>
+								</TR>
+								<TR>
+									<TD colSpan=2 style=\"font-size: 13px;\">请插紧“网络G”接口光纤，检查并确认光信号灯已经处于熄灭状态</TD>
+								</TR>
+								<TR>
+									<TD colSpan=2 style=\"font-size: 13px;\">准确输入“逻辑ID”和“密码”，点击“注册”进行注册</TD>
+								</TR>
+								<TR>
+									<TD colSpan=2 style=\"font-size: 13px;\">在注册及业务下发过程中（10分钟内）不要断电，不要拔光纤</TD>
+								</TR>
+								<TR>
+									<TD colSpan=2 style=\"font-size: 13px;\">本注册功能仅用于新设备的认证及业务下发，已正常在用设备请勿重新注册</TD>
+								</TR>
+								<TR>
+									<TD valign=bottom align=right width=130 height=25><FONT size=2>逻辑ID：</FONT></TD>
+									<TD valign=bottom align=left width=130><input type="text" id="loid" name="loid"  size="24" maxlength="24">&nbsp;</TD>
+								   
+								</TR>
+								<TR height=8>
+									<TD colspan=2></TD>
+								</TR>
+								<TR>
+									<TD valign=top align=right width=130 height=25><FONT size=2>密码：</FONT></TD>
+									<TD valign=top align=left width=130><input type="text" id="password" name="password"  size="24" maxlength="12" id="password"></input></TD>
+								</TR>
+								<TR>
+									<TD align=middle colSpan=2 height=35>
+										<input type="button" id="reg_button" value="&nbsp;注&nbsp;册&nbsp;">
+											&nbsp;&nbsp;&nbsp;
+										<input type="reset" id="cancel_button" value="&nbsp;取&nbsp;消&nbsp;">
+										&nbsp;&nbsp;&nbsp;
+										<input type="button" class="input_button" id="check_button" value="自检" />	
+									</TD>
+								</TR>
+								<TR>
+									<TD align=center colSpan=2 width=100% height=20><font size="2">中国电信上网障碍客服热线：10000</TD>
+								</TR>
+								<TR>
+									<TD align=left colSpan=2 height=60></TD>
+								</TR>
+							</TABLE>
+						</TD>
+						<TD width=78 background="../image/bg.gif" rowSpan=3></TD>
+					</TR>
+					</TABLE>
+				</TD>
+			</TR>
+		</TABLE>
+		</div>
+	</div>-->
+	<div id="progress_div" style="display:none;top:0px">
+		<TABLE cellSpacing=0 cellPadding=0 width=808 align=center border=0>
+			<TR>
+				<TD ><IMG height=137 src="../image/register_header.gif" width=808 height=500/></TD>
+			</TR>
+			<TR>
+				<TD>
+					<TABLE cellSpacing=0 cellPadding=0 align=middle width=808 border=0>
+					<TR>
+						<TD width=77 background="../image/bg.gif" rowSpan=3></TD>
+						<TD align=center width=653 height=340 background="../image/register_new_bg.png">
+							<TABLE cellSpacing=0 cellPadding=0 width=96% height=15% border=0>
+								<TR>
+								<TD align=right><A href="../index.html"><FONT size=2 color=#000000>返回登录页面</FONT></A></TD>
+								</TR>
+							</TABLE>
+							<TABLE cellSpacing=0 cellPadding=0 width=450 border=0 height=70%>					
+										
+							    <TR height=15>
+									<TD align=middle colSpan=2>			
+										<div class="progress_container"> 
+											<div id="progress_bar" style="width:0%;"></div>  
+										</div>
+									</TD>
+								</TR>
+								<TR height=15>
+									<TD align=middle colSpan=2 id="progress_hint">家庭网关正在注册OLT</TD>
+								</TR>
+								<TR id="returnbtn" style="display:none;">
+									<TD align=middle colSpan=2 height=15>													
+										<input type="button" onclick="returnah()"  value="&nbsp;返&nbsp;回&nbsp;">									
+									</TD>
+								</TR>
+								<TR height=15>
+									<TD align=center colSpan=2 width=100%><font size=2>中国电信上网障碍客服热线：10000</TD>
+								</TR>
+								<TR>
+									<TD align=left colSpan=2 height=20></TD>
+								</TR>
+							</TABLE>
+						</TD>
+						<TD width=78 background="../image/bg.gif" rowSpan=3></TD>
+					</TR>
+					</TABLE>
+				</TD>
+			</TR>
+		</TABLE>
+	</div>
+	</body>
+</html>

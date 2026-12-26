@@ -1,0 +1,22 @@
+
+config key '0'
+	option 0 '3a'
+	option 1 'f9c0b0dc4ab45bbb480ae639cdc157e697ec1605bd202858fed184eb4c9df15d'
+	option 2 'b1c3fb7ef664f483c50c36563b5ee48e'
+	option 3 '2231dd421fcea995758658c636db8c0f5ed1777aefbb4dc6b94f09b1630467f2'
+
+config key '40'
+	option 0 '3a'
+	option 1 'eb43b2d7d37fc04bf7a559c1b4340f36f0ab13c81ed3213f600d4933d405c0f4'
+	option 2 '7e147843c122a90c3f02b74d956c9f68'
+	option 3 '6a10382c247130dfe454ec9ab97435ef8b4a45cb98524f3fed87171791966377'
+
+config key '80'
+	option 0 '3a'
+	option 1 '6a04739af4ee6701b0490649bd5d6c6ab9ea6e9e02b3cc93a78fba726edeb6dc'
+	option 2 '6232ab22fc5696a181f6029cacc51bcf'
+	option 3 'f8fe33847195cda1e4fa8f7b9a2f020f6f69a1c9feb8ea8865ecaacef277a4ec'
+
+config key 'E'
+	option value '0000000000000000'
+

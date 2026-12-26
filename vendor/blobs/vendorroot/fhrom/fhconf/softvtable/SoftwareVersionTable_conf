@@ -1,0 +1,136 @@
+config key 'CH_CT_Temp'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Trunk'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Hubei'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Jiangsu'
+    option value '202510'
+	option encryflag '0'
+	
+config key 'CH_CT_Anhui'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Zhejiang'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Shanghai'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Fujian'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Hainan'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Guangdong'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Guangxi'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Hunan'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Gansu'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Jiangxi'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Qinghai'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Xinjiang'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Chongqing'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Beijing'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Tianjin'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Heilongjiang'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Jilin'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Liaoning'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Hebei'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Henan'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Shanxi'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Shandong'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Neimeng'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Ningxia'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Shan_xi'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Sichuan'
+    option value '5000'
+	option encryflag '0'
+	
+config key 'CH_CT_Yunnan'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Guizhou'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_Xizang'
+    option value '0'
+	option encryflag '0'
+	
+config key 'CH_CT_PRIVATE'
+    option value '0'
+	option encryflag '0'
+	

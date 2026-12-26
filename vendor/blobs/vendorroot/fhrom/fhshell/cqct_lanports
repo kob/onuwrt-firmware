@@ -1,0 +1,9 @@
+#!/bin/sh
+# this shell is for Chongqing CT QOE request
+
+main()
+{
+	echo "lanports=4"
+}
+
+main

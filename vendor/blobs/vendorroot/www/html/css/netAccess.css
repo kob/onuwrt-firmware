@@ -1,0 +1,63 @@
+@font-face{
+	font-family: cuSong;
+	src:url("/css/HYCuSong.ttf");
+}
+
+.accessDiv {
+    margin: 30px 0 0 10px;
+    display: none;
+}
+.accessTips {
+    margin: 30px 0 0 10px;
+    display: none;
+    color: red;
+    line-height: 24px;
+}
+
+.maring_left70 {
+    margin-left: 70px;
+}
+
+.btn {
+	background-color: #4CAF50;
+	border: none;
+	color: #FFFFFF;
+	padding: 1px 32px;
+	text-align: center;
+	-webkit-transition-duration: 0.4s;
+	transition-duration: 0.4s;
+	margin: 25px 0 !important;
+	text-decoration: none;
+	font-size: 16px;
+	width: 150px;
+	height: 40px;
+	color: black;
+	border-radius: 12px;
+	cursor: pointer;
+}
+
+.accessBody {
+	background: url("/image/netacc.png") no-repeat;
+    background-size: 250px;
+	height: 125px;
+	width: 250px;
+	margin-left:20px;
+}
+
+#permitNumber {
+    font-family:cuSong;
+    font-size: 20pt;
+    width: 100%;
+    height: 22px;
+    text-align: center;
+    padding-top: 68px
+}
+#logoId {
+    font-family:cuSong;
+    font-size: 11pt;
+    color: #FFFFFF;
+    width: 100%;
+    height: 10px;
+    text-align: center;
+    padding-top: 18px
+}

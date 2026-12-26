@@ -1,0 +1,16 @@
+#!/bin/sh
+cpu_type=`uci -c /var get deviceinfo.cpu_type.value`
+if [ "$cpu_type" == "Hi5662Y" ]; then
+	echo "CPU_CORE_NUM=2"
+elif [ "$cpu_type" == "Hi5663H" ]; then
+	echo "CPU_CORE_NUM=2"
+elif [ "$cpu_type" == "Hi5681T" ]; then
+	echo "CPU_CORE_NUM=4"
+elif [ "$cpu_type" == "Hi5682T" ]; then
+	echo "CPU_CORE_NUM=2"
+else
+	echo "CPU_CORE_NUM=2"
+fi
+
+
+

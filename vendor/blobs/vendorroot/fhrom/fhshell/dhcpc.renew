@@ -1,0 +1,17 @@
+#!/bin/sh
+# Sample udhcpc renew script
+export PATH=/home/bin:/home/scripts:/opt/bin:/bin:/sbin:/usr/bin:/usr/local/jamvm/bin:/opt/scripts:/usr/sbin:/opt/bin:/opt/sbin:/opt/usr/bin:/opt/usr/sbin:/fhrom/bin
+export LD_LIBRARY_PATH=/lib:/lib/gpl:/lib64/gpl:/lib64:/fhrom/lib
+interface=$1
+ip="0.0.0.0"
+broadcast="0.0.0.0"
+subnet="0.0.0.0"
+router="0.0.0.0"
+dns="0.0.0.0"
+domain="0.0.0.0"
+vendor_specific="0"
+dhcpc_proxyserver="0"
+
+ubus call fh_svcmgr_dhcpc fh_svcmgr_dhcpc_notify "{\"interface\":\"$interface\",\"ip\":\"$ip\",\"broadcast\":\"$broadcast\",\"subnet\":\"$subnet\",\"route\":\"$router\",\"dns\":\"$dns\",\"domain\":\"$domain\",\"vendor_specific\":\"$vendor_specific\", \"dhcpc_proxyserver\": \"$dhcpc_proxyserver\"}"
+
+exit 0

@@ -1,0 +1,132 @@
+config key 'Trunk'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Hubei'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Jiangsu'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Anhui'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Zhejiang'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Shanghai'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Fujian'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Hainan'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Guangdong'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Guangxi'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Hunan'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Gansu'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Jiangxi'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Qinghai'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Xinjiang'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Chongqing'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Beijing'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Tianjin'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Heilongjiang'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Jilin'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Liaoning'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Hebei'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Henan'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Shanxi'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Shandong'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Neimeng'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Ningxia'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Shan_xi'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Sichuan'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Yunnan'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Guizhou'
+    option value '0'
+	option encryflag '0'
+	
+config key 'Xizang'
+    option value '0'
+	option encryflag '0'
+	
+config key 'PRIVATE'
+    option value '0'
+	option encryflag '0'
+	

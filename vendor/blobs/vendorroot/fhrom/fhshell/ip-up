@@ -1,0 +1,75 @@
+#!/bin/sh
+echo "ip-up-script:" > /var/ubus_message
+
+interface_name="$1"
+tty_device="$2"
+speed="$3"
+local_IP_address="$4"
+remote_IP_address="$5"
+ipparam="$6"
+DNS1="$7"
+DNS2="$8"
+snid="$9"
+
+echo "interface_name=${interface_name}" >> /var/ubus_message
+echo "tty_device=${tty_device}" >> /var/ubus_message
+echo "speed=${speed}" >> /var/ubus_message
+echo "local_IP_address=${local_IP_address}" >> /var/ubus_message
+echo "remote_IP_address=${remote_IP_address}" >> /var/ubus_message
+echo "ipparam=${ipparam}" >> /var/ubus_message
+export PATH=/home/bin:/home/scripts:/opt/bin:/bin:/sbin:/usr/bin:/usr/local/jamvm/bin:/opt/scripts:/usr/sbin:/opt/bin:/opt/sbin:/opt/usr/bin:/opt/usr/sbin:/fhrom/bin
+export LD_LIBRARY_PATH=/lib:/lib/gpl:/lib64/gpl:/lib64:/fhrom/lib
+if [ $snid -gt 50 ] && [ $snid -lt 100 ]; then
+	ubus call vpn pppd_notify "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"ip\":\"$local_IP_address\",\"route\":\"$remote_IP_address\",\"dns1\":\"$DNS1\",\"dns2\":\"$DNS2\",\"snid\":\"$snid\"}"
+	date >> /var/ubus_message
+	echo "ubus call vpn up "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"ip\":\"$local_IP_address\",\"route\":\"$remote_IP_address\",\"dns1\":\"$DNS1\",\"dns2\":\"$DNS2\",\"snid\":\"$snid\"}"" >> /var/ubus_message
+	exit 0
+fi
+if [ "$tty_device" == "br0" ]; then
+	iptables -I INPUT -i ${interface_name} -j ACCEPT
+	iptables -I FORWARD -i ${interface_name} -j ACCEPT
+exit 0
+fi
+if [ "${interface_name}" == "ppp99" ]
+then
+ip ro add default via ${remote_IP_address} dev ppp99
+fi
+
+cfg_cmd setuci /var/curPppStatus $tty_device "ERROR_NONE" 0
+uptime=`cat /proc/uptime | awk -F. '{print$(1)}'`
+touch /var/pppoe_duration_time
+cfg_cmd setuci /var/pppoe_duration_time TIME $uptime 0
+
+if [ -f "/var/wancq" ]; then
+	
+	file_tty_device=`uci -c /var/ get wancq.interface_name.value`
+	
+	if [ "x${file_tty_device}" == "x${tty_device}" ]
+	then	
+		cfg_cmd setuci /var/wancq "remote_IP_address" $5 0
+		if [ "X${DNS1}" != "X" ];then
+		echo "nameserver $DNS1" >> /etc/resolv.conf
+		cfg_cmd setuci /var/wancq "DNS1" $DNS1 0
+		fi
+		
+		if [ "X${DNS2}" != "X" ];then
+		echo "nameserver $DNS2" >> /etc/resolv.conf
+		cfg_cmd setuci /var/wancq "DNS2" $DNS2 0
+		fi
+		
+		exit 0
+	fi
+fi
+
+if [ -e "/var/bridge_httpget" ]
+then
+	ubus call httpget httpget_handle_pppoe_notify "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"ip\":\"$local_IP_address\",\"route\":\"$remote_IP_address\",\"dns1\":\"$DNS1\",\"dns2\":\"$DNS2\",\"snid\":\"$snid\"}"
+	rm /var/bridge_httpget
+fi
+
+ubus call pppoe notify "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"ip\":\"$local_IP_address\",\"route\":\"$remote_IP_address\",\"dns1\":\"$DNS1\",\"dns2\":\"$DNS2\",\"snid\":\"$snid\"}"
+
+date >> /var/ubus_message
+echo "ubus call pppoe up "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"ip\":\"$local_IP_address\",\"route\":\"$remote_IP_address\",\"dns1\":\"$DNS1\",\"dns2\":\"$DNS2\",\"snid\":\"$snid\"}"" >> /var/ubus_message
+
+exit 0

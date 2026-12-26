@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta http-equiv="pragma" content="no-cache">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="renderer" content="webkit|ie-comp|ie-stand">
+<title>产侧信息</title>
+<script type="text/javascript" src="/plugins/checkBrowser.js"></script>
+<script type="text/javascript" src="/plugins/vue.min.js"></script>
+</head>
+<body>
+<div id="app" v-if="showPage">
+    <div style="padding: 10px">
+        <b>产测信息</b>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3" border="1px">
+            <tr>
+                <td>device_model</td>
+                <td>{{factoryData.devicetype}}</td>
+            </tr>
+            <tr>
+                <td>onu_mac</td>
+                <td>{{factoryData.onu_mac}}</td>
+            </tr>
+            <tr>
+                <td>br0_mac</td>
+                <td>{{factoryData.br0mac}}</td>
+            </tr>
+            <tr>
+                <td>internet_mac</td>
+                <td>{{factoryData.internetmac}}</td>
+            </tr>
+            <tr v-if="factoryData.gateway_type != 'fttr_sub' || (factoryData.gateway_type == 'fttr_sub' && factoryData.tr069mode != '0')">
+                <td>tr069_mac</td>
+                <td>{{factoryData.tr069mac}}</td>
+            </tr>
+            <tr v-if="factoryData.gateway_type != 'fttr_sub'">
+                <td>voip_mac</td>
+                <td>{{factoryData.voipmac}}</td>
+            </tr>
+            <tr>
+                <td>priprotocolmac</td>
+                <td>{{factoryData.priprotocolmac}}</td>
+            </tr>
+            <tr>
+                <td>ssid2G_name</td>
+                <td>{{factoryData.ssid1}}</td>
+            </tr>
+            <tr>
+                <td>ssid2G_pwd</td>
+                <td>{{factoryData.ssid1_pwd}}</td>
+            </tr>
+            <tr>
+                <td>ssid2G_authmode</td>
+                <td>{{factoryData.ssid1_authmode}}</td>
+            </tr>
+            <tr>
+                <td>ssid5G_name</td>
+                <td>{{factoryData.ssid5}}</td>
+            </tr>
+            <tr>
+                <td>5GPassword</td>
+                <td>{{factoryData.ssid5_pwd}}</td>
+            </tr>
+            <tr>
+                <td>ssid5G_authmode</td>
+                <td>{{factoryData.ssid5_authmode}}</td>
+            </tr>
+            <tr>
+                <td>user_pwd</td>
+                <td>{{factoryData.user_pwd}}</td>
+            </tr>
+            <tr>
+                <td>device_oui</td>
+                <td>{{factoryData.deviceoui}}</td>
+            </tr>
+            <tr>
+                <td>device_sn</td>
+                <td>{{factoryData.device_sn}}</td>
+            </tr>
+            <tr>
+                <td>gpon_sn</td>
+                <td>{{factoryData.gpon_sn}}</td>
+            </tr>
+            <tr v-if="factoryData.gateway_type == 'fttr_sub'">
+                <td>fttr_sn</td>
+                <td>{{factoryData.fttrsn}}</td>
+            </tr>
+            <tr>
+                <td>CTEI</td>
+                <td>{{factoryData.ctei}}</td>
+            </tr>
+            <tr v-if="factoryData.gateway_type == 'fttr_main'">
+                <td>lan_optic_serial</td>
+                <td>{{factoryData.lan_optic_serial}}</td>
+            </tr>
+            <tr v-if="factoryData.gateway_type == 'fttr_main'">
+                <td>lan_optic_type</td>
+                <td>{{factoryData.lan_optic_type}}</td>
+            </tr>
+            <tr>
+                <td>software_version</td>
+                <td>{{factoryData.software_version}}</td>
+            </tr>
+            <tr>
+                <td>hardware_version</td>
+                <td>{{factoryData.hardware_version}}</td>
+            </tr>
+            <tr>
+                <td>custom</td>
+                <td>{{factoryData.custom}}</td>
+            </tr>
+            <tr>
+                <td>area</td>
+                <td>{{factoryData.area}}</td>
+            </tr>
+            <tr>
+                <td>build</td>
+                <td>{{factoryData.build}}</td>
+            </tr>
+            <tr>
+                <td>build_num</td>
+                <td>{{factoryData.build_number}}</td>
+            </tr>
+            <tr>
+                <td>configcheck</td>
+                <td>{{factoryData.configcheck}}</td>
+            </tr>
+            <tr>
+                <td>vendor_id</td>
+                <td>{{factoryData.vendor_id}}</td>
+            </tr>
+            <tr>
+                <td>odminfo</td>
+                <td>{{factoryData.odminfo}}</td>
+            </tr>
+            <tr>
+                <td>transceiver_serial</td>
+                <td>{{factoryData.transceiver_serial}}</td>
+            </tr>
+            <tr>
+                <td>transceiver_type</td>
+                <td>{{factoryData.transceiver_type}}</td>
+            </tr>
+            <tr>
+                <td>mac_num</td>
+                <td>{{factoryData.macnumber}}</td>
+            </tr>
+            <template v-if="factoryData.bosa_mode == '6'">
+                <tr>
+                    <td>current_ponmode</td>
+                    <td>{{factoryData.current_ponmode}}</td>
+                </tr>
+                <tr>
+                    <td>default_ponmode</td>
+                    <td>{{factoryData.default_ponmode}}</td>
+                </tr>
+            </template>
+            <tr>
+                <td>pcba_sn</td>
+                <td>{{factoryData.pcba_sn}}</td>
+            </tr>
+            <tr>
+                <td>certificate_num</td>
+                <td>{{factoryData.certificate_num}}</td>
+            </tr>
+            <tr>
+                <td>framework1</td>
+                <td>{{factoryData.Framework1}}</td>
+            </tr>
+            <tr>
+                <td>framework2</td>
+                <td>{{factoryData.Framework2}}</td>
+            </tr>
+            <tr>
+                <td>framework_active</td>
+                <td>{{factoryData.Framework_active}}</td>
+            </tr>
+            <tr>
+                <td>saf_version</td>
+                <td>{{factoryData.Framework_version}}</td>
+            </tr>
+            <tr>
+                <td>app_number</td>
+                <td>{{factoryData.appnumber}}</td>
+            </tr>
+            <tr v-for="i in factoryData.appnumber">
+                <td>app{{ i }}</td>
+                <td>{{ factoryData['app' + i] || ' ' }}</td>
+            </tr>
+            <tr>
+                <td>checkmode</td>
+                <td>{{factoryData.MPmode}}</td>
+            </tr>
+            <tr>
+                <td>factorymode</td>
+                <td>{{factoryData.factorymode}}</td>
+            </tr>
+            <tr>
+                <td>telnet_enable</td>
+                <td>{{factoryData.telnet_enable}}</td>
+            </tr>
+            <tr v-if="factoryData.gateway_type != 'fttr_sub'">
+                <td>ftp_enable</td>
+                <td>{{factoryData.ftp_enable}}</td>
+            </tr>
+            <tr>
+                <td>total_terminal_number</td>
+                <td>{{factoryData.total_terminal_number}}</td>
+            </tr>
+            <tr v-if="factoryData.gateway_type != 'fttr_sub' || (factoryData.gateway_type == 'fttr_sub' && factoryData.tr069mode != '0')">
+                <td>itms_url</td>
+                <td>{{factoryData.itms_url}}</td>
+            </tr>
+            <tr v-if="factoryData.gateway_type != 'fttr_sub'">
+                <td>voice_protocol</td>
+                <td>{{factoryData.voice_protocol}}</td>
+            </tr>
+            <tr v-if="factoryData.tr069_wan_mtu.length > 0 && (factoryData.gateway_type != 'fttr_sub' || (factoryData.gateway_type == 'fttr_sub' && factoryData.tr069mode != '0'))">
+                <td>tr069_wan_mtu</td>
+                <td>{{factoryData.tr069_wan_mtu}}</td>
+            </tr>
+            <tr>
+                <td>wan_connection</td>
+                <td v-html="factoryData.wan_list_html"></td>
+            </tr>
+        </table>
+    </div>
+</div>
+<script type="text/javascript" src="/plugins/polyfill" data-main="/js/factoryInfoCheck.js"></script>
+</body> 
+</html>

@@ -1,0 +1,13 @@
+
+config key 'wifi_30_enabled'
+	option value '1'
+	option encryflag '0'
+
+config key 'cfg_encrypt_mode'
+	option value '2'
+	option encryflag '0'
+
+config key 'smooth_upgrade_enabled'
+	option value '0'
+	option encryflag '0'
+

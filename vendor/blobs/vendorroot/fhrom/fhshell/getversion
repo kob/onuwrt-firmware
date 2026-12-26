@@ -1,0 +1,9 @@
+#!/bin/sh
+
+devicetype=`cfg_cmd get InternetGatewayDevice.DeviceInfo.ModelName |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+hwver=`cfg_cmd get InternetGatewayDevice.DeviceInfo.HardwareVersion |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+swver=`cfg_cmd get InternetGatewayDevice.DeviceInfo.SoftwareVersion |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+echo "MODEL=$devicetype"
+echo "HWVER=$hwver"
+echo "SWVER=$swver"

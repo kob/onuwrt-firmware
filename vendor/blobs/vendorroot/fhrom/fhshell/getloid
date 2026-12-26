@@ -1,0 +1,16 @@
+#!/bin/sh
+
+AreaCode=`uci -c /fhdata get sysinfo_conf.area_code.value`
+LoidValueResults=`cfg_cmd get InternetGatewayDevice.X_CT-COM_UserInfo.UserName|grep "get success!value="`
+LoidValue=${LoidValueResults#*success!value=}
+
+if [ $AreaCode == "Sichuan" ];then
+	if [ $# == 1 ];then
+		if [ $1 == "mnet" ];then
+			echo "\"loid\":\"$LoidValue\""
+			exit
+		fi
+	fi
+else
+	echo "LOID1=$LoidValue"
+fi

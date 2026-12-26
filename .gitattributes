@@ -6,3 +6,4 @@
 *.ko binary
 overlay/** binary
 
+vendor/blobs/** binary

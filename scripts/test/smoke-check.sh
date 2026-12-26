@@ -58,6 +58,11 @@ D="vendorroot/fhrom/fhshell/dnsmasq.sh"
 if has "$D"; then
   grepq "$D" "xg040: vendor dnsmasq disabled" && ok "原厂 dnsmasq.sh 已禁用" || bad "原厂 dnsmasq.sh 未禁用"
 fi
+if grep -rqsE 'killall([[:space:]]+-[0-9A-Za-z]+)?[[:space:]]+dnsmasq([^X]|$)|pkill[[:space:]]+dnsmasq([^X]|$)' "$R/vendorroot/fhrom/fhshell" --include='*.sh'; then
+  bad "vendorroot fhshell 仍有脚本会 killall/pkill dnsmasq"
+else
+  ok "vendorroot fhshell 脚本无残留 dnsmasq 终止命令"
+fi
 for b in wancc protocolmgr gdecms; do
   F="vendorroot/fhrom/bin/$b"
   has "$F" || continue

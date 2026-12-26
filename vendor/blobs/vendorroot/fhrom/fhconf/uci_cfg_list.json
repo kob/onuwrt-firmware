@@ -1,0 +1,13 @@
+{
+	"UCI_Files": [
+		{
+			"filename": "/fhconf/sysinfo_conf"
+		},
+		{
+			"filename": "/fhconf/u_config_conf"
+		},
+		{
+			"filename": "/fhconf/voice_digitmap_conf"
+		}
+	]
+}

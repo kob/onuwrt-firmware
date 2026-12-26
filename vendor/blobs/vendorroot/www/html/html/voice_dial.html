@@ -1,0 +1,135 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/voice_dial.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">拨号设置</p>
+        <p class="main_header_hint">在本页面，您可以修改宽带电话拨号参数。</p>
+    </div>
+    <form id="voice_dial_form">
+        <div class="main_content">
+            <div id="ims_sip_div" style="display:none">
+                <div class="main_item">
+                    <div class="main_item_name">数图</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="DigitMapEnable_checkbox" />&nbsp;
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">拨号计划规则</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="DigitMap_text"
+                            name="DigitMap_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">匹配方式</div>
+                    <div class="main_item_content">
+                        <select id="DigitMapMode_select" class="main_select">
+                            <option value="1">最小匹配</option>
+                            <option value="0">最大匹配</option>
+                            <!--<option value="2">e8c短匹配</option>
+								<option value="3">主线短匹配</option>
+								<option value="0">e8c长匹配</option>
+								<option value="1">主线长匹配</option>-->
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">“T”超时等待时间</div>
+                    <div class="main_item_content">
+                        <select id="TWaitTime_select" class="main_select">
+                            <option value="0">短定时器</option>
+                            <option value="1">长定时器</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">“.”超时等待时间</div>
+                    <div class="main_item_content">
+                        <select id="DotWaitTime_select" class="main_select">
+                            <option value="0">不等待</option>
+                            <option value="1">短定时器</option>
+                            <option value="2">长定时器</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">立即拨号时送出末尾#</div>
+                    <div class="main_item_content">
+                        <select id="OutNumberContainImmediateDialKey_select" class="main_select">
+                            <option value="0">否</option>
+                            <option value="1">是</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div id="voice_timing_div" style="display:none">
+                <div class="main_item">
+                    <div class="main_item_name">久叫不应时间(秒)</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="RingNoAnswerTimer"
+                            name="RingNoAnswerTimer" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">催挂音时间(秒)</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="HowlerToneTimer"
+                            name="HowlerToneTimer" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">放忙音时间(秒)</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="BusyToneTimer"
+                            name="BusyToneTimer" />
+                    </div>
+                </div>
+            </div>
+            <div class="main_item" id="voice_timing2_div" style="display:none">
+                <div class="main_item_name">内置嗷鸣音定时器(秒）</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" disabled id="HowlerToneTimer2" name="HowlerToneTimer2"/>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">摘机不拨号时间</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="StartDialingTimer_text"
+                        name="StartDialingTimer_text" />(10~20)s
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">长定时器</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="LongTimerValue_text"
+                        name="LongTimerValue_text" />
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">短定时器</div>
+                <div class="main_item_content">
+                    <input type="text" class="input_text" autocomplete="off" id="ShortTimerValue_text"
+                        name="ShortTimerValue_text" />
+                </div>
+            </div>
+        </div>
+        <div class="main_save">
+            <input type="button" class="input_button" value="保存" onclick="saveApply()" />
+        </div>
+    </form>
+</body>
+
+</html>

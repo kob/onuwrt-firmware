@@ -1,0 +1,13 @@
+usepeerdns
+nobsdcomp
+nodeflate
+#noauth
+refuse-eap
+require-mppe-128 
+user zhangsan
+password "000000"
+unit 10
+mtu 1400
+mru 1400
+linkname vpn_1
+nodefaultroute

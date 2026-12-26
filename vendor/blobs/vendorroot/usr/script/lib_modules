@@ -1,0 +1,706 @@
+#!/bin/sh
+### Functions for xpon
+### Define function name start with modules_*, for example modules_insmod_netfilter_ko
+
+PROFILE_CFG=/userfs/profile.cfg
+if [ -f $PROFILE_CFG ] ; then
+    . $PROFILE_CFG
+fi
+
+modules_proc_skb_limit_config()
+{
+	if [ "$TCSUPPORT_CMCC_WLAN_ENHANCE" != "" ] ;then
+		/bin/echo 14288 > /proc/net/skbmgr_driver_max_skb
+	else
+		if [ "$TCSUPPORT_DUAL_WLAN_MT7612E" != "" ] || [ "$TCSUPPORT_DUAL_WLAN_MT7615E" != "" ];then
+			/bin/echo 8192 > /proc/net/skbmgr_driver_max_skb
+		else
+			/bin/echo 10240 > /proc/net/skbmgr_driver_max_skb
+		fi
+	fi
+	/bin/echo 8192 > /proc/net/skbmgr_limit
+
+	if [ "$TCSUPPORT_CPU_EN7516" != "" ] || [ "$TCSUPPORT_CPU_EN7527" != "" ] || [ "$TCSUPPORT_CPU_EN7528" != "" ] || [ "$TCSUPPORT_CPU_EN7580" != "" ]  || [ "$TCSUPPORT_CPU_EN7523" != "" ] ;then
+		/bin/echo 20000 > /proc/net/skbmgr_driver_max_skb
+		/bin/echo 10240 > /proc/net/skbmgr_limit
+	fi
+
+	if [ "$TCSUPPORT_CPU_EN7521" != "" ] || [ "$TCSUPPORT_CPU_EN7516" != "" ] || [ "$TCSUPPORT_CPU_EN7527" != "" ] || [ "$TCSUPPORT_CPU_EN7528" != "" ];then
+		if [ "$TCSUPPORT_NP_RAM_SHRINK" != "" ] ;then
+			/bin/echo 128 > /proc/net/skbmgr_hot_list_len
+		else
+			/bin/echo 4096 > /proc/net/skbmgr_hot_list_len
+			/bin/echo 6000 > /proc/net/skbmgr_4k_limit
+		fi
+	else
+		if [ "$TCSUPPORT_CPU_EN7580" != "" ] || [ "$TCSUPPORT_CPU_EN7523" != "" ];then
+			/bin/echo 4096 > /proc/net/skbmgr_hot_list_len
+			/bin/echo 16384 > /proc/net/skbmgr_4k_limit
+			/bin/echo 36384 > /proc/net/skbmgr_driver_max_skb
+			/bin/echo 20000 > /proc/net/skbmgr_limit
+		fi
+	fi
+}
+
+an8811_custom_set_parameters()
+{
+	if [ "$TCSUPPORT_CPU_AN7583" != "" ];then
+		#RFB102 use external 8811 board
+		result_rfb_id=$(sys boardinfo show | grep rfb_102)
+		if [ -n "$result_rfb_id" ] ;then
+			echo w 0xca0f8 0x01a01503 > /proc/tc3162/en8811_buckpbus
+		fi
+	fi
+}
+
+modules_insmod_eth_lan_drivers()
+{
+	echo "insmod ETH_LAN driver"
+	insmod /lib/modules/arht_timer.ko
+	insmod /lib/modules/fe_core.ko
+	if [ "$TCSUPPORT_IFC_EN" != "" ] ;then
+		taskset 2 insmod /lib/modules/ifc.ko
+	fi
+	insmod /lib/modules/qdma_lan.ko
+	taskset 2 insmod /lib/modules/eth.ko
+	if [ -f "/lib/modules/eth_ephy.ko" ] ;then
+	taskset 2 insmod /lib/modules/eth_ephy.ko &
+	fi
+	
+	if [ "$TCSUPPORT_ETHER_8811" != "" ] ;then
+		echo "an8811 start"
+
+		if [ -f "/sys/class/leds/an8811_reset/brightness" ] ;then
+			echo 1 > /sys/class/leds/an8811_reset/brightness
+			usleep 100000
+			echo 0 > /sys/class/leds/an8811_reset/brightness
+		else
+			echo "Error! please check the device tree file, whether gpio about an8811_reset is added"
+		fi
+
+		echo "check if dts of mdio-bus exist"
+		if [ ! -d "/proc/device-tree/mdio-bus/" ] ;then
+			echo "Error! please check the device tree file, whether mdio-bus is added "
+		fi
+		
+		echo "(1) insmod mdio_arht.ko"
+		insmod /lib/modules/mdio_arht.ko
+
+		echo "(2) insmod air_en8811h.ko"
+		insmod /lib/modules/air_en8811h.ko
+
+		echo "(3) insmod 8811_bbu_api.ko"
+		insmod /lib/modules/8811_bbu_api.ko
+		echo "an8811 end"
+	fi
+	
+	if [ "$TCSUPPORT_XSI_ENABLE" != "" ] ;then
+		insmod lib/modules/xsi_phy.ko
+		if [ "$TCSUPPORT_WAN_XSI" = "" ] ;then
+			insmod lib/modules/xsi.ko
+		fi
+	fi
+	
+	if [ "$TCSUPPORT_HSGMII_LAN" != "" ] ;then
+		HSGMII_HEAD=`cat /proc/tc3162/hsgmii_lan`
+		if [ "$HSGMII_HEAD" = "1" ] ;then
+			HSG_ITF=eth0.1
+		else
+			HSG_ITF=eth0.5
+		fi
+		
+		insmod lib/modules/hsgmii_lan.ko
+		echo $HSG_ITF > /tmp/hsgmii_itf
+	fi
+	
+}
+
+modules_insmod_qdma()
+{
+	if [ "$TCSUPPORT_QDMA_BUFMGR" != "" ] ;then
+		if [ "$TCSUPPORT_NP" = "" ] || [ "$TCSUPPORT_CPU_EN7580" != "" ] || [ "$TCSUPPORT_CPU_EN7523" != "" ];then
+			insmod /lib/modules/qdma_wan.ko
+			if [ "$TCSUPPORT_CT_JOYME4" != "" ] ;then
+				if [ "$TCSUPPORT_CPU_EN7528" = "" ] && [ "$TCSUPPORT_CPU_EN7580" = "" ]  && [ "$TCSUPPORT_CPU_EN7523" = "" ] ;then
+					/userfs/bin/qdmamgr_wan set rxratelimit value 0 3000
+				fi
+			fi
+		fi
+	fi
+	
+	if [ "$TCSUPPORT_WAN_XSI" != "" ] ;then
+		insmod lib/modules/xsi_wan.ko
+	fi
+	
+	if [ "$TCSUPPORT_FORWARD_LEFT_TO_RIGHT" != "" ];then
+		if [ "$TCSUPPORT_CPU_EN7528" != "" ] || [ "$TCSUPPORT_CPU_EN7580" != "" ] ;then
+				/userfs/bin/irqCpuBind set qdma_lan1 3
+				echo mode 3 > /proc/tc3162/forward_left_to_right
+		fi
+		
+		if [ "$TCSUPPORT_CT_JOYME4" != "" ] ;then
+			if [ "$TCSUPPORT_CPU_EN7580" != "" ];then
+					/userfs/bin/qdmamgr_lan set general_rx_ratelimit config 10 enable packet fast
+					/userfs/bin/qdmamgr_lan set general_rx_ratelimit value 10 550000
+					/userfs/bin/qdmamgr_wan set general_rx_ratelimit config 10 enable packet fast
+					/userfs/bin/qdmamgr_wan set general_rx_ratelimit value 10 550000
+			fi
+		fi
+	fi
+
+	if [ "$TCSUPPORT_CTC_FTTR_MAIN" != "" ] ;then
+		echo "DLF: set ring9 ratelimit"
+		/userfs/bin/qdmamgr_lan set rxratelimit value 9 1000
+		/userfs/bin/qdmamgr_wan set rxratelimit value 9 1000
+	fi
+}
+modules_insmod_npu()
+{
+	NPUFLAG=0
+	if [ "$TCSUPPORT_WLAN_MULTI_CHIP" != "" ]; then
+		CHIPTYPE1=$(cat /proc/tc3162/wifi_chip_2g)
+		CHIPTYPE2=$(cat /proc/tc3162/wifi_chip_5g)
+		if [ "$TCSUPPORT_NPU_WIFI_OFFLOAD" != "" ] ;then
+			if [ "$CHIPTYPE1" = "4" ] && [ "$CHIPTYPE2" = "4" ]; then
+				NPUFLAG=1
+			fi
+			if [ "$CHIPTYPE1" = "5" ] && [ "$CHIPTYPE2" = "5" ]; then
+				NPUFLAG=1
+			fi
+			if [ "$CHIPTYPE1" = "6" ] && [ "$CHIPTYPE2" = "6" ]; then
+				NPUFLAG=1
+			fi
+		fi
+	else
+		if [ "$TCSUPPORT_NPU_WIFI_OFFLOAD" != "" ]; then
+			NPUFLAG=1
+		fi
+	fi
+	
+	if [ "$NPUFLAG" = "1" ]; then
+		#for 7552 setting: if npu tunnel enabled, band0 should execute on cpu.	
+		if [ "$TCSUPPORT_CPU_AN7552" != "" ] ;then 
+			if [ "$TCSUPPORT_NPU_TUNNEL_OFFLOAD" != "" ] ;then 
+				echo 1 > /proc/tc3162/npu_band0_on_cpu
+				/userfs/bin/tcapi set WLan_Common NpuBand0OnCpu 1
+			else
+				BAND0ONCPU=`/userfs/bin/tcapi get WLan_Common NpuBand0OnCpu`
+				if [ "$BAND0ONCPU" = "1" ] ; then
+					echo 1 > /proc/tc3162/npu_band0_on_cpu
+					echo "NpuBand0OnCpu=1"
+				else
+					echo 0 > /proc/tc3162/npu_band0_on_cpu
+					echo "NpuBand0OnCpu=0"
+				fi
+			fi
+		fi
+
+		echo "insmod npu_wifi.ko"
+		insmod /lib/modules/npu_wifi.ko		
+		echo "insmod npu.ko"
+		insmod /lib/modules/npu.ko
+		msleep 10
+		echo "insmod hostadpt.ko"
+		insmod /lib/modules/hostadpt.ko
+	else
+		if [ "$TCSUPPORT_NPU" != "" ] ;then
+			if [ "$TCSUPPORT_CPU_AN7552" != "" ] ;then 
+				echo "insmod npu.ko without npu wifi offload"
+				insmod /lib/modules/npu.ko
+			
+			else
+				echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+				echo "TCSUPPORT_NPU is disabled."
+				echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+			fi
+		fi
+	fi
+
+}
+
+modules_insmod_swqos()
+{
+	if [ "$TCSUPPORT_CMCC" = "" ] || [ "$TCSUPPORT_CPU_EN7521" = "" ] ;then
+		if [ "$TCSUPPORT_CT_PON" != "" ] ;then
+			if [ "$TCSUPPORT_CT_SWQOS" != "" ] ;then
+				insmod /lib/modules/swqos.ko
+			fi
+		fi
+	fi
+}
+
+modules_insmod_hw_nat()
+{
+	if [ "$TCSUPPORT_RA_HWNAT" != "" ] ;then
+		if [ "$TCSUPPORT_CPU_EN7523" != "" ] ;then
+			insmod /lib/modules/hw_nat.ko SRAM_FOE_NUM=7
+		else
+			taskset 2 insmod /lib/modules/hw_nat.ko &
+		fi
+	fi
+
+	if [ "$TCSUPPORT_CTC_FTTR_MAIN" != "" ] ;then
+		echo "enable dlf"
+		echo 1 > /proc/tc3162/dlf_enable
+	fi
+}
+
+modules_insmod_l2tp_offload()
+{
+	if [ "$TCSUPPORT_L2TP_VPN_HWNAT" != "" ] ;then
+		insmod /lib/modules/l2tp_offload.ko
+	fi
+}
+
+modules_insmod_gre_hw_offload()
+{
+	if [ "$TCSUPPORT_GRE_TUNNEL_HWNAT" != "" ] ;then
+		insmod /lib/modules/gre_hw_offload.ko
+	fi
+}
+
+modules_copy_led_config()
+{
+	if [ "$TCSUPPORT_CPU_EN7512" != "" ] || [ "$TCSUPPORT_CPU_EN7521" != "" ] || [ "$TCSUPPORT_CPU_EN7580" != "" ] ;then
+		echo "7512 chip select"	
+		CHIPTPYE=`cat /proc/tc3162/sys_chip_type`
+		echo "$CHIPTPYE"
+		case $CHIPTPYE in
+			7526F)
+				  LEDFILE="/userfs/7526fled.conf" ;;
+			7521F)
+				  LEDFILE="/userfs/7521fled.conf" ;;
+			7521S)
+			    LEDFILE="/userfs/7521sled.conf" ;;  
+			7512)
+			    LEDFILE="/userfs/7512led.conf" ;;
+			7526D)
+			    LEDFILE="/userfs/7526dled.conf" ;;
+			7513)
+			    LEDFILE="/userfs/7513led.conf" ;;
+			7526G)
+			    LEDFILE="/userfs/7526gled.conf" ;;
+			7521G)
+			    LEDFILE="/userfs/7521gled.conf" ;;
+			7513G)
+			    LEDFILE="/userfs/7513gled.conf" ;;
+			7586)
+			    LEDFILE="/userfs/7586led.conf" ;;
+		  *)	
+		  	  echo "error chip id" ;;		
+	  	  
+	esac
+		echo $LEDFILE
+		if [ -f $LEDFILE ] ; then 
+		  cp $LEDFILE /tmp/led.conf
+		else
+		 cp /userfs/led.conf /tmp/led.conf;
+		fi
+	fi
+}
+
+modules_set_nf_conntrack_max()
+{
+	if [ "$TCSUPPORT_CUC" != "" ] ;then
+		echo 6000 > /proc/sys/net/ipv4/tcp_max_tw_buckets
+	else
+		echo 2048 > /proc/sys/net/ipv4/tcp_max_tw_buckets
+	fi
+
+	/sbin/sysctl -w net.netfilter.nf_conntrack_tcp_timeout_established=300
+	echo 16384 > /proc/sys/net/nf_conntrack_max
+	
+}
+
+modules_proc_skb_limit_config_for_wlan()
+{
+	if [ "$TCSUPPORT_CMCC_WLAN_ENHANCE" != "" ] ;then
+		/bin/echo 20000 > /proc/net/skbmgr_limit
+		/bin/echo 16384 > /proc/net/skbmgr_4k_limit
+	else
+		if [ "$TCSUPPORT_DUAL_WLAN_MT7613E" != "" ] || [ "$TCSUPPORT_WLAN_MT7916D" != "" ] ;then
+			/bin/echo 16384 > /proc/net/skbmgr_4k_limit
+			/bin/echo 20000 > /proc/net/skbmgr_limit
+			/bin/echo 40000 > /proc/net/skbmgr_driver_max_skb
+		else
+			/bin/echo 2048 > /proc/net/skbmgr_4k_limit
+		fi
+	fi
+	if [ "$TCSUPPORT_WLAN_MT7916D" != "" ] ;then
+		/bin/echo 25000 > /proc/net/skbmgr_limit
+		/bin/echo 42000 > /proc/net/skbmgr_driver_max_skb
+	fi
+
+	if [ "$TCSUPPORT_DUAL_WLAN_MT7613E" != "" ];then
+		/bin/echo 20000 > /proc/net/skbmgr_limit
+	fi
+}
+
+modules_config_lan_interface_mtu()
+{
+	if [ "$TCSUPPORT_CT_PON" != "" ] ;then
+		if [ "$TCSUPPORT_MAX_PACKET_2000" != "" ] ;then
+			if [ "$TCSUPPORT_CMCC" != "" ] ;then
+				ifconfig eth0 mtu 1900
+				ifconfig eth0.1 mtu 1900
+				ifconfig eth0.2 mtu 1900
+				ifconfig eth0.3 mtu 1900
+				ifconfig eth0.4 mtu 1900
+				if [ "$TCSUPPORT_MULTI_SWITCH_EXT" != "" ] ;then
+					ifconfig eth0.5 mtu 1900
+					ifconfig eth0.6 mtu 1900
+					ifconfig eth0.7 mtu 1900
+					ifconfig eth0.8 mtu 1900
+				fi
+				ifconfig ra0 mtu 1900
+				ifconfig br0 mtu 1900
+			else
+				ifconfig eth0 mtu 2000
+				ifconfig eth0.1 mtu 2000
+				ifconfig eth0.2 mtu 2000
+				ifconfig eth0.3 mtu 2000
+				ifconfig eth0.4 mtu 2000
+				if [ "$TCSUPPORT_MULTI_SWITCH_EXT" != "" ] ;then
+					ifconfig eth0.5 mtu 2000
+					ifconfig eth0.6 mtu 2000
+					ifconfig eth0.7 mtu 2000
+					ifconfig eth0.8 mtu 2000
+				fi
+				ifconfig ra0 mtu 2000
+			fi
+		fi
+	fi
+}
+
+modules_irqCpuBind_and_sw_rps_config()
+{
+	
+	if [ "$TCSUPPORT_VOIP" = "" ];then
+		if [ -f "/proc/tc3162/sys_is_1004k_support" ] ;then
+			/userfs/bin/irqCpuBind set qdma_lan0 3
+		else
+			echo 8 >/proc/irq/22/smp_affinity
+		fi
+	fi
+	
+	if [ "$TCSUPPORT_HW_CRYPTO" != "" ] ;then
+
+		if [ "$TCSUPPORT_CPU_EN7581" != "" ];then
+			/userfs/bin/irqCpuBind set CryptoEngine 2
+		elif [ "$TCSUPPORT_CPU_EN7523" != "" ];then
+			/userfs/bin/irqCpuBind set CryptoEngine 1
+			/userfs/bin/irqCpuBind set qdma_wan_int1 1
+		fi
+	fi
+
+	
+	if [ "$TCSUPPORT_CMCC" = "" ] || [ "$TCSUPPORT_CPU_EN7521" = "" ] ;then
+		if [ "$TCSUPPORT_VOIP" != "" ] ;then
+			if [ -f "/proc/tc3162/sys_is_1004k_support" ] ;then
+				/userfs/bin/irqCpuBind set pcm1 3
+			else
+				echo 8 > /proc/irq/12/smp_affinity
+			fi
+			taskset -p 0x8 `pidof vtspr`
+		fi
+	fi
+
+	if [ "$TCSUPPORT_CPU_EN7523" != "" ];then
+		if [ "$TCSUPPORT_DUAL_WLAN_MT7613E" != "" ];then
+			if [ "$TCSUPPORT_WLAN_MULTI_CHIP" != "" ]; then
+				CHIPTYPE2=$(cat /proc/tc3162/wifi_chip_5g)
+				if [ "$CHIPTYPE2" = "1" ]; then
+					if [ "$TCSUPPORT_TEST_WLAN_SHORTCUT" = "" ];then
+						insmod /lib/modules/sw_rps_for_wifi.ko
+					fi
+					echo 1 1 1 1 > /proc/tc3162/sw_rps
+				fi
+			else
+				if [ "$TCSUPPORT_TEST_WLAN_SHORTCUT" = "" ];then
+					insmod /lib/modules/sw_rps_for_wifi.ko
+				fi
+				echo 1 1 1 1 > /proc/tc3162/sw_rps
+			fi
+		fi
+	fi
+	if [ "$TCSUPPORT_WLAN_MT7916D" != "" ] && [ "$TCSUPPORT_CT_JOYME4_JC" != "" ] ;then
+		echo 1 > /proc/tc3162/wlan_cpubind								
+	fi
+	
+}
+
+modules_support_bonding()
+{
+	if [ "$TCSUPPORT_NP" = "" ] ;then
+		if [ "$TCSUPPORT_CPU_EN7512" != "" ] || [ "$TCSUPPORT_CPU_EN7516" != "" ] ;then
+			if [ "$TCSUPPORT_BONDING" != "" ] ;then
+				echo "TCSUPPORT_BONDING"
+				insmod /lib/modules/bonding_pcie_dev.ko
+			fi
+		fi
+	fi
+}
+
+modules_insmod_dmt()
+{
+	if [ "$TCSUPPORT_NP" = "" ] ;then
+		if [ "$TCSUPPORT_CPU_EN7512" != "" ] || [ "$TCSUPPORT_CPU_EN7516" != "" ] ;then
+			echo install dmt for mt7510
+			if [ "$TCSUPPORT_BONDING" != "" ] ;then
+				if [ "$TCSUPPORT_CPU_EN7512" = "" ] ;then
+					insmod /lib/modules/tc3162_dmt_slave.ko
+				fi
+			fi
+			insmod /lib/modules/tc3162_dmt.ko
+		fi
+	fi
+}
+
+modules_config_vlanpt()
+{
+	if [ "$TCSUPPORT_MT7520S" != "" -o "$TCSUPPORT_CUC_SFU" != "" ] ;then
+		echo "MT7520S single Giga Port"
+		/userfs/bin/ethphxcmd eth0 vlanpt disable
+	else
+		if [ "$TCSUPPORT_CT_PON" != "" ] ;then
+			/userfs/bin/ethphxcmd eth0 vlanpt disable
+			/bin/echo 1 > /proc/tc3162/stag_to_vtag
+		fi
+		/userfs/bin/ethphxcmd eth0 vlanpt enable
+	fi
+}
+
+modules_config_switch_for_map()
+{
+	if [ "$TCSUPPORT_ECNT_MAP" != "" ] ;then
+		echo "TCSUPPORT_ECNT_MAP config switch, Disable mactbl!"
+		/userfs/bin/ethphxcmd gsww 200c 10
+		/userfs/bin/ethphxcmd gsww 210c 10
+		/userfs/bin/ethphxcmd gsww 220c 10
+		/userfs/bin/ethphxcmd gsww 230c 10
+		/userfs/bin/ethphxcmd gsww 240c 10
+		/userfs/bin/ethphxcmd gsww 260c 10
+		/userfs/bin/ethphxcmd arl mactbl-clr
+	fi
+}
+
+modules_config_eth_portmap()
+{
+	if [ "$TCSUPPORT_MT7520S" = "" -a "$TCSUPPORT_CUC_SFU" = "" ] ;then
+		if [ "$TCSUPPORT_MULTI_SWITCH_EXT" != "" ] ;then
+			echo "eight ports"
+			echo -1 0 1 2 3 5 5 5 5 -1 -1 -1 > /proc/tc3162/eth_portmap
+			echo -1 -1 -1 -1 8 9 10 11 -1 -1 -1 -1 > /proc/tc3162/eth_port_vlan
+		else
+			echo "four ports"
+		fi
+	fi
+}
+
+modules_insmod_crypto()
+{
+	if [ "$TCSUPPORT_HW_CRYPTO" != "" ] && [ "TCSUPPORT_KERNEL_API" = "" ] ;then
+		# insmod crypto_k.ko before any wan interface modules are loaded,
+		# otherise, pcaket may go into kernel ipsec before crypto_k
+		# registers ipsec function pointers to Kernel which will
+		# cause system crash!
+		taskset 2 insmod /lib/modules/crypto_k.ko &
+	fi
+}
+
+modules_insmod_secureupgrade()
+{
+	if [ "$TCSUPPORT_SECURE_BOOT" != "" ] || [ "$TCSUPPORT_ARM_SECURE_BOOT" != "" ] ;then
+		taskset 2 insmod /lib/modules/secureupgrade.ko &
+	fi
+}
+
+modules_insmod_slm_verify()
+{
+	if [ "$TCSUPPORT_SLM_VERIFY" != "" ] ;then
+		insmod /lib/modules/slm_verify.ko
+	fi
+}
+
+modules_config_tso_lan_rule()
+{
+	if [ "$TCSUPPORT_TSO_V2_ENABLE" != "" ] ;then
+		insmod /lib/modules/tso2.ko
+	fi
+	if [ "$TCSUPPORT_TSO_ENABLE" != "" ] ;then
+		echo add v4 - 445 - - >/proc/tso_lan/rule
+	fi
+}
+
+modules_config_min_free_kbytes()
+{
+
+	/bin/echo 30000 > /proc/sys/vm/min_free_kbytes
+
+}
+
+modules_eth1_up()
+{
+	if [ "$TCSUPPORT_XSI_ENABLE" != "" -a "$TCSUPPORT_WAN_XSI" = "" ] ;then
+		ifconfig eth1 up
+		if [ "$TCSUPPORT_MAX_PACKET_2000" != "" ] ;then
+			ifconfig eth1 mtu 2000
+		fi
+	fi
+	if [ "$TCSUPPORT_HSGMII_LAN" != "" ] ;then
+		HSGMII_HEAD=`cat /proc/tc3162/hsgmii_lan`
+		if [ "$HSGMII_HEAD" = "1" ] ;then
+			HSG_ITF=eth0.1
+		else
+			HSG_ITF=eth0.5
+		fi
+		
+		ifconfig $HSG_ITF up
+		if [ "$TCSUPPORT_MAX_PACKET_2000" != "" ] ;then
+			ifconfig $HSG_ITF mtu 2000
+		fi
+		
+		HSGMII_HEAD=`cat /proc/tc3162/hsgmii_lan_use_unify_eth_name`
+		if [ "$HSGMII_HEAD" = "1" ] ;then
+			hsgmii_str=`cat /proc/tc3162/board_args_hsgmii`
+			if [ "$hsgmii_str" != "" ] ;then
+			str=eth${hsgmii_str#*eth}
+			for itf in $str
+			do
+				ifconfig $itf up
+			done
+		else
+				ifconfig eth0.5 up
+				ifconfig eth0.6 up
+				ifconfig eth0.7 up
+				ifconfig eth0.8 up
+			fi
+		else
+			ifconfig eth1 up
+			ifconfig eth2 up
+			ifconfig eth3 up
+			ifconfig eth4 up
+		fi	
+	fi
+	
+}
+
+modules_xsi_wan()
+{
+	if [ -f "/proc/tc3162/wan_2_5" ] ;then
+	if [ "$TCSUPPORT_ACTIVE_ETHERNET_WAN" != "" ] ;then
+		insmod lib/modules/ae_wan.ko
+	fi
+	fi
+}
+
+modules_xsi_wan_up()
+{
+	if [ "$TCSUPPORT_WAN_XSI" != "" ] ;then
+		ifconfig nas10 up
+		if [ "$TCSUPPORT_MAX_PACKET_2000" != "" ] ;then
+			ifconfig nas10 mtu 2000
+		fi
+	fi
+	
+	if [ -f "/proc/tc3162/wan_2_5" ] ;then
+		if [ "$TCSUPPORT_ACTIVE_ETHERNET_WAN" != "" ] ;then
+			ifconfig ae_wan up
+			if [ "$TCSUPPORT_MAX_PACKET_2000" != "" ] ;then
+				ifconfig ae_wan mtu 2000
+			fi
+		fi
+	fi
+}
+
+modules_add_br_eth1()
+{
+	if [ "$TCSUPPORT_XSI_ENABLE" != "" ] ;then
+		brctl addif br0 eth1
+	fi
+	
+	if [ "$TCSUPPORT_HSGMII_LAN" != "" ] ;then
+		HSGMII_HEAD=`cat /proc/tc3162/hsgmii_lan`
+		if [ "$HSGMII_HEAD" = "1" ] ;then
+			HSG_ITF=eth0.1
+		else
+			HSG_ITF=eth0.5
+		fi
+		brctl addif br0 $HSG_ITF
+		
+		HSGMII_UNIFY_NAME=`cat /proc/tc3162/hsgmii_lan_use_unify_eth_name`
+		if [ "$HSGMII_UNIFY_NAME" = "1" ] ;then
+			hsgmii_str=`cat /proc/tc3162/board_args_hsgmii`
+			if [ "$hsgmii_str" != "" ] ;then
+			str=eth${hsgmii_str#*eth}
+			for itf in $str
+			do
+				brctl addif br0 $itf
+			done
+		else
+				brctl addif br0 eth0.5
+				brctl addif br0 eth0.6
+				brctl addif br0 eth0.7
+				brctl addif br0 eth0.8
+			fi
+		else
+			brctl addif br0 eth1
+			brctl addif br0 eth2
+			brctl addif br0 eth3
+			brctl addif br0 eth4
+		fi		
+	fi
+}
+
+modules_insmod_dying_gasp()
+{
+	if [ "$TCSUPPORT_DYING_GASP_OPTIMIZATION" != "" ] ;then
+		insmod /lib/modules/dying_gasp.ko
+	fi
+}
+
+modules_insmod_vxlan_hw_offload()
+{
+	if [ "$TCSUPPORT_VXLAN_HW_OFFLOAD" != "" ] ;then
+		insmod /lib/modules/vxlan_hw_offload.ko
+	fi
+}
+modules_set_cpubind_for_cfg_ng()
+{
+	CFG_NG_AFF=0x8
+}
+
+modules_set_cpubind_for_restore_cpu()
+{
+	if [ "$TCSUPPORT_CPU_EN7523" != "" ] ;then
+		RESTORE_CPU_AFF=0xf
+	else
+		if [ "$TCSUPPORT_CPU_EN7516" != "" ] || [ "$TCSUPPORT_CPU_EN7527" != "" ] || [ "$TCSUPPORT_CPU_EN7528" != "" ] ;then
+			RESTORE_CPU_AFF=0x8
+		else
+			RESTORE_CPU_AFF=0x2
+		fi
+	fi
+}
+
+modules_insmod_hwnat_dlf()
+{
+	if [ "$TCSUPPORT_DLF_CTRL" != "" ] ;then
+		/bin/echo 1 > /proc/tc3162/dlf_enable
+		if [ "$TCSUPPORT_CPU_EN7580" = "" ] || [ "$TCSUPPORT_CPU_EN7581" = "" ] ;then
+			/bin/echo up 1 900 0 > /proc/tc3162/dlf_hwnat_meter
+			/bin/echo down 1 900 0 > /proc/tc3162/dlf_hwnat_meter
+		fi
+	fi
+}
+
+modules_insmod_iptv_udpxy()
+{
+	#/sbin/sysctl -w net.ipv4.igmp_max_memberships=200
+	echo 200 > /proc/sys/net/ipv4/igmp_max_memberships
+}
+
+modules_smbd_shortcut()
+{
+	echo 1 smbd > /proc/tc3162/app_shortcut
+}

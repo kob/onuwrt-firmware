@@ -1,0 +1,11 @@
+config interface 'fileid'
+        option deviceinfo 'atos'
+
+config param 'InternetGatewayDevice__DeviceInfo__ChipID'
+        option hide '0'
+		
+config param 'InternetGatewayDevice__DeviceInfo__CheckKey'
+        option hide '0'
+		
+config param 'InternetGatewayDevice__LANDevice__1__Hosts__Host__0__X_CT111COM_IPV6IpAddress'
+		option hide '0'

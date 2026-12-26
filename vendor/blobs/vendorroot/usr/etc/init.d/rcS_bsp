@@ -1,0 +1,153 @@
+#!/bin/sh
+PROFILE_CFG=/userfs/profile.cfg
+if [ -f $PROFILE_CFG ] ; then
+    . $PROFILE_CFG
+fi
+if [ "$TCSUPPORT_AUTOBENCH" != "" ] ;then
+	echo "execute rcS_AutoBench"
+	chmod 777 /usr/etc/init.d/rcS_AutoBench
+	/usr/etc/init.d/rcS_AutoBench
+	exit 0
+fi
+mount -a
+/bin/sh /etc/rc.d/dev_mknod.sh
+
+#prepare mkdir 
+sh /userfs/script/prepare_init.sh
+#if [ "$TCSUPPORT_5_4_KERNEL" != "" ] ;then
+#exit 0
+#fi
+sh /userfs/script/skbmgr.sh
+
+insmod /lib/modules/module_sel.ko
+#insmod /lib/modules/tcledctrl.ko
+insmod /lib/modules/ecnt_legacy_api.ko
+insmod /lib/modules/tccicmd.ko
+
+if [ "$TCSUPPORT_NP" = "" ] ;then
+if [ "$TCSUPPORT_I2C" != "" ] ;then
+insmod /lib/modules/sif.ko
+fi
+fi
+
+#mount fh nand flash filesystem
+sh /etc/rc.d/fh_mount_fs
+
+#fh comment the below 4 lines
+#if [ "$TCSUPPORT_CF" != "" ] ;then
+#/bin/mount -t jffs2 -o rw /dev/mtdblock7 /fhdata
+#/bin/cp -rf /fhdata/lddla /tmp/etc/
+#fi
+
+if [ "$TCSUPPORT_CT_WLAN_JOYME3" != "" ] ;then
+/bin/mkdir -m 0777 -p /var/ctcwifi
+fi
+
+sh /userfs/script/netfilter_init.sh
+
+sh /userfs/script/lan_init.sh
+
+sh /userfs/script/wan_init.sh
+
+export PATH=/fhrom/fhshell:/userfs/bin/:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin
+export LD_LIBRARY_PATH=/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0
+if [ "$TCSUPPORT_CF" != "" ] ;then
+	if [ "$TCSUPPORT_FH_DEV_TYPE_POL" != "" ] ;then
+		#得到去掉0x字符串后的硬件配置字：从0x40000020得到40000020,大写字母会转换为小写
+		CFG_WORD=`cat /proc/driver/fhdrv_kdrv/hwcfg | sed 's/0x//' | awk '{print tolower($0)}'`
+		#得到设备名称，如:AN4475-C5A
+		DEVICE_NAME=`/fhrom/bin/uci -c /fhrom/fhconf/device_info get hwcfg.$CFG_WORD.value`
+		#得到配置文件如:AN4475-C5A中eth port_num数目
+		PORT_NUM=`/fhrom/bin/uci -c /fhrom/fhconf/device_info get $DEVICE_NAME.port_num.value`
+		echo "load fh_vlanfilter.ko with param!"
+		echo $PORT_NUM
+		insmod /lib/modules/fh_vlanfilter.ko eth_port_num=$PORT_NUM
+	else
+		echo "load fh_vlanfilter.ko no param!"
+		insmod /lib/modules/fh_vlanfilter.ko
+	fi
+fi
+#traffic reference
+if [ "$TCSUPPORT_SOFT_RATELIMIT" != "" ] ;then
+insmod /lib/modules/soft_rate_limit.ko
+fi
+
+if [ "$TCSUPPORT_CPU_EN7523" != "" ] ;then
+insmod /lib/modules/hw_nat.ko SRAM_FOE_NUM=7
+else
+if [ "$TCSUPPORT_MEMORY_SHRINK" != "" ] ;then
+insmod /lib/modules/hw_nat.ko FOE_NUM=8
+else
+insmod /lib/modules/hw_nat.ko
+fi
+fi
+
+if [ "$TCSUPPORT_CT_JOYME_BANDWIDTH" != "" ] ;then
+insmod /lib/modules/bandwidth.ko
+fi
+
+if [ "$TCSUPPORT_CT_VLAN_TAG" != "" ] ;then
+insmod /lib/modules/vlantag_ct.ko
+fi
+
+if [ "$TCSUPPORT_SMUX" != "" ] ;then
+insmod /lib/modules/multiwan.ko
+fi
+
+sh /userfs/script/traffic.sh
+
+/userfs/bin/switchmgr vlanactive 1
+
+if [ "$TCSUPPORT_NP" != "" ] ;then
+/userfs/bin/mtk_itf_switch_sample lan_tagmark 1
+fi
+
+if [ "$TCSUPPORT_NPU_WIFI_OFFLOAD" != "" ] ;then
+	echo "insmod npu_wifi.ko"
+	insmod /lib/modules/npu_wifi.ko
+	echo "insmod npu.ko"
+	insmod /lib/modules/npu.ko
+	msleep 10
+	echo "insmod hostadpt.ko"
+	insmod /lib/modules/hostadpt.ko
+else
+	echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+	echo "TCSUPPORT_NPU is disabled."
+	echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+fi
+
+# 7580 FPGA NOT SUPPORT VOIP
+#if [ "$TCSUPPORT_CPU_EN7580" = "" ] ;then
+#sh /userfs/script/voip_init.sh
+#fi
+
+if [ "$TCSUPPORT_TSO_V2_ENABLE" != "" ] ;then
+	insmod /lib/modules/tso2.ko
+fi
+
+if [ "$TCSUPPORT_CPU_EN7516" != "" ] || [ "$TCSUPPORT_CPU_EN7527" != "" ] || [ "$TCSUPPORT_CPU_EN7528" != "" ] || [ "$TCSUPPORT_CPU_EN7580" != "" ];then
+sh /userfs/script/interrupts.sh
+fi
+
+if [ "$TCSUPPORT_CPU_EN7523" != "" ];then
+insmod /lib/modules/CpuPower.ko
+fi
+insmod /lib/modules/thermal.ko
+if [ "$TCSUPPORT_OLT" != "" ] ;then
+insmod /lib/modules/npu.ko
+insmod /lib/modules/olt_phy.ko
+insmod /lib/modules/olt_gpl.ko
+insmod /lib/modules/olt_auth_dp.ko
+insmod /lib/modules/olt_gpon_mac.ko
+fi
+
+if [ "$TCSUPPORT_VXLAN_HW_OFFLOAD" != "" ] ;then
+	insmod /lib/modules/vxlan_hw_offload.ko
+fi
+
+#this must at the end of RCS----end
+
+#tcwdog to kick the watchdog in background at every second
+taskset 2 tcwdog -t 1 /dev/watchdog &
+
+. /etc/rc.d/rcS

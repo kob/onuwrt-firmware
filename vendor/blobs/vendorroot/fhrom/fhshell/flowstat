@@ -1,0 +1,88 @@
+#!/bin/sh
+
+if [ "$1"x != "pon"x ] && [ "$1"x != "lan1"x ] && [ "$1"x != "lan2"x ] && [ "$1"x != "lan3"x ] && [ "$1"x != "lan4"x ] && [ "$1"x != "wlan"x ] && [ "$1"x != "wlan5g"x ]; then
+	echo "ERROR"
+	exit 0
+fi
+
+result=$(echo $1 | grep "lan")
+if [[ result != "" ]]; then
+	num=`echo $1 | cut -d 'n' -f 2`
+fi
+
+#param init
+rxponbytes=0
+txponbytes=0
+rxlanbytes=0
+txlanbytes=0
+tx2_4gwlanbytescnt=0
+rx2_4gwlanbytescnt=0
+tx5gwlanbytescnt=0
+rx5gwlanbytescnt=0
+
+ponmode=`uci -c /var get deviceinfo.pon_mode.value`
+if [ $ponmode == "0" ] || [ $ponmode == "2" ] || [ $ponmode == "3" ]; then
+	flag="E"
+elif [ $ponmode == "1" ] || [ $ponmode == "4" ] || [ $ponmode == "5" ]; then
+	flag="G"
+elif [ $ponmode == "7" ] ; then
+	uplink_mode=`uci -c /var get deviceinfo.uplink_mode.value`
+	if [ $uplink_mode == "0" ] || [ $uplink_mode == "2" ] || [ $uplink_mode == "3" ]; then
+		flag="E"
+	elif [ $uplink_mode == "1" ] || [ $uplink_mode == "4" ] || [ $uplink_mode == "5" ]; then
+		flag="G"
+	else
+		echo "/var/deviceinfo uplink_mode val is wrong"
+	fi
+else
+	echo "/var/deviceinfo pon_mode val is wrong"
+fi
+
+if [ $1 == "pon" ]; then
+	rxponbytes=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_"$flag"ponInterfaceConfig.Stats.BytesReceived |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+	txponbytes=`cfg_cmd get InternetGatewayDevice.WANDevice.1.X_CT-COM_"$flag"ponInterfaceConfig.Stats.BytesSent |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+elif [ $1 == "lan1" ] || [ $1 == "lan2" ] || [ $1 == "lan3" ] || [ $1 == "lan4" ]; then
+	rxlanbytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig."$num".Stats.BytesReceived |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+	txlanbytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig."$num".Stats.BytesSent |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+elif [ $1 == "wlan" ] || [ $1 == "wlan5g" ]; then
+	for i in $(seq 1 16)
+	do
+		type=`cfg_cmd get InternetGatewayDevice.LANDevice.1.WLANConfiguration.$i.X_CT-COM_RFBand |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+		
+		if [ -z "$type" ]; then
+		   continue;
+		fi
+
+		if [ "$type" == "0" ] || [ "$type" == "1" ]; then
+
+			rxwlanbytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.WLANConfiguration.$i.TotalBytesReceived |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+			txwlanbytes=`cfg_cmd get InternetGatewayDevice.LANDevice.1.WLANConfiguration.$i.TotalBytesSent |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+			if [ $type == "0" ]; then	
+				tx2_4gwlanbytescnt=$(($tx2_4gwlanbytescnt+$txwlanbytes))
+				rx2_4gwlanbytescnt=$(($rx2_4gwlanbytescnt+$rxwlanbytes))
+			elif [ $type == "1" ]; then
+				tx5gwlanbytescnt=$(($tx5gwlanbytescnt+$txwlanbytes))
+				rx5gwlanbytescnt=$(($rx5gwlanbytescnt+$rxwlanbytes)) 	
+			fi
+		fi	
+	done
+fi
+
+
+if [ $1 == "pon" ]; then
+	echo "$rxponbytes $txponbytes"
+elif [ $1 == "lan1" ] || [ $1 == "lan2" ] || [ $1 == "lan3" ] || [ $1 == "lan4" ]; then
+	echo "$rxlanbytes $txlanbytes"
+elif [ $1 == "wlan" ]; then
+	echo "$rx2_4gwlanbytescnt $tx2_4gwlanbytescnt"
+elif [ $1 == "wlan5g" ]; then	
+	echo "$rx5gwlanbytescnt $tx5gwlanbytescnt"
+fi
+
+
+
+
+
+
+
+

@@ -1,0 +1,169 @@
+#!/bin/sh
+### Functions for xpon
+### Define function name start with xpon_*, for example xpon_start_omci
+PROFILE_CFG=/userfs/profile.cfg
+if [ -f $PROFILE_CFG ] ; then
+    . $PROFILE_CFG
+fi
+
+xpon_get_7570bob()
+{
+	#add for 7570 and 7572
+	#if [ "$TCSUPPORT_MT7570" != "" ]  ||  [ "$TCSUPPORT_MT7572" != "" ] ;then
+		if [ "$TCSUPPORT_PROLINECMD_NG" != "" ] ;then
+			/userfs/bin/mtd bob get
+		else
+			/usr/bin/prolinecmd mt7570bob get
+		fi
+	#fi
+}
+
+xpon_config_interface_up()
+{
+	if [ ! -f "/proc/tc3162/wan_2_5" ] && [ ! -f "/proc/tc3162/nopon" ] ;then
+	### for MT7520 modules install
+		if [ "$TCSUPPORT_NP" = "" ] || [ "$TCSUPPORT_NP_FTTR" != "" ] ;then
+			if [ "$TCSUPPORT_CT_PON" != "" ] ;then
+				insmod /lib/modules/xpon_int.ko
+				if [ "$TCSUPPORT_CPU_EN7580" != "" ] || [ "$TCSUPPORT_CPU_EN7581" != "" ]  || [ "$TCSUPPORT_CPU_AN7583" != "" ] ;then					
+					if [ -e /lib/modules/an8901.ko ] ;then
+						echo "INSMOD AN8901"
+						insmod /lib/modules/an8901.ko					
+					fi	
+					if [ -e /lib/modules/en7572.ko ] ;then
+						echo "INSMOD EN7572"
+						insmod /lib/modules/en7572.ko
+					fi
+					echo "INSMOD phy_10g.ko"
+					insmod /lib/modules/phy_10g.ko
+					#PMA_OPT setting
+					PON_PHY_PMA_OPT_STR=`cat /userfs/pma_opt.conf | grep PON_PHY_PMA_OPT_STR_SEL`
+					PON_PHY_PMA_OPT_VAL=${PON_PHY_PMA_OPT_STR#*=}
+					echo set_pma_opt $PON_PHY_PMA_OPT_VAL >/proc/pon_phy/debug
+					if [ "$TCSUPPORT_MT7570" != "" ] ;then
+						echo "INSMOD EN7571"
+						insmod /lib/modules/en7571.ko											
+					fi
+				else
+					insmod /lib/modules/phy.ko
+				fi
+				BBF247_FLAG_PROC="/proc/gpon/bbf247Flag"
+				if [ "$TCSUPPORT_CPU_EN7580" != "" ] || [ "$TCSUPPORT_CPU_EN7581" != "" ]  || [ "$TCSUPPORT_CPU_AN7583" != "" ];then
+					XPONMODE=`cat /proc/tc3162/sys_xpon_mode`
+					echo "$XPONMODE"
+					if [ "$XPONMODE" = "1" ] || [ "$XPONMODE" = "11" ];then
+						insmod /lib/modules/xpon.ko
+					else
+						insmod /lib/modules/xpon_10g.ko
+						BBF247_FLAG_PROC="/proc/xgpon/bbf247Flag"
+					fi
+				else
+					insmod /lib/modules/xpon.ko
+				fi
+			
+				taskset 2 ifconfig pon up &
+				if [ "$TCSUPPORT_WAN_GPON" != "" ] ;then
+					taskset 2 ifconfig omci up &
+				fi
+				if [ "$TCSUPPORT_WAN_EPON" != "" ] ;then
+					ifconfig oam up
+				fi
+				if [ "$TCSUPPORT_GPON_MAPPING" != "" ] || [ "$TCSUPPORT_EPON_MAPPING" != "" ] ;then
+					taskset 2 insmod /lib/modules/xponmap.ko
+				fi
+			fi
+		
+			taskset 2 insmod /lib/modules/gpon_flow.ko
+			
+			echo $BBF247_FLAG_PROC
+			BBF247_FLAG=`cat $BBF247_FLAG_PROC`
+			echo $BBF247_FLAG
+			if [  "${BBF247_FLAG}" = "1"  ] ;then
+				echo "----------------BBF247 Enable----------------"
+				taskset 1 /usr/script/lib_bbf247   &
+			fi
+		fi
+	fi
+}
+xpon_config_FTTR_interface_up()
+{
+	if [ "$TCSUPPORT_OLT" != "" ] ;then
+	
+		echo "INSMOD npu.ko"
+		insmod /lib/modules/npu.ko
+		
+		echo "INSMOD olt_phy.ko"
+		insmod /lib/modules/olt_phy.ko
+		
+		echo "INSMOD olt_gpl.ko"
+		insmod /lib/modules/olt_gpl.ko
+		
+		echo "INSMOD olt_auth_dp.ko"
+		insmod /lib/modules/olt_auth_dp.ko
+		
+		echo "INSMOD olt_gpon_mac.ko"
+		insmod /lib/modules/olt_gpon_mac.ko
+		
+		taskset 2 ifconfig olt_omci up
+		taskset 2 ifconfig olt_multi up
+		taskset 2 brctl addif br0 olt_multi
+		taskset 2 echo 0 > /sys/class/net/br0/brif/olt_multi/learning
+		
+		for i in $(seq 0 15)
+		do
+			taskset 2 ifconfig olt_onu$i up
+			taskset 2 brctl addif br0 olt_onu$i
+		done
+	fi
+}
+
+swap_xgpon_and_xepon_asy() {
+	str_cmd=$1
+		
+	rm -rf tmp/epon_oam
+	rm -rf tmp/epon_oam.pid
+	echo $str_cmd > /dev/console
+
+	killall -9 epon_oam
+	killall -9 omci
+	ifconfig pon down
+	ifconfig oam down
+	ifconfig omci down
+	
+	echo stop > /proc/pon_phy/debug
+	sleep 2
+	echo "----------------rmmod phy_10g.ko----------------" > /dev/console
+	rmmod phy_10g.ko
+	sleep 1
+	echo "----------------rmmod xpon_10g.ko----------------" > /dev/console
+	rmmod xpon_10g.ko
+	
+	
+	if [ $str_cmd == "xepon_asy_to_xgpon" ];then
+		echo "----------------xepon_asy_to_xgpon----------------" > /dev/console
+		sys memwf 1fb00070 9 7 0 
+		insmod /lib/modules/phy_10g.ko
+		insmod /lib/modules/xpon_10g.ko mode=6
+		ifconfig omci up
+	elif [ $str_cmd == "xgpon_to_xepon_asy" ];then
+		echo "----------------xgpon_to_xepon_asy----------------" > /dev/console
+		sys memwf 1fb00070 6 7 0 
+		insmod /lib/modules/phy_10g.ko
+		insmod /lib/modules/xpon_10g.ko mode=3
+		ifconfig oam up
+	fi	
+	
+	ifconfig pon up
+}
+
+reload() {
+	str_cmd=$1
+	if [ $str_cmd == "xepon_asy_to_xgpon" ] || [ $str_cmd == "xgpon_to_xepon_asy" ];then
+		swap_xgpon_and_xepon_asy $str_cmd
+	fi
+	
+}
+
+
+
+

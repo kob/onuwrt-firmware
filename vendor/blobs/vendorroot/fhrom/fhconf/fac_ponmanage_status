@@ -1,0 +1,38 @@
+config key 'fiber_state'
+        option value '0'
+        option encryflag '0'
+		
+config key 'wan_link_status'
+        option value '0'
+        option encryflag '0'
+		
+config key 'legal_loid'
+        option value 'UCI_NULL'
+        option encryflag '0'
+		
+config key 'legal_password'
+        option value 'UCI_NULL'
+        option encryflag '0'
+		
+config key 'reg_period'
+        option value '0'
+        option encryflag '0'
+		
+config key 'dereg_period'
+        option value '0'
+        option encryflag '0'
+
+config key 'pon_reg_state'
+        option value '0'
+        option encryflag '0'
+		
+config key 'loid_reg_state'
+        option value '0'
+        option encryflag '0'
+
+config key 'up_time'
+        option value '0'
+        option encryflag '0'
+
+
+

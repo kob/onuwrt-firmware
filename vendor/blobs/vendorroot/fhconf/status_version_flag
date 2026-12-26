@@ -1,0 +1,29 @@
+
+config key 'wifi_30_enabled'
+	option encryflag '0'
+	option value '1'
+
+config key 'buildnum'
+	option encryflag '0'
+	option value '286'
+
+config key 'precfg_buildnum'
+	option value '0'
+	option encryflag '0'
+
+config key 'usr_val_p_version'
+	option value '0'
+	option encryflag '0'
+
+config key 'usr_attr_p_version'
+	option value '0'
+	option encryflag '0'
+
+config key 'usr_uci_p_version'
+	option value '0'
+	option encryflag '0'
+
+config key 'errcode'
+	option value 'UCI_NULL'
+	option encryflag '0'
+

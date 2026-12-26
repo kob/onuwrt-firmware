@@ -1,0 +1,7 @@
+config key 'Customized_CloudVR'
+	option value '1'
+		option encryflag '0'
+config key 'Customized_ty4'
+	option value '1'
+		option encryflag '0'
+

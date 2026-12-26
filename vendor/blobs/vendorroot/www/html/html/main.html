@@ -1,0 +1,85 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <title>中国电信智能网关</title>
+    <meta http-equiv="X-UA-Compatible" content="edge" />
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/main.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body style="background-color:#eff1ee">
+    <div id="panel_container">
+        <div id="panel_header_CM">
+            <div id="panel_optionmenurow">
+                <div class="logo_menu" style="width:900px; float:left; height: inherit;">
+                    <div class="logo_img" style="display: none"><img src="../image/logo.gif" width="173" height="80" /></div>
+                </div>
+                <div class="options_menu" style="width:90px;display: flex; align-items: center;float:left;height: inherit;">
+                    <div style="width:60px;float:left;height: inherit;"><span class="welcom">欢迎您！</span></div>
+                    <div style="width:30px;float:left;height: inherit;"><a id="logout" class="hand" onclick="doLogout()">退出</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="panel_mainmenu">
+            <div id="panel_optionsidebar">
+                <div id="LocationDisplay">
+                </div>
+            </div>
+            <div id="menu">
+                <div id="panel_gatewayinfo">
+                    <table border="0" cellpadding="0" cellspacing="0" width="900px" height="33px">
+                        <tr>
+                            <td height="33" width="400" bgcolor="#427594" style="border:0; text-align:right"></td>
+                            <td height="33" width="30" bgcolor="#427594" style="border:0;text-align:right;display:none;"
+                                id='gate_mode'><span class="GatewayName"></span></td>
+                            <td height="33" width="290" bgcolor="#427594" style="border:0; text-align:right;padding-right: 5px;"
+                                id='gate_modetype'><span class="GatewayName"></span></td>
+                            <td height="33" width="50" bgcolor="#EF8218" style="border:0; text-align:right"><span
+                                    class="GatewayType">型号：</span></td>
+                            <td height="33" width="20" bgcolor="#EF8218"
+                                style="border:0; text-align:left; width: 120px;" id='gate_type'><span
+                                    class="GatewayType"></span></td>
+                        </tr>
+                    </table>
+                </div>
+                <div id="first_menu_primary_div" class="">
+                </div>
+            </div>
+        </div>
+        <div id="main_body_div">
+        </div>
+        <div id="panel_end"></div>
+    </div>
+    <div id='pop_window_div' style='display:none'>
+        <div id="pop_window_content_div">
+            <div id="pop_window_title"></div>
+            <div id="pop_window_body">
+                <div id="pop_window_icon"></div>
+                <div id="pop_window_show_div">
+                    <div id="pop_window_message"></div>
+                    <div id="pop_window_option">
+                        <div id="confirm" class="pop_window_action bg_color_main">确认</div>
+                        <div onclick="doCancel()" id="cancel" class="pop_window_action bg_color_red">取消</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+    <div id='loading_window_div' style='display:none'>
+        <div id="loading_window_content_div">
+            loading......
+        </div>
+    </div>
+</body>
+
+</html>

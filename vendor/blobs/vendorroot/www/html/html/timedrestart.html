@@ -1,0 +1,103 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+            document.write("<script src='..\/js\/timedrestart.js?v="+Math.random()+"'><\/script>");
+        </script>
+    </head>
+    <body class='main_config_body'>
+        <div class="main_header">
+            <p class="main_header_title">定时重启</p>
+        </div>
+        <div id="timedrestart">
+            <div id="timed_button"><input type="button" value="新增" onclick="doAdd('timed')" style="float: right;" /></div>
+            <table id="timed_table" width="100%" cellspacing="0" cellpadding="3px" border="1px" class="rule_son" style="text-align: center;">
+                <thead>
+                    <tr class="">
+                        <th colspan="7">定时重启时间表</th>
+                    </tr>
+                    <tr>
+                        <th style="width: 60px;">ID</th>
+                        <th style="width: 150px;">状态</th>
+                        <th style="width: 150px;">时间段</th>
+                        <th id="datetitle">星期</th>
+                        <th style="width: 150px;">操作</th>
+                    </tr> 
+                </thead>
+                <tbody id="timed_tbody"></tbody>
+            </table>
+            <div id="add_timed" class="add" style="display: none;">
+                <div class="main_content">
+                    <div class="main_item" style="display: none;">
+                        <div class="main_item_name">规则URL</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" id="timed_url" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">ID</div>
+                        <div class="main_item_content">
+                            <span id="timed_id" class="id_span">新增</span>
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">开启定时重启</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="timed_checkbox" />&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">重启时间</div>
+                        <div class="main_item_content">
+                            <select id="timed_hour" style="width: 65px;">
+                                <option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option>
+                                <option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option>
+                                <option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option>
+                                <option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option>
+                                <option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option>
+                                <option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option>
+                            </select>&nbsp;&nbsp;:&nbsp;&nbsp;
+                            <select id="timed_minute" style="width: 65px;">
+                                <option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option>
+                                <option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option>
+                                <option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option>
+                                <option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option>
+                                <option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option>
+                                <option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option>
+                                <option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option>
+                                <option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option>
+                                <option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option>
+                                <option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option>
+                                <option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option>
+                                <option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option>
+                                <option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option>
+                                <option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option>
+                                <option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="main_item" id="dataval_div">
+                        <div class="main_item_name">星期</div>
+                        <div class="main_item_content" style="max-width: 550px;">
+                            <input type="radio" name="repeatDay" id="monday" value="Monday"><span>&nbsp;星期一</span>
+                            <input type="radio" name="repeatDay" id="tuesday" value="Tuesday"><span>&nbsp;星期二</span>
+                            <input type="radio" name="repeatDay" id="wednesday" value="Wednesday"><span>&nbsp;星期三</span>
+                            <input type="radio" name="repeatDay" id="thursday" value="Thursday"><span>&nbsp;星期四</span>
+                            <input type="radio" name="repeatDay" id="friday" value="Friday"><span>&nbsp;星期五</span>
+                            <input type="radio" name="repeatDay" id="saturday" value="Saturday"><span>&nbsp;星期六</span>
+                            <input type="radio" name="repeatDay" id="sunday" value="Sunday"><span>&nbsp;星期天</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="main_save_top_0">
+                    <input type="button" class="input_button" value="保存" onclick="addApply('timed')"/>
+                    <input type="button" class="input_button" value="取消" onclick="doCanle()"/>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

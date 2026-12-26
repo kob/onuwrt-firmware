@@ -1,0 +1,188 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script type="text/javascript" src="/plugins/jquery.formFill.js"></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/wlanAdvancedSettings2.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">2.4G无线高级配置</p>
+        <p class="main_header_hint">说明：2.4G无线连接的高级功能设置，可设置开放的信道，发射功率等一些高级参数。</p>
+    </div>
+
+    <form id="wlanAdv_settings_form">
+        <div class="main_content">
+            <div class="main_item">
+                <div class="main_item_name">隐藏无线网络名称</div>
+                <div class="main_item_content">
+                    <div class="switch_content switch_content_off" id="WlanHide_container">
+                        <input type="hidden" name="data.SSIDAdvertisementEnabled" id="SSIDAdvertisementEnabled">
+                    </div>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">无线模式</div>
+                <div class="main_item_content">
+                    <select name="data.OperatingStandards" id="OperatingStandards"></select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">信道</div>
+                <div class="main_item_content">
+                    <select id="Channel" name="data.Channel">
+                        <option value='0'>自动</option>
+                        <option value='1'>1</option>
+                        <option value='2'>2</option>
+                        <option value='3'>3</option>
+                        <option value='4'>4</option>
+                        <option value='5'>5</option>
+                        <option value='6'>6</option>
+                        <option value='7'>7</option>
+                        <option value='8'>8</option>
+                        <option value='9'>9</option>
+                        <option value='10'>10</option>
+                        <option value='11'>11</option>
+                        <option value='12'>12</option>
+                        <option value='13'>13</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item mode_n">
+                <div class="main_item_name">频宽</div>
+                <div class="main_item_content">
+                    <select id="OperatingChannelBandwidth" name="data.OperatingChannelBandwidth">
+                        <option value="20MHz">20MHz</option>
+                        <option value="40MHz">40MHz</option>
+                        <option value="Auto">20MHz/40MHz</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item" id="wlan_interval">
+                <div class="main_item_name">802.11保护间隔</div>
+                <div class="main_item_content">
+                    <select id="GuardInterval" name="data.GuardInterval"></select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">发射功率</div>
+                <div class="main_item_content">
+                    <select id="TransmitPower" name="data.TransmitPower">
+                        <option value="20">20%</option>
+                        <option value="40">40%</option>
+                        <option value="60">60%</option>
+                        <option value="80">80%</option>
+                        <option value="100">100%</option>
+                        <option value="200">启用PA增强</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">802.11速率</div>
+                <div class="main_item_content">
+                    <select id="wlcfg_wlRate" disabled>
+                        <option value="0">Auto</option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+    </form>
+
+    <div class="main_header wlanAdv_5g">
+        <p class="main_header_title">5G无线高级配置</p>
+        <p class="main_header_hint">说明：5G无线连接的高级功能设置，可设置开放的信道，发射功率等一些高级参数。</p>
+    </div>
+
+    <form id="wlanAdv_settings_form_5g" class="wlanAdv_5g">
+        <div class="main_content">
+            <div class="main_item wlan_Specific" id="wlan_Specific_5g" style="display:none">
+                <div class="main_item_name">测速自适应开关</div>
+                <div class="main_item_content">
+                    <input type="checkbox" name="data.Specific" id="WlanSpecific_checkbox_5g">
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">隐藏无线网络名称</div>
+                <div class="main_item_content">
+                    <div class="switch_content switch_content_off">
+                        <input type="hidden" name="data.SSIDAdvertisementEnabled" id="SSIDAdvertisementEnabled_5g">
+                    </div>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">无线模式</div>
+                <div class="main_item_content">
+                    <select name="data.OperatingStandards" id="OperatingStandards_5g">
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">信道</div>
+                <div class="main_item_content">
+                    <select id="Channel_5g" name="data.Channel"></select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">频宽</div>
+                <div class="main_item_content">
+                    <select id="OperatingChannelBandwidth_5g" name="data.OperatingChannelBandwidth">
+                    </select>
+                </div>
+            </div>
+            <div class="main_item " id="wlan_interval">
+                <div class="main_item_name">802.11保护间隔</div>
+                <div class="main_item_content">
+                    <select id="GuardInterval_5g" name="data.GuardInterval"></select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">发射功率</div>
+                <div class="main_item_content">
+                    <select id="TransmitPower_5g" name="data.TransmitPower">
+                        <option value="20">20%</option>
+                        <option value="40">40%</option>
+                        <option value="60">60%</option>
+                        <option value="80">80%</option>
+                        <option value="100">100%</option>
+                        <option value="200">启用PA增强</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">802.11速率</div>
+                <div class="main_item_content">
+                    <select id="wlcfg_wlRate_5g" disabled>
+                        <option value="0">Auto</option>
+                    </select>
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">最大延迟时间</div>
+                <div class="main_item_content">
+                    <input type="text" maxlength="16" name="data.RetryTimeout" id="RetryTimeout_5g"
+                        class="input_text input_text_wifi">
+                </div>
+            </div>
+            <div class="main_item" id="tips_div" style="display:none">
+                <div class="main_item_content">
+                    <p style="color:red; font-weight: bold" id="tips_content">当前处于mesh组网模式，请通过主设备修改WiFi配置。如需修改请关闭组网！</p>&nbsp;
+                </div>
+            </div>
+            
+        </div>
+    </form>
+    <div class="main_save">
+        <input type="button" onclick="saveApply()" value="保存" class="input_button">
+    </div>
+</body>
+
+</html>

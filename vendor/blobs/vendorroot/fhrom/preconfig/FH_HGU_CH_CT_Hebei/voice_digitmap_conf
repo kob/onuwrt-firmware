@@ -1,0 +1,3 @@
+config key 'dig_map'
+        option value 'x.T|x.#|*xx*xx*x.#|*.x.*.x.#'
+		option encryflag '0'

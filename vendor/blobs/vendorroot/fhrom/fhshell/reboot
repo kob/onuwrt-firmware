@@ -1,0 +1,139 @@
+#!/bin/sh
+
+
+voice_down()
+{
+	local PROC_SIP_ID=`pidof sip`
+	local PROC_H248_ID=`pidof h248`
+
+	if [ "x$PROC_SIP_ID" != "x" ]
+	then
+		echo "kill sip"
+		killall -9 sip
+	fi
+	
+	if [ "x$PROC_H248_ID" != "x" ]
+	then
+		echo "kill h248"
+		killall -9 h248
+	fi
+	
+	#dinitial slic
+	kdrv_debug codec reset 1
+	
+	usleep 10000
+	
+	#dinitial dsp
+	if [ -f /home/cli/voice/voip/kdeinitial ]
+	then
+		/usr/bin/cli /home/cli/voice/voip/kdeinitial
+	fi
+
+	if [ -f /home/cli/voip/kdeinitial ]
+	then
+		/usr/bin/cli /home/cli/voip/kdeinitial
+	fi
+}
+
+
+
+busyboxreboot()
+{
+	#wan and wifi intf down
+	ifconfig veip0 down
+	ifconfig wifi_ds down
+	ifconfig wifi_us down
+	usleep 500000
+
+	#voice down
+	voice_down
+	usleep 500000
+	
+	sync
+	/bin/busybox reboot
+}
+
+
+if [ $# -eq 0 ]
+then
+	echo "reboot starting........."
+	datebuf=`date "+%Y-%m-%d %H:%M:%S"`
+	echo "datebuf=$datebuf"
+if [ ! -f /fhdata/factorymodeflag ]; then  		
+	echo "{\"Time\":\"$datebuf\",\"Source\":\"Terminal\"}" > /opt/upt/apps/info/reboot_info
+	chmod 777 /opt/upt/apps/info/reboot_info
+fi
+if [ ! -f /fhconf/normal_reboot_flag ]; then  	
+	touch /fhconf/normal_reboot_flag
+fi	
+	busyboxreboot
+elif [ $# -eq 1 ]
+then
+	case "$1" in
+		itms)
+			echo "reboot $1 starting........."
+			datebuf=`date "+%Y-%m-%d %H:%M:%S"`
+			echo "datebuf=$datebuf"
+if [ ! -f /fhdata/factorymodeflag ]; then			
+			echo "{\"Time\":\"$datebuf\",\"Source\":\"ITMS\"}" > /opt/upt/apps/info/reboot_info
+			chmod 777 /opt/upt/apps/info/reboot_info
+fi
+if [ ! -f /fhconf/normal_reboot_flag ]; then 			
+			touch /fhconf/normal_reboot_flag
+fi
+			busyboxreboot
+		;;
+		
+		web)
+			echo "reboot $1 starting........."
+			datebuf=`date "+%Y-%m-%d %H:%M:%S"`
+			echo "datebuf=$datebuf"
+if [ ! -f /fhdata/factorymodeflag ]; then			
+			echo "{\"Time\":\"$datebuf\",\"Source\":\"Telecomadmin\"}" > /opt/upt/apps/info/reboot_info
+			chmod 777 /opt/upt/apps/info/reboot_info			
+fi
+if [ ! -f /fhconf/normal_reboot_flag ]; then 			
+			touch /fhconf/normal_reboot_flag
+fi
+			busyboxreboot
+		;;
+		
+		dbus)
+			echo "reboot $1 starting........."
+			datebuf=`date "+%Y-%m-%d %H:%M:%S"`
+			echo "datebuf=$datebuf"
+if [ ! -f /fhdata/factorymodeflag ]; then			
+			echo "{\"Time\":\"$datebuf\",\"Source\":\"DBus\"}" > /opt/upt/apps/info/reboot_info
+			chmod 777 /opt/upt/apps/info/reboot_info
+fi
+if [ ! -f /fhconf/normal_reboot_flag ]; then			
+			touch /fhconf/normal_reboot_flag
+fi
+			busyboxreboot
+		;;
+		
+		auto)
+			echo "reboot $1 starting........."
+			datebuf=`date "+%Y-%m-%d %H:%M:%S"`
+			echo "datebuf=$datebuf"
+if [ ! -f /fhdata/factorymodeflag ]; then			
+			echo "{\"Time\":\"$datebuf\",\"Source\":\"Auto\"}" > /opt/upt/apps/info/reboot_info
+			chmod 777 /opt/upt/apps/info/reboot_info
+fi
+if [ ! -f /fhconf/normal_reboot_flag ]; then			
+			touch /fhconf/normal_reboot_flag
+fi
+			busyboxreboot
+		;;
+		
+		*)
+			echo "usage:reboot | reboot web | reboot itms | reboot dbus | reboot auto"
+		;;
+		
+	esac
+elif [ $# -gt 1 ]
+then
+	echo "usage:reboot | reboot web | reboot itms | reboot dbus | reboot auto"
+	exit 1
+fi
+

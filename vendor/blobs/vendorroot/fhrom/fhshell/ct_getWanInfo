@@ -1,0 +1,103 @@
+#!/bin/sh
+
+#接口方式：命令行调用
+#命令行名称：ct_getWanInfo
+#接口参数：无
+#返回结果：终端打印输出，双栈wan连接ipv4和ipv6地址同时显示，ipv4地址在ipv6地址前面，以分号（;）分割。
+#WAN_i_IP=10.45.64.234   // i是wan连接的实例号
+#WAN_i_TYPE=INTERNET
+#例子1 ： 当有4条WAN，业务类型各不相同时，显示如下：
+#    WAN_1_IP=10.45.67.24   
+#    WAN_1_TYPE=TR069
+#    WAN_2_IP=10.45.64.234
+#    WAN_2_TYPE=INTERNET
+#    WAN_3_IP=10.45.63.24
+#    WAN_3_TYPE=VOIP
+#    WAN_4_IP=10.45.33.24
+#WAN_4_TYPE=OTHER
+#例子2 ：当有多业务类型的WAN链接时，业务类型可以显示如下：
+#WAN_1_IP=10.45.67.24
+#WAN_1_TYPE=VOIP,INTERNET
+#例子3：双栈WAN连接，显示如下：
+#WAN_1_IP= 10.45.62.1;2008::2/64
+#WAN_1_TYPE=VOIP,INTERNET
+#例子4：双栈中只有一个地址获取成功，显示如下：
+#WAN_1_IP= UNKNOWN;2008::2/64
+#WAN_1_TYPE=VOIP,INTERNET
+
+num=1
+wancon=""
+
+for i in $(seq 1 16)
+do
+	
+	#判断是否是 ppp
+	result=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANPPPConnectionNumberOfEntries | grep "value=1" 2>/dev/null)
+	if [ -n "$result" ]; then
+		wancon="WANPPPConnection"	
+	fi
+	
+	#判断是否是 IP
+	result=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.WANIPConnectionNumberOfEntries | grep "value=1" 2>/dev/null)
+	if [ -n "$result" ]; then
+		wancon="WANIPConnection"	
+	fi
+	
+	if [ -n "$wancon" ]; then
+		wanenable=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.$wancon.1.Enable | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+		if [ -n "$wanenable" ] && [ $wanenable = "0" ]; then
+			continue
+		fi
+		
+		IPMode=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.$wancon.1.X_CT-COM_IPMode | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+		ExternalIPAddress=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.$wancon.1.ExternalIPAddress | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+		IPv6IPAddress=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.$wancon.1.X_CT-COM_IPv6IPAddress | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+		ConnectionType=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.$wancon.1.ConnectionType | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+		
+		#ipv4没有地址时为0.0.0.0，设置为空
+		if [ -n "$ExternalIPAddress" ] && [ $ExternalIPAddress = "0.0.0.0" ]; then
+			ExternalIPAddress=""
+		fi
+		
+		if [ $IPMode -eq 1 ]; then # 单栈v4
+			if [ -n "$ExternalIPAddress" ]; then
+				echo "WAN_${num}_IP=${ExternalIPAddress}"
+			else
+				echo "WAN_${num}_IP=UNKNOWN"
+			fi
+		elif [ $IPMode -eq 2 ]; then # 单栈v6
+			if [ -n "$IPv6IPAddress" ]; then
+				echo "WAN_${num}_IP=${IPv6IPAddress}"
+			else
+				echo "WAN_${num}_IP=UNKNOWN"
+			fi
+		elif [ $IPMode -eq 3 ]; then # 双栈
+			if [ -n "$IPv6IPAddress" ] && [ -n "$ExternalIPAddress" ]; then
+				echo "WAN_${num}_IP=${ExternalIPAddress};${IPv6IPAddress}"
+			elif [ -z $IPv6IPAddress ] && [ -n "$ExternalIPAddress" ]; then
+				echo "WAN_${num}_IP=${ExternalIPAddress};UNKNOWN"
+			elif [ -n "$IPv6IPAddress" ] && [ -z $ExternalIPAddress ]; then
+				echo "WAN_${num}_IP=UNKNOWN;${IPv6IPAddress}"
+			else
+				echo "WAN_${num}_IP=UNKNOWN;UNKNOWN"
+			fi
+		fi
+			
+		ServiceList=$(cfg_cmd get InternetGatewayDevice.WANDevice.1.WANConnectionDevice.$i.$wancon.1.X_CT-COM_ServiceList | grep "value=" | cut -d "=" -f 2 2>/dev/null)
+		echo "WAN_${num}_TYPE=${ServiceList}"
+		
+		if [ -n "$ConnectionType" ] && [ $ConnectionType = "PPPoE_Bridged" ]; then
+			echo "WAN_${num}_LINK=BRIDGE"
+		else
+			echo "WAN_${num}_LINK=ROUTE"
+		fi
+		num=$(($num+1))
+	fi
+	
+	wancon=""
+done
+
+
+
+
+

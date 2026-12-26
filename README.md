@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | `kob/onuwrt-baserootfs` | 纯底座 rootfs 编译（OpenWrt/ImmortalWrt 基线、基础服务与底座包，**不含**设备 vendorroot 与自研 ONU 包） | `base.lock` 锁定版本 → `scripts/pull/pull-base.sh` 拉取并校验 SHA256 |
 | `kob/onuwrt-kbuild` | 面向闭源 6.6.23 内核外编的内核模块（当前为 `nf_tproxy_shim.ko`） | `kbuild.lock` 锁定版本 → `scripts/pull/pull-kbuild.sh` 拉取并校验 SHA256 |
-| `kob/onuwrt-firmware`（本仓库） | 原厂 vendorroot、设备侧 `lib/modules/6.6.23` ko、自研软件包、装配规则与固件打包 | 本仓库源码 + `vendor/blobs/` 归档 |
+| `kob/onuwrt-firmware`（本仓库） | 原厂 vendorroot、设备侧 `lib/modules/6.6.23` ko、自研软件包、装配规则与固件打包 | 本仓库源码（含 `vendor/blobs/vendorroot` 源码目录） |
 
 ## 目录结构
 
@@ -32,23 +32,19 @@
 ├── kmods/                     # 外置 6.6.23 内核模块（厂商 ABI 对齐 ko 与 builtin 索引）
 │   └── lib/modules/6.6.23/    # 与闭源 6.6.23 内核 ABI 对齐的 ko（nft_redir / nft_tproxy / nft_socket / *_diag / xt_* / nf_* 等）
 ├── vendor/                    # 原厂闭源物料（随仓库分发）
-│   └── blobs/                 # vendorroot-xg040g.tar.gz、ubi-tools-xg040.tar.gz、XGPON/EPON 原厂 kernel（各 6MB FIT）
+│   └── blobs/                 # vendorroot/（原厂源码目录）+ ubi-tools-xg040.tar.gz + XGPON/EPON kernel（各 6MB FIT）
 ├── patches/
 │   ├── base-rootfs/           # 作用于底座 rootfs 的设备级补丁（inittab / platform.sh / gpio / firstboot 等）
-│   └── vendorroot/            # 历史 vendorroot 基线差异参考（仅信息性预检，不自动打进固件）
 ├── scripts/
 │   ├── pull/                  # 外部/归档物料拉取与准备
 │   │   ├── pull-base.sh       # 拉底座 rootfs -> out/rootfs（local <tar> 或 release）
 │   │   ├── pull-kbuild.sh     # 拉外编 ko + 注入 kmods/lib/modules/6.6.23 + 生成 depmod 索引与 modules.d
-│   │   ├── pull-vendorroot.sh # 解包 vendorroot -> out/vendorroot/files，补 UBI 工具到 out/rootfs
-│   │   └── sync-vendorroot.sh # 从外部目录同步 vendorroot 到 out/vendorroot/files
+│   │   ├── pull-vendorroot.sh # 校验 vendor/blobs/vendorroot 源码，补 UBI 工具到 out/rootfs
 │   ├── rootfs/                # rootfs 装配与门禁脚本（被 Makefile 调用，不直接进镜像）
 │   │   ├── apply-base-rootfs-patches.sh
 │   │   ├── ensure-root-symlinks.sh   # 5 条根软链 -> /vendorroot/* 及 /opt 树（与 xbuild.py ROOT_LINKS 同源）
-│   │   ├── fix-vendorroot-dnsmasq.sh # 防原厂进程杀 dnsmasq
 │   │   ├── auto-rc-links.sh         # 按 START 生成 rc.d 链 + 清理失效链
 │   │   ├── gen-version.sh           # 写版本戳（型号表 model-version-table.conf）
-│   │   └── apply-vendorroot-patches.sh # patches/vendorroot 历史基线的信息性预检工具
 │   ├── image/                 # 镜像打包
 │   │   ├── build-rootfs-variants.sh # 生成 XG-PON(mode=4)/EPON(mode=2) squashfs
 │   │   └── build-image.sh           # kernel(6MB FIT) + rootfs(40MB 槽零填充) -> mainimg(48,234,496 B)
@@ -57,7 +53,6 @@
 ├── .github/workflows/build-firmware.yml  # GitHub Actions 自动构建与 Release 发布
 └── out/                       # 全部构建中间产物与最终固件（.gitignore 忽略，源码树零污染）
     ├── downloads/             # 下载的底座 tar 与 kbuild ko / manifest
-    ├── vendorroot/files/      # 解包后的原厂 vendorroot 源
     ├── rootfs/                # 装配中的 staging rootfs（CONFIG_L1_ARTIFACT 指向处）
     └── artifacts/             # 最终 rootfs-ponfix-{xgpon,xepon}.sqfs、onu-mainimg-40m-*.bin、MD5SUMS.txt
 ```
@@ -69,7 +64,7 @@
    - 普通模块：最小 `/etc/modules.d/30-onu-6.6.23` 列表（`nft_redir`、`inet_diag`、`tcp_diag`、`udp_diag`、`raw_diag`），由系统 kmod 机制自动加载。`nft_redir` 是 fw4 DNS redirect 规则所需。
    - **带参数 shim 模块（tproxy/socket/shim 共 9 个 ko）**：依赖 `nf_tproxy_shim` 先导出 `udp4/udp6_lib_lookup` 的内核符号地址参数，`kmodloader` 无法传参，**禁止放入 `modules.d`**，统一由 `packages/onu-init` 的 `/etc/init.d/onu-nft-extra`（`START=18`）调用 `/etc/rc.d/onu_nft_extra.sh` 显式 insmod。
 2. **原厂 `vendorroot` 内的官方 ko**
-   - 固定在 `vendorroot-xg040g.tar.gz` 中，不在宿主机 `/etc/modules.d` 重复声明。
+   - 固定在 `vendor/blobs/vendorroot` 中，不在宿主机 `/etc/modules.d` 重复声明。
    - 加载方式**维持原厂**：由原厂启动链（`/vendorroot/etc/rcS`、`rc.d/ko_install.sh`、chroot 内脚本）负责按原厂顺序与参数加载。
 
 ## 本地完整构建（Linux 构建机，需 `squashfs-tools`、`kmod`(depmod)、`mtd-utils`、`python3`）
@@ -82,8 +77,8 @@ bash scripts/pull/pull-base.sh release
 # 2. 拉取外编 ko，注入 kmods ko，生成 depmod 索引与最小 modules.d
 bash scripts/pull/pull-kbuild.sh
 
-# 3. 解包仓库自带原厂 vendorroot 与 UBI 工具（vendor/blobs/）
-bash scripts/pull/pull-vendorroot.sh
+# 3. 校验原厂 vendorroot 源码目录并补 UBI 工具（vendor/blobs/）
+bash scripts/pull/pull-vendorroot.sh  # vendorroot 在 vendor/blobs/vendorroot，compile 直接同步
 
 # 4. 分层装配、rc.d 生成、版本戳、PON 变体 squashfs + mainimg + 冒烟门禁
 ./xbuild.sh info

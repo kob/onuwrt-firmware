@@ -1,0 +1,29 @@
+#!/bin/sh
+echo Content-type: text/html
+echo 
+
+echo "<html>
+    <head>
+        <title>中国电信智能网关</title>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type=\"text/javascript\" src=\"/plugins/jquery.min.js\"></script>
+        <script language=\"javascript\" src=\"/js/util.js\"></script>
+        <script language=\"javascript\" src=\"/js/itms_register.js\"></script>
+    </head>
+    <body>
+        <div id=\"first_div\">
+            <div id=\"progress_div\" style=\"display:none\">
+                <div class=\"register_title\">
+                    <div style=\"float:left\">设备注册</div>
+                    <div class=\"return_tologin\">返回登录页面</div>
+                </div>
+                <div class=\"register_item3\">中国电信上网障碍客服热线10000</div>
+                <div class=\"progress_container\"> 
+                    <div id=\"progress_bar\" style=\"width:0%;\"></div>  
+                </div>
+                <div id=\"progress_hint\">正在注册OLT</div>
+            </div>
+        </div>
+    </body>
+</html>"

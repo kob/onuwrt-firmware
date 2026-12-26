@@ -1,0 +1,35 @@
+#!/bin/sh
+index=`cfg_cmd getuci /var/deviceinfo port_num 32 | grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+# 初始化输出字符串
+output="LAN_SPEED="
+
+for i in $(seq 1 $index)
+do
+    # 获取端口状态
+    lanstats=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.${i}.Status | grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+    
+    # 获取并处理速度值
+    speed=`cfg_cmd get InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.${i}.X_FH_LinkSpeed | grep success[!]value | cut -d '=' -f 2 | sed 's/M$//' 2>/dev/null`
+    
+    # 状态判断
+    if [ "$lanstats" != "Up" ]; then
+        speed="NOLINK"
+    elif [ "$speed" = "Auto" ]; then
+        speed="NOLINK"
+    fi
+    
+    # 有效性检查
+    if [ "$speed" != "NOLINK" ] && [ "$speed" != "10" ] && [ "$speed" != "100" ] && [ "$speed" != "1000" ] && [ "$speed" != "10000" ] && [ "$speed" != "2500" ]; then
+        speed="UNKNOWN"
+    fi
+    
+    # 拼接输出字符串
+    output="$output/$speed"
+done
+
+# 格式化输出（替换首个//，删除末尾多余斜杠）
+output=`echo "$output" | sed 's|^LAN_SPEED=/|LAN_SPEED=|;s|/$||'`
+echo "$output"
+
+

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/statslan.js?v=" + Math.random() + "'><\/script>");
+    </script>
+    <script language='javascript'>
+        $(document).ready(function () {
+            //优化滚动条，无需改动
+            customScrollBar("html");
+        });
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form id="container">
+        <label><b>在本页面上，您可以查询用户侧以太网接口信息</b></label>
+        <br><br>
+        <label><b>动态IP地址分配信息</b></label>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <th width="10%">IP地址</th>
+                    <th width="10%">MAC地址</th>
+                    <th width="8%">设备类型</th>
+                    <th width="8%">主机名</th>
+                    <th width="8%">别名</th>
+                    <th width="8%">端口号</th>
+                    <!--<th width="10%">剩余租约周期</th>-->
+                    <th width="9%">品牌名</th>
+                    <th width="9%">操作系统</th>
+                    <th width="9%">接收包数</th>
+                    <th width="9%">发送包数</th>
+                    <th width="7%">状态</th>
+                    <th width="10%" id='lan_online' class='lan_Hx' style="display:none">在线时长(s)</th>
+                    <th width="8%" id='lan_speed' class='lan_Hx' style="display:none">协商速率(Mbps)</th>
+                    <th width="5%" style="display:none" id="roam_action">操作</th>
+                </tr>
+            </tbody>
+            <tbody id='lan_host'>
+            </tbody>
+        </table>
+        <br><br>
+        <label><b>以太网接口状态信息</b></label>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <th rowspan="2" width="10%">端口号</th>
+                    <th rowspan="2" width="5%" class='lan_Jx' style="display:none">最近up时间(s)</th>
+                    <th rowspan="2" width="6%" class='lan_Jx' style="display:none">上次down时间(s)</th>
+                    <th colspan="3" width="30%">状态</th>
+                    <th colspan="2" width="30%">接收</th>
+                    <th colspan="2" width="30%">发送</th>
+                </tr>
+                <tr align="center">
+                    <th width="10%">模式</th>
+                    <th width="10%">速率</th>
+                    <th width="10%">连接</th>
+                    <th width="15%">字节数</th>
+                    <th width="15%">帧数</th>
+                    <th width="15%">字节数</th>
+                    <th width="15%">帧数</th>
+                </tr>
+            </tbody>
+            <tbody id="port_info">
+            </tbody>
+        </table>
+        <br><br>
+    </form>
+    <div id="RoamInfoList" style="display: none">
+        <div class="main_item">
+            <div class="main_item_content">
+                <input type="button" class="input_button" id="reback_button" value="返回" onclick="reback()" />
+                <input type="button" class="input_button" id="refresh_button" value="刷新" onclick="refresh()" />
+            </div>
+        </div>
+        <label><b>漫游信息总览</b></label>
+        <br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <td width="38%"><b>连接SSID</b></td>
+                    <td width="62%" id="ssid">--</td>
+                </tr>
+                <tr>
+                    <td><b>设备类型</b></td>
+                    <td id="device_type">--</td>
+                </tr>
+                <tr>
+                    <td><b>设备MAC</b></td>
+                    <td id="device_mac">--</td>
+                </tr>
+                <tr>
+                    <td><b>设备IP</b></td>
+                    <td id="device_ip">--</td>
+                </tr>
+                <tr>
+                    <td><b>漫游次数</b></td>
+                    <td id="roaming_number">--</td>
+                </tr>
+                <tr>
+                    <td><b>平均信号强度</b></td>
+                    <td id="average_signal_strength">--</td>
+                </tr>
+                <tr>
+                    <td><b>平均延时</b></td>
+                    <td id="average_delay">--</td>
+                </tr>
+            </tbody>
+        </table>
+        <br>
+        <label><b>漫游记录</b></label>
+        <br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <th width="20%">连接设备MAC(开始/结束)</th>
+                    <th width="20%">信道(开始/结束)</th>
+                    <th width="10%">信号强度(开始/结束)</th>
+                    <th width="10%">漫游发生时间</th>
+                    <th width="10%">漫游耗时(ms)</th>
+                    <th width="30%">原因</th>
+                </tr>
+            </tbody>
+            <tbody id="RoamInfoContent">
+            </tbody>
+        </table>
+    </div>
+</body>
+
+</html>

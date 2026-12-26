@@ -1,0 +1,45 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/smart_framework_pause.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">Framework管理</p>
+        <p class="main_header_hint">在本页面，您可以暂停Framework。</p>
+    </div>
+    <form>
+        <div class="main_content">
+            <div class="main_item">
+                <!--<div class="main_item_name">Framework状态</div>-->
+                <div class="main_item_content" id="status">
+                </div>
+            </div>
+            <div class="main_item">
+                <div class="main_item_name">Framework暂停周期</div>
+                <div class="main_item_content">
+                    <select id="pause_time">
+                        <option value="3">3分钟</option>
+                        <option value="10">10分钟</option>
+                        <option value="30">30分钟</option>
+                        <option value="120">120分钟</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="main_save">
+            <input type="button" class="input_button" value="暂停Framework" onclick="saveApply()" />
+        </div>
+    </form>
+</body>
+
+</html>

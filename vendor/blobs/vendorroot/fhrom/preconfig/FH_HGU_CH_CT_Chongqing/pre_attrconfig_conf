@@ -1,0 +1,121 @@
+config interface 'fileid'
+        option deviceinfo 'atos'
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_GponInterfaceConfig__LogServerUrl'
+	option encryt '1'
+
+config param 'InternetGatewayDevice__WANDevice__1__X_CT111COM_EponInterfaceConfig__LogServerUrl'
+	option encryt '1'
+	
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Password'
+    option key '1'
+	option encryt '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__UUID'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__RegID'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__MgtURL'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__MgtURLBU'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__ReportURL'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__ReportURLBU'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__ReportCyc'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TaskCyc'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__SpeedURL'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__SpeedURLBU'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TraceURL'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__MgtTime'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TaskReportTime'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__CircleReportTime'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TELECOM'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__APPREPORTFLAG'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__OLTREPORTFLAG'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__NONEREPORTFLAG'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__SPEEDFLAG'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__PRE_CONF_INFO__TRACEFLAG'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Longitude'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Latitude'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Elevation'
+	option key '1'
+
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Horizontalerror'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Altitudeerror'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__Areacode'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__TimeStamp'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__APP_GIS_INFO__GISDigest'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Longitude'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Latitude'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Elevation'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Horizontalerror'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Altitudeerror'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__Areacode'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__TimeStamp'
+	option key '1'
+		
+config param 'InternetGatewayDevice__X_FH_MPA_COMMON__OLT_GIS_INFO__GISDigest'
+	option key '1'
+

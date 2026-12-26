@@ -1,0 +1,160 @@
+
+config key '1'
+        option value 'ra0'
+        option encryflag '0'
+
+config key 'ra0'
+        option value '1'
+        option encryflag '0'
+
+config key '2'
+        option value 'ra1'
+        option encryflag '0'
+
+config key 'ra1'
+        option value '2'
+        option encryflag '0'
+
+config key '3'
+        option value 'ra2'
+        option encryflag '0'
+
+config key 'ra2'
+        option value '3'
+        option encryflag '0'
+
+config key '4'
+        option value 'ra3'
+        option encryflag '0'
+
+config key 'ra3'
+        option value '4'
+        option encryflag '0'
+
+config key '5'
+        option value 'ra4'
+        option encryflag '0'
+
+config key 'ra4'
+        option value '5'
+        option encryflag '0'
+
+config key '6'
+        option value 'ra5'
+        option encryflag '0'
+
+config key 'ra5'
+        option value '6'
+        option encryflag '0'
+
+config key '7'
+        option value 'ra6'
+        option encryflag '0'
+
+config key 'ra6'
+        option value '7'
+        option encryflag '0'
+
+config key '8'
+        option value 'ra7'
+        option encryflag '0'
+
+config key 'ra7'
+        option value '8'
+        option encryflag '0'
+
+config key '9'
+        option value 'ra8'
+        option encryflag '0'
+
+config key 'ra8'
+        option value '9'
+        option encryflag '0'
+
+config key '10'
+        option value 'ra9'
+        option encryflag '0'
+
+config key 'ra9'
+        option value '10'
+        option encryflag '0'
+
+config key '11'
+        option value 'ra10'
+        option encryflag '0'
+
+config key 'ra10'
+        option value '11'
+        option encryflag '0'
+
+config key '12'
+        option value 'ra11'
+        option encryflag '0'
+
+config key 'ra11'
+        option value '12'
+        option encryflag '0'
+
+config key '13'
+        option value 'ra12'
+        option encryflag '0'
+
+config key 'ra12'
+        option value '13'
+        option encryflag '0'
+
+config key '14'
+        option value 'ra13'
+        option encryflag '0'
+
+config key 'ra13'
+        option value '14'
+        option encryflag '0'
+
+config key '15'
+        option value 'ra14'
+        option encryflag '0'
+
+config key 'ra14'
+        option value '15'
+        option encryflag '0'
+
+config key '16'
+        option value 'ra15'
+        option encryflag '0'
+
+config key 'ra15'
+        option value '16'
+        option encryflag '0'
+		
+config key '17'
+        option value 'apcli0'
+        option encryflag '0'
+
+config key 'apcli0'
+        option value '17'
+        option encryflag '0'
+
+config key '18'
+        option value 'apclii0'
+        option encryflag '0'
+
+config key 'apclii0'
+        option value '18'
+        option encryflag '0'
+
+config key 'mesh_ports_lan'
+        option value 'ra15'
+        option encryflag '0'
+
+config key 'mesh_ports_wan'
+        option value 'apcli0,apclii0'
+        option encryflag '0'
+
+config key 'mainiface_2g'
+        option value 'ra0'
+        option encryflag '0'
+		
+config key 'mainiface_5g'
+        option value 'ra8'
+        option encryflag '0'

@@ -1,0 +1,11 @@
+
+config key 'MonitorCollector_NumberOfEntries'
+	option value '1'
+	
+config key 'MonitorConfig_1_ParaList'
+	option value 'InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.Status,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.TXPower,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.RXPower,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.TransceiverTemperature,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.SupplyVottage,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.BiasCurrent,InternetGatewayDevice.WANDevice.1.X_CT-COM_EponInterfaceConfig.Status,InternetGatewayDevice.WANDevice.1.X_CT-COM_EponInterfaceConfig.TXPower,InternetGatewayDevice.WANDevice.1.X_CT-COM_EponInterfaceConfig.RXPower,InternetGatewayDevice.WANDevice.1.X_CT-COM_EponInterfaceConfig.TransceiverTemperature,InternetGatewayDevice.WANDevice.1.X_CT-COM_EponInterfaceConfig.SupplyVottage,InternetGatewayDevice.WANDevice.1.X_CT-COM_EponInterfaceConfig.BiasCurrent,InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1.Line.1.Enable,InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1.Line.1.Status,InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1.Line.2.Enable,InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1.Line.2.Status,InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1.Line.1.X_CT-COM_LastRegisterError.Reason,InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1.Line.2.X_CT-COM_LastRegisterError.Reason'
+
+config key 'ParaList_modify'
+		option value '0'
+        option encryflag '0'
+        

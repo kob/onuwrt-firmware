@@ -1,0 +1,5 @@
+config interface 'fiberhome'
+        option deviceinfo 'atos'
+		
+config interface 'encrymode'
+        option value '2'

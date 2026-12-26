@@ -1,0 +1,46 @@
+#!/bin/sh
+echo "ipv6-up-script start" > /var/ubus_message
+
+interface_name="$1"
+tty_device="$2"
+speed="$3"
+local_IP_address="$4"
+remote_IP_address="$5"
+ipparam="$6"
+snid="$7"
+
+echo "interface_name=${interface_name}" >> /var/ubus_message
+echo "tty_device=${tty_device}" >> /var/ubus_message
+echo "speed=${speed}" >> /var/ubus_message
+echo "local_IP_address=${local_IP_address}" >> /var/ubus_message
+echo "remote_IP_address=${remote_IP_address}">> /var/ubus_message
+echo "ipparam=${ipparam}" >> /var/ubus_message
+echo "snid=${snid}" >> /var/ubus_message
+
+export PATH=/home/bin:/home/scripts:/opt/bin:/bin:/sbin:/usr/bin:/usr/local/jamvm/bin:/opt/scripts:/usr/sbin:/opt/bin:/opt/sbin:/opt/usr/bin:/opt/usr/sbin:/fhrom/bin
+export LD_LIBRARY_PATH=/lib:/lib/gpl:/lib64/gpl:/lib64:/fhrom/lib
+
+if [ $snid -gt 50 ] && [ $snid -lt 100 ]; then
+	ubus call vpn notify_v6 "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"state\":\"up\",\"snid\":\"$snid\"}"
+	exit 0
+fi
+
+cfg_cmd setuci /var/curPppStatus $tty_device ERROR_NONE 0
+
+
+ubus call pppoe notify_v6 "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"state\":\"init\",\"snid\":\"$snid\"}"
+
+echo 30 > /proc/sys/net/ipv6/conf/$1/router_solicitation_delay
+echo 30 > /proc/sys/net/ipv6/conf/$1/router_solicitation_interval
+echo 10000 > /proc/sys/net/ipv6/conf/$1/router_solicitations
+
+#/fhrom/fhshell/keep_sending_rs.sh $interface_name
+
+#sleep 3
+
+#ip -6 addr add $4 dev $1
+
+ubus call pppoe notify_v6 "{\"interface\":\"$interface_name\",\"tty_device\":\"$tty_device\",\"state\":\"up\",\"snid\":\"$snid\"}"
+
+echo "ipv6-up-script end" >> /var/ubus_message
+exit 0

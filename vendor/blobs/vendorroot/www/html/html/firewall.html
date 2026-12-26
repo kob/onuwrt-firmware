@@ -1,0 +1,77 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+            document.write("<script src='..\/js\/firewall.js?v="+Math.random()+"'><\/script>");
+        </script>
+    </head>
+    <body class='main_config_body'>
+        <div class="main_header">
+            <p class="main_header_title">防火墙</p>
+            <p class="main_header_hint">在本页面，您可以开启/关闭防火墙、DOS攻击保护。</p>
+        </div>
+        <form id="firewall_form">
+            <div class="main_content">
+                <div class="main_item">
+                    <div class="main_item_name">启用防火墙</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="FirewallEnable_checkbox"/>&nbsp;
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">防火墙等级</div>
+                    <div class="main_item_content">
+                        <select id='Firewall_Level'>
+                            <option value='high'>高</option>
+                            <option value='medium'>中</option>
+                            <option value='low'>低</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">启用DOS攻击保护</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="DosEnable_checkbox"/>&nbsp;
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">启用IPv6防火墙</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="IPv6FirewallEnable_checkbox"/>&nbsp;
+                    </div>
+                </div>
+                <div class="main_item" id="PORTSCANEnable_div" style="display: none">
+                    <div class="main_item_name">防端口扫描开关</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="PORTSCANEnable_checkbox"/>&nbsp;
+                    </div>
+                </div>
+                <div class="main_item" id="BADPACETSFEnable_div" style="display: none">
+                    <div class="main_item_name">防非法报文攻击能力</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="BADPACETSFEnable_checkbox"/>&nbsp;
+                    </div>
+                </div>                
+                <div class="main_item" id="icmp_enable_div" style="display: none">
+                    <div class="main_item_name">ICMP包攻击禁止</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="ICMP_Enable_checkbox" disabled="disabled" />&nbsp;
+                    </div>
+                </div>
+                <div class="main_item" id="ttl_enable_div" style="display: none">
+                    <div class="main_item_name">低TTL阈值报文阻断</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="TTL_Enable_checkbox"/>&nbsp;
+                    </div>
+                </div>
+            </div>
+            <div class="main_save">
+                <input type="button" class="input_button" value="保存" onclick="saveApply()"/>
+            </div>
+        </form>
+    </body>
+</html>

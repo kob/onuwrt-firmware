@@ -1,0 +1,76 @@
+#!/bin/sh
+
+
+HostNum=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.HostNumberOfEntries |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+if [ $HostNum == "0" ]; then
+	echo "There is no hostdevice!"
+	exit
+fi
+
+for i in $(seq 1 $HostNum)
+do
+	active=0
+	active=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.Host.$i.Active |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+	if [ $active == "1" ]; then
+
+		IPAddress=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.Host.$i.IPAddress |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+		MACAddress=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.Host.$i.MACAddress |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+		HostName=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.Host.$i.HostName |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+		layer2iface=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.Host.$i.Layer2Interface |grep success[!]value | cut -d '=' -f 2 2>/dev/null | awk -F"." '{print $4}'`
+		port=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.Host.$i.Layer2Interface |grep success[!]value | cut -d '=' -f 2 2>/dev/null | awk -F"." '{print $5}'`
+		Brand=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.Host.$i.Brand |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+		Model=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.Host.$i.Model |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+		Rfbrand=`cfg_cmd get InternetGatewayDevice.LANDevice.1.WLANConfiguration.$port.X_CT-COM_RFBand |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+		ConnectionType=`cfg_cmd get InternetGatewayDevice.LANDevice.1.Hosts.Host.$i.ConnectionType |grep success[!]value | cut -d '=' -f 2 2>/dev/null`
+
+		echo "IPAddress:$IPAddress"
+		echo "MACAddress:$MACAddress"
+		
+		if [ -z "$HostName" -o "$HostName" == "HostName_unknow" -o "$HostName" == "unknow" -o "$HostName" == "NULL" ]; then
+		     echo "HostName: "
+		else
+		     echo "HostName:$HostName"
+		fi
+		
+		if [ -z "$Brand" -o "$Brand" == "unknown" ] ; then
+		     echo "Factory: "
+		else
+		     echo "Factory:$Brand"
+		fi
+		
+		if [ -z "$Model"  -o "$Model" == "unknown" ]; then
+		     echo "Model: "
+		else
+		     echo "Model:$Model"
+		fi
+		
+		if [ $layer2iface == "LANEthernetInterfaceConfig" ]; then
+			echo "ACCESS:LAN$port"	
+		elif [ $layer2iface == "WLANConfiguration" -a $Rfbrand == "0" ]; then
+		    echo "ACCESS:WLAN"
+		elif [ $layer2iface == "WLANConfiguration" -a $Rfbrand == "1" ]; then
+			echo "ACCESS:WLAN5G"
+		fi
+		
+		if [ "$ConnectionType" == "0" ]; then
+		    wan_type="port"$port"_wan_type"
+		else
+		    let "index=$port + 4"
+            wan_type="port"$index"_wan_type"
+        fi
+       
+	    Type=`uci -c /var get portbind_info.$wan_type.value 2>/dev/null`
+		
+		if [ -z "$Type" -o "$Type" == "Routed" ]; then
+		    echo "TYPE:INTERNET"
+		elif [ "$Type" == "Other_Bridged" ]; then
+		    echo "TYPE:OTHER"
+		else
+		    echo "TYPE:INTERNET"
+		fi
+		
+		echo " "
+	fi
+done
+

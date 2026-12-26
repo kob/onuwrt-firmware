@@ -26,8 +26,8 @@ cat <<'EOF'
  XBuild 交互构建 shell — onuwrt-firmware
    packages/         自研 OpenWrt 包（onu-init / onu-rpcd / luci-app-onu）
    kmods/            外置 6.6.23 内核模块（设备厂商 ABI 对齐 ko + modules.builtin 索引）
-   vendor/blobs/     原厂闭源物料（vendorroot 归档、kernel 镜像、UBI 工具）
-   patches/          base-rootfs 与 vendorroot 补丁
+   vendor/blobs/     原厂物料（vendorroot/ 目录源码、kernel 镜像、UBI 工具）
+   patches/          base-rootfs 底座补丁
    out/              所有 staging 与最终固件产物（不入 git）
  命令: xbmenu(配置)  xbinfo(查看)  xb prepare/compile/install/image
        xbbuild(全流程)  xb-gate(软链校验)  xb-links(重建软链)

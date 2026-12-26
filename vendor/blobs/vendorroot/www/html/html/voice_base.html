@@ -1,0 +1,430 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+
+<head>
+    <meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/voice_base.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_header">
+        <p class="main_header_title">基本设置</p>
+        <p class="main_header_hint">在本页面，您可以修改宽带电话基本参数。</p>
+    </div>
+    <form id="voice_base_form">
+        <div class="main_content">
+            <div class="main_item">
+                <div class="main_item_name">协议</div>
+                <div class="main_item_content">
+                    <select id="ServerType_select" class="main_select">
+                        <option value="0">IMS</option>
+                        <option value="1">软交换</option>
+                        <option value="2">H.248</option>
+                    </select>
+                </div>
+            </div>
+            <div id="sip_div" style="display:none">
+                <div class="main_item">
+                    <div class="main_item_name">代理服务器</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="ProxyServer_text"
+                            name="ProxyServer_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">代理服务器端口</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="ProxyServerPort_text"
+                            name="ProxyServerPort_text" />(1025-65535)
+                    </div>
+                </div>
+                <div class="main_item" id="terminal_register" style="display:none">
+                    <div class="main_item_name">终端注册方式</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="terminal_register_text" name=""value="根注册" disabled />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">注册服务器</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="RegistrarServer_text"
+                            name="RegistrarServer_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">注册服务器端口</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="RegistrarServerPort_text"
+                            name="RegistrarServerPort_text" />(1025-65535)
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">外发代理服务器</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="OutboundProxy_text"
+                            name="OutboundProxy_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">外发代理服务器端口</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="OutboundProxyPort_text"
+                            name="OutboundProxyPort_text" />(1025-65535)
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">备用代理服务器</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="StandbyProxyServer_text"
+                            name="StandbyProxyServer_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">备用代理服务器端口</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="StandbyProxyServerPort_text"
+                            name="StandbyProxyServerPort_text" />(1025-65535)
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">备用注册服务器</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="StandbyRegistrarServer_text"
+                            name="StandbyRegistrarServer_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">备用注册服务器端口</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="StandbyRegistrarServerPort_text"
+                            name="StandbyRegistrarServerPort_text" />(1025-65535)
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">备用外发代理服务器</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="StandbyOutboundProxy_text"
+                            name="StandbyOutboundProxy_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">备用外发代理服务器端口</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="StandbyOutboundProxyPort_text"
+                            name="StandbyOutboundProxyPort_text" />(1025-65535)
+                    </div>
+                </div>
+                <div id="line_div_1" style="display:none">
+                    <div class="main_item">
+                        <div class="main_item_name">线路1使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="line_enable_1" />&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路1电话号码</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="DirectoryNumber_text_1"
+                                name="DirectoryNumber_text_1" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路1用户名</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="AuthUserName_text_1"
+                                name="AuthUserName_text_1" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路1密码</div>
+                        <div class="main_item_content">
+                            <input type="password" class="input_text" autocomplete="off" id="AuthPassword_password_1"
+                                name="AuthPassword_password_1" />
+                        </div>
+                    </div>
+                </div>
+                <div id="line_div_2" style="display:none">
+                    <div class="main_item">
+                        <div class="main_item_name">线路2使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="line_enable_2" />&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路2电话号码</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="DirectoryNumber_text_2"
+                                name="DirectoryNumber_text_2" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路2用户名</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="AuthUserName_text_2"
+                                name="AuthUserName_text_2" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路2密码</div>
+                        <div class="main_item_content">
+                            <input type="password" class="input_text" autocomplete="off" id="AuthPassword_password_2"
+                                name="AuthPassword_password_2" />
+                        </div>
+                    </div>
+                </div>
+                <div id="line_div_3" style="display:none">
+                    <div class="main_item">
+                        <div class="main_item_name">线路3使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="line_enable_3" />&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路3电话号码</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="DirectoryNumber_text_3"
+                                name="DirectoryNumber_text_3" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路3用户名</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="AuthUserName_text_3"
+                                name="AuthUserName_text_3" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路3密码</div>
+                        <div class="main_item_content">
+                            <input type="password" class="input_text" autocomplete="off" id="AuthPassword_password_3"
+                                name="AuthPassword_password_3" />
+                        </div>
+                    </div>
+                </div>
+                <div id="line_div_4" style="display:none">
+                    <div class="main_item">
+                        <div class="main_item_name">线路4使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="line_enable_4" />&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路4电话号码</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="DirectoryNumber_text_4"
+                                name="DirectoryNumber_text_4" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路4用户名</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="AuthUserName_text_4"
+                                name="AuthUserName_text_4" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">线路4密码</div>
+                        <div class="main_item_content">
+                            <input type="password" class="input_text" autocomplete="off" id="AuthPassword_password_4"
+                                name="AuthPassword_password_4" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="h248_div" style="display:none">
+                <div class="main_item">
+                    <div class="main_item_name">本地端口</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="MediaGatewayPort_text"
+                            name="MediaGatewayPort_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">MGC1地址</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="MediaGatewayControler_text"
+                            name="MediaGatewayControler_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">MGC1端口</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="MediaGatewayControlerPort_text"
+                            name="MediaGatewayControlerPort_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">MGC2地址</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="StandbyMediaGatewayControler_text"
+                            name="StandbyMediaGatewayControler_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">MGC2端口</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off"
+                            id="StandbyMediaGatewayControlerPort_text" name="StandbyMediaGatewayControlerPort_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">终端标识类型</div>
+                    <div class="main_item_content">
+                        <select id="DeviceIDType_text" class="main_select">
+                            <option value='0'>IP地址</option>
+                            <option value='1'>域名</option>
+                            <option value='2'>设备名</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">终端标识</div>
+                    <div class="main_item_content">
+                        <input type='password' class="input_text" autocomplete="off" style="display:none"
+                            id='DeviceID_YNtext' name='DeviceID_YNtext'>
+                        <input type='text' class="input_text" autocomplete="off" id='DeviceID_text' name='DeviceID_text'>
+                    </div>
+                </div>
+                <div class="main_item" id="register_type" style="display:none">
+                    <div class="main_item_name">终端注册方式</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="" name="" value="根注册" disabled />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">H.248协议编码类型</div>
+                    <div class="main_item_content">
+                        <select id="MessageEncodingType_text" class="main_select">
+                            <option value='ABNF'>ABNF</option>
+                            <option value='ASN.1'>ASN.1</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">物理终结点配置方法</div>
+                    <div class="main_item_content">
+                        <select id="servicevoip_H248ConfigMethod" class="main_select">
+                            <option value='0'>通配</option>
+                            <option value='1'>逐个配置</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="physicalterm_div" style="display:none">
+                    <div class="main_item">
+                        <div class="main_item_name">终端物理终结点标识前缀</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="PhysicalTermIDPrefix_text"
+                                name="PhysicalTermIDPrefix_text" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">终端物理终结点起始值</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="PhysicalTermIDStart_text"
+                                name="PhysicalTermIDStart_text" />
+                        </div>
+                    </div>
+                    <div class="main_item">
+                        <div class="main_item_name">物理终结点标识前缀后面添加位数</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="PhysicalTermIDAddLen_text"
+                                name="PhysicalTermIDAddLen_text" />
+                        </div>
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">RTP终结点标识前缀</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="RTPPrefix_text"
+                            name="RTPPrefix_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">RTP终结点标识名起始值</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="EphemeralTermIDStart_text"
+                            name="EphemeralTermIDStart_text" />
+                    </div>
+                </div>
+                <div class="main_item">
+                    <div class="main_item_name">RTP终结点标识前缀后添加位数</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" autocomplete="off" id="EphemeralTermIDAddLen_text"
+                            name="EphemeralTermIDAddLen_text" />
+                    </div>
+                </div>
+                <div id="h248_line_1" style="display:none">
+                    <div class="main_item">
+                        <div class="main_item_name">线路1使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="FXSPortEnable_checkbox_1" />&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item portid_div" style="display:none">
+                        <div class="main_item_name">线路1线路名</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="PS_PortID_1"
+                                name="PS_PortID_1" />
+                        </div>
+                    </div>
+                </div>
+                <div id="h248_line_2" style="display:none">
+                    <div class="main_item">
+                        <div class="main_item_name">线路2使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="FXSPortEnable_checkbox_2" />&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item portid_div" style="display:none">
+                        <div class="main_item_name">线路2线路名</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="PS_PortID_2"
+                                name="PS_PortID_2" />
+                        </div>
+                    </div>
+                </div>
+                <div id="h248_line_3" style="display:none">
+                    <div class="main_item">
+                        <div class="main_item_name">线路3使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="FXSPortEnable_checkbox_3" />&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item portid_div" style="display:none">
+                        <div class="main_item_name">线路3线路名</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="PS_PortID_3"
+                                name="PS_PortID_3" />
+                        </div>
+                    </div>
+                </div>
+                <div id="h248_line_4" style="display:none">
+                    <div class="main_item">
+                        <div class="main_item_name">线路4使能</div>
+                        <div class="main_item_content">
+                            <input type="checkbox" id="FXSPortEnable_checkbox_4" />&nbsp;
+                        </div>
+                    </div>
+                    <div class="main_item portid_div" style="display:none">
+                        <div class="main_item_name">线路4线路名</div>
+                        <div class="main_item_content">
+                            <input type="text" class="input_text" autocomplete="off" id="PS_PortID_4"
+                                name="PS_PortID_4" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="main_save">
+            <input type="button" class="input_button" value="保存" onclick="saveApply()" />
+        </div>
+    </form>
+</body>
+
+</html>

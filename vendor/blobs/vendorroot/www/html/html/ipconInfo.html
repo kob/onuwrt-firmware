@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/ipconInfo.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form>
+        <label><b>在本页面上，您可以查询网络侧连接信息。</b></label>
+        <br><br>
+        <label><b>IPV4信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <th width="15%">WAN连接名称</th>
+                    <th width="9%">使能状态</th>
+                    <th width="9%">连接状态</th>
+                    <th width="9%">拨号状态</th>
+                    <th width="8%">地址获取方式</th>
+                    <th width="10%">IP地址</th>
+                    <th width="10%">子网掩码</th>
+                    <th width="10%">网关</th>
+                    <th width="10%">首选DNS</th>
+                    <th width="10%">备选DNS</th>
+                    <th width="10%">MAC地址</th>
+                </tr>
+            </tbody>
+            <tbody id="wancfgv4">
+            </tbody>
+        </table>
+        <br><br>
+        <label><b>IPV6信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <th width="15%">WAN连接名称</th>
+                    <th width="9%">使能状态</th>
+                    <th width="9%">连接状态</th>
+                    <th width="9%">拨号状态</th>
+                    <th width="8%">前缀获取方式</th>
+                    <th width="10%">IP获取方式</th>
+                    <th width="10%">IP地址状态</th>
+                    <th width="5%">前缀</th>
+                    <th width="10%">IP地址</th>
+                    <th width="8%">首选DNS</th>
+                    <th width="7%">备选DNS</th>
+                    <th width="10%">MAC地址</th>
+                    <th width="7%">AFTR域名</th>
+                </tr>
+            </tbody>
+            <tbody id="wancfgv6">
+            </tbody>
+        </table>
+        <br><br>
+    </form>
+</body>
+
+</html>

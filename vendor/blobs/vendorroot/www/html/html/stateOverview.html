@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/stateOverview.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <form id="broadband_form">
+        <label><b>设备基本信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3" border="1px">
+            <tbody>
+                <tr>
+                    <td width="38%">设备接入类型</td>
+                    <td width="62%" id='pontype'></td>
+                </tr>
+                <tr id='devicetype_YN'>
+                    <td width="38%">设备类型</td>
+                    <td width="62%" id='devicetypeyn'></td>
+                </tr>
+                <tr>
+                    <td>生产厂家</td>
+                    <td id="Manufacturer"></td>
+                </tr>
+                <tr>
+                    <td>设备型号</td>
+                    <td id="ModelName"></td>
+                </tr>
+                <tr>
+                    <td>设备标识号</td>
+                    <td id="SerialNumber"></td>
+                </tr>
+                <tr>
+                    <td>硬件版本号</td>
+                    <td id="HardwareVersion"></td>
+                </tr>
+                <tr>
+                    <td>软件版本号</td>
+                    <td id="SoftwareVersion"></td>
+                </tr>
+                <tr id='size' style='display:none'>
+                    <td>软件版本大小</td>
+                    <td id='Table_base7_2_table'>44429KB</td>
+                </tr>
+                <tr id='compileTime' style='display:none'>
+                    <td>软件编译时间</td>
+                    <td id='Table_base8_2_table'></td>
+                </tr>
+                <tr id='onumac_tr' style='display:none'>
+                    <td>ONU MAC</td>
+                    <td id="onumac"></td>
+                </tr>
+                <tr id='area_tr' style='display:none'>
+                    <td>地区码</td>
+                    <td id="area_code"></td>
+                </tr>
+            </tbody>
+            <tbody id='HARDINFO' style='display:none'>
+                <tr>
+                    <td>操作系统</td>
+                    <td id="os_system">linux 3.18.11</td>
+                </tr>
+                <tr>
+                    <td>CPU厂家</td>
+                    <td id="cpu_manufacturer"></td>
+                </tr>
+                <tr>
+                    <td>CPU型号</td>
+                    <td id="cpu_model"></td>
+                </tr>
+                <tr>
+                    <td>CPU主频</td>
+                    <td id="cpu_freq"></td>
+                </tr>
+                <tr>
+                    <td>CPU核数</td>
+                    <td id="cpu_core"></td>
+                </tr>
+                <tr>
+                    <td>内存</td>
+                    <td id="ram"></td>
+                </tr>
+                <tr>
+                    <td>flash</td>
+                    <td id="flash"></td>
+                </tr>
+                <tr id="WiFi_model_tr">
+                    <td>WiFi芯片厂家</td>
+                    <td id="wifi_manufacturer"></td>
+                </tr>
+                <tr id="2g_model_tr">
+                    <td>2.4G WiFi型号</td>
+                    <td id="2g_model">Hi5620</td>
+                </tr>
+                <tr id="5g_model_tr">
+                    <td>5G WiFi型号</td>
+                    <td id="5g_model">Hi5621</td>
+                </tr>
+            </tbody>
+        </table>
+        <br><br>
+        <label><b>PON信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <td width="38%">线路协议</td>
+                    <td width="62%" id='pon_protocol'></td>
+                </tr>
+                <tr>
+                    <td>连接状态</td>
+                    <td id="pon_link_state"></td>
+                </tr>
+                <tr>
+                    <td>连接时间(s)</td>
+                    <td id="pon_linktime"></td>
+                </tr>
+                <tr>
+                    <td>发送光功率(dBm)</td>
+                    <td id="power_send"></td>
+                </tr>
+                <tr>
+                    <td>接收光功率(dBm)</td>
+                    <td id="power_receive"></td>
+                </tr>
+            </tbody>
+        </table>
+        <br><br>
+        <label><b>网关注册信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody>
+                <tr>
+                    <td width="38%">宽带识别码</td>
+                    <td width="62%" id="loid"></td>
+                </tr>
+                <tr>
+                    <td id="olt_status_title">光路（OLT）认证</td>
+                    <td id="olt_status"></td>
+                </tr>
+                <tr id="itms_status_tr">
+                    <td>管理（ITMS）注册</td>
+                    <td id="itms_status"></td>
+                </tr>
+            </tbody>
+        </table>
+        <br><br>
+        <div id="wan_table">
+        <label><b>业务信息</b></label>
+        <br><br>
+        <table width="800px" cellspacing="0" cellpadding="3px" border="1px">
+            <tbody id="wan_info">
+            </tbody>
+        </table>
+        <br><br>
+        </div>
+        <div id="2g_wifi_status">
+            <label><b>2.4G无线信息</b></label>
+            <br><br>
+            <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+                <tbody>
+                    <tr>
+                        <td width='38%'>无线网络名称</td>
+                        <td width='62%' id="wifiname"></td>
+                    </tr>
+                    <tr>
+                        <td>无线网络密钥</td>
+                        <td id="wifipwd"></td>
+                    </tr>
+                    <tr>
+                        <td>无线状态</td>
+                        <td id="wifistatus"></td>
+                    </tr>
+                    <tr>
+                        <td>安全模式</td>
+                        <td id="wifisecurity"></td>
+                    </tr>
+                    <tr>
+                        <td colspan='2'>
+                            <a href="javascript:wifigoto(1);">无线配置向导[超链接至无线配置页面]</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <br><br>
+        </div>
+        <div id="5g_wifi_status">
+            <label><b>5G无线信息</b></label>
+            <br><br>
+            <table width="100%" cellspacing="0" cellpadding="3px" border="1px">
+                <tbody>
+                    <tr>
+                        <td width='38%'>无线网络名称</td>
+                        <td width='62%' id="wifiname_5g"></td>
+                    </tr>
+                    <tr>
+                        <td>无线网络密钥</td>
+                        <td id="wifipwd_5g"></td>
+                    </tr>
+                    <tr>
+                        <td>无线状态</td>
+                        <td id="wifistatus_5g"></td>
+                    </tr>
+                    <tr>
+                        <td>安全模式</td>
+                        <td id="wifisecurity_5g"></td>
+                    </tr>
+                    <tr>
+                        <td colspan='2'>
+                            <a href="javascript:wifigoto(2);">无线配置向导[超链接至无线配置页面]</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <br><br>
+        </div>
+        <label><b>用户侧以太网口信息</b></label>
+        <br><br>
+        <table width="100%" cellspacing="0" cellpadding="3px" border="1px" id="lanport_info">
+            <!--tbody>
+					<tr>
+					   <td width='38%'>网口1</td>
+					   <td width='31%' id='lan_status_1'>未连接设备</td>
+					   <td width='31%' id='lan_mac_1'></td>
+				    </tr>
+					<tr>
+					   <td>网口2</td>
+					   <td id='lan_status_2'>未连接设备</td>
+					   <td id='lan_mac_2'></td>
+				    </tr>
+					<tr>
+					   <td>网口3</td>
+					   <td id='lan_status_3'>未连接设备</td>
+					   <td id='lan_mac_3'></td>
+				    </tr>
+					<tr>
+					   <td>网口4</td>
+					   <td id='lan_status_4'>未连接设备</td>
+					   <td id='lan_mac_4'></td>
+				    </tr>
+			    </tbody-->
+        </table>
+    </form>
+</body>
+
+</html>

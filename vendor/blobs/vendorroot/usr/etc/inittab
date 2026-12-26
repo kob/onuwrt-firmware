@@ -1,0 +1,3 @@
+::sysinit:/usr/etc/init.d/rcS_bsp
+#ttyS0::respawn:-/bin/sh
+ttyS0::respawn:/sbin/getty -L ttyS0 115200 vt100 # GENERIC_SERIAL

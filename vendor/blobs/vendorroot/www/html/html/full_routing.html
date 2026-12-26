@@ -1,0 +1,85 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'/>
+        <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+        <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+        <script>
+            document.write("<script src='..\/js\/util.js?v="+Math.random()+"'><\/script>");
+            document.write("<script src='..\/js\/full_routing.js?v="+Math.random()+"'><\/script>");
+        </script>
+    </head>
+    <body class='main_config_body'>
+        <div class="main_header">
+            <p class="main_header_title">全路由配置</p>
+            <p class="main_header_hint">在本页面，您可以开启/关闭全路由、配置全路由参数。</p>
+        </div>
+        <div class="main_content">
+            <div class="main_item">
+                <div class="main_item_name">启用全路由</div>
+                <div class="main_item_content">
+                    <input type="checkbox" id="IPForwardModeEnabled"/>&nbsp;
+                </div>
+            </div>
+        </div>
+        <div class="main_save" style="margin-top:0px">
+            <input type="button" class="input_button" value="保存" onclick="saveApply('enable')"/>
+        </div>
+        <form id="cloudvr_form">
+            <div class="main_header">
+                <b class="main_header_title">云网鉴权信息</b>
+            </div>
+            <div class="main_content">
+                <div class="main_item">
+                    <div class="main_item_name">启用云网鉴权</div>
+                    <div class="main_item_content">
+                        <input type="checkbox" id="cloudvr_enable"/>&nbsp;
+                    </div>
+                </div>
+            </div>
+            <div class="main_content">
+                <div class="main_item">
+                    <div class="main_item_name">用户名</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" id="cloudvr_userid" name="cloudvr_userid" maxlength="64" />&nbsp;
+                    </div>
+                </div>
+            </div>
+            <div class="main_content">
+                <div class="main_item">
+                    <div class="main_item_name">密码</div>
+                    <div class="main_item_content">
+                        <input type="password" autocomplete="off" class="input_text" id="cloudvr_pwd" name="cloudvr_pwd" />&nbsp;
+                    </div>
+                </div>
+            </div>
+            <div class="main_save" style="margin-top:0px">
+                <input type="button" class="input_button" value="保存" onclick="saveApply('servercloudvr')"/>
+            </div>
+        </form>
+        <form id="iptv_form">
+            <div class="main_header">
+                <b class="main_header_title">IPTV鉴权信息</b>
+            </div>
+            <div class="main_content">
+                <div class="main_item">
+                    <div class="main_item_name">用户名</div>
+                    <div class="main_item_content">
+                        <input type="text" class="input_text" id="iptv_userid" name="iptv_userid" maxlength="64" />&nbsp;
+                    </div>
+                </div>
+            </div>
+            <div class="main_content">
+                <div class="main_item">
+                    <div class="main_item_name">密码</div>
+                    <div class="main_item_content">
+                        <input type="password" autocomplete="off" class="input_text" id="iptv_pwd" name="iptv_pwd" />&nbsp;
+                    </div>
+                </div>
+            </div>
+            <div class="main_save" style="margin-top:0px">
+                <input type="button" class="input_button" value="保存" onclick="saveApply('serveriptv')"/>
+            </div>
+        </form>
+    </body>
+</html>

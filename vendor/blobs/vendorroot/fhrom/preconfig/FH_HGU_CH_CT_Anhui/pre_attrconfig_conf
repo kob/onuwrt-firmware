@@ -1,0 +1,50 @@
+config interface 'fileid'
+        option deviceinfo 'atos'			
+
+config param 'InternetGatewayDevice__ManagementServer__URL'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__Username'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__Password'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformEnable'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformInterval'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__PeriodicInformTime'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__ConnectionRequestURL'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__ConnectionRequestUsername'
+        option key '1'
+
+config param 'InternetGatewayDevice__ManagementServer__ConnectionRequestPassword'
+        option key '1'
+		
+config obj 'InternetGatewayDevice__NetMonitorDiagnostics__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__DeviceConfig__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__LANConfigSecurity__'
+        option hide '0'
+
+config obj 'InternetGatewayDevice__LANDevice__1__X_CT111COM_LANMAC__'
+        option hide '0'
+		
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_TeleComAccount__Password'
+        option encryt '1'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_ServiceManage__FtpPassword'
+        option encryt '1'
+
+config param 'InternetGatewayDevice__DeviceInfo__X_CT111COM_ServiceManage__TelnetPassword'
+        option encryt '1'

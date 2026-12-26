@@ -1,0 +1,10 @@
+config key 'MonitorCollector_NumberOfEntries'
+	option value '1'
+	
+config key 'MonitorConfig_1_ParaList'
+	option value 'InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.CPURate,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.MemRate,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.SER,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.ErrorCode,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.PLR,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.PacketLost,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.TEMP,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.UpData,InternetGatewayDevice.WANDevice.1.X_CT-COM_GponInterfaceConfig.DownData'
+
+config key 'ParaList_modify'
+	option value '0'
+	option encryflag '0'
+        

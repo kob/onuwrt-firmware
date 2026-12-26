@@ -1,0 +1,36 @@
+﻿<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta HTTP-EQUIV='Pragma' CONTENT='no-cache'>
+    <script type="text/javascript" src='/plugins/jquery.min.js'></script>
+    <script>
+        document.write("<script src='..\/js\/util.js?v=" + Math.random() + "'><\/script>");
+        document.write("<script src='..\/js\/intelligent_diag.js?v=" + Math.random() + "'><\/script>");
+    </script>
+</head>
+
+<body class='main_config_body'>
+    <div class="main_item">
+        <div class="trad" id="default_url">智能诊断系统URL:&nbsp;</div>
+        <div class="trad" id="default_url_shanxi" style="display:none">端到端系统URL:&nbsp;</div>
+        <span id="Intelligent_url"></span>
+    </div>
+    <div class="main_item">
+        <div class="trad" id="default_notice1">智能诊断系统上传状态信息功能:&nbsp;</div>
+        <div class="trad" id="default_notice1_shanxi" style="display:none">端到端系统上传状态信息功能:&nbsp;</div>
+        <span id="Intelligent_state"></span>
+    </div>
+
+    <div id="Closediv" style="display:none">
+        <div class="main_item">
+            <div class="trad" id="default_notice2">点击“关闭”按钮，可关闭智能诊断系统上传状态信息功能。</div>
+            <div class="trad" id="default_notice2_shanxi" style="display:none">点击“关闭”按钮，可关闭端到端系统上传状态信息功能。</div>
+        </div>
+        <div class="main_item">
+            <div><input type="button" value="关闭" onClick="saveApply()" name="save_button"></input></div>
+        </div>
+    </div>
+</body>
+
+</html>
