@@ -34,6 +34,8 @@ define Package/onu-init/install
 	$(CP) ./files/etc/config/* $(1)/etc/config/
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) ./files/usr/bin/* $(1)/usr/bin/
+	$(INSTALL_DIR) $(1)/usr/sbin
+	$(INSTALL_BIN) ./files/usr/sbin/* $(1)/usr/sbin/
 	$(INSTALL_DIR) $(1)/lib/netifd
 	$(INSTALL_BIN) ./files/lib/netifd/dhcpv6.script $(1)/lib/netifd/dhcpv6.script
 	$(INSTALL_BIN) ./files/lib/netifd/ppp-up $(1)/lib/netifd/ppp-up
