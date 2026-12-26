@@ -13,28 +13,35 @@ start() {
 
     /fhrom/fhshell/fhconf_init.sh >/dev/null 2>&1
 
-    if ! pidof keysys >/dev/null 2>&1; then
-        glibc-run keysys >/var/log/keysys.log 2>&1 &
+    # 厂商进程经 /usr/bin/glibc-run 拉起后 comm=ld-linux，pidof 恒判空 -> 按 cmdline 判活
+    proc_pids() {
+        for _pf in /proc/[0-9]*/cmdline; do
+            case "$(tr '\0' ' ' <"$_pf" 2>/dev/null)" in *"$1"*) echo "${_pf#/proc/}" | sed 's|/cmdline||';; esac
+        done
+    }
+
+    if ! proc_pids keysys >/dev/null 2>&1; then
+        /usr/bin/glibc-run keysys >/var/log/keysys.log 2>&1 &
         sleep 2
     fi
-    glibc-run cfg_tool /fhrom/fhconf/param.pdt.enc >/var/log/cfg_tool.log 2>&1
+    /usr/bin/glibc-run cfg_tool /fhrom/fhconf/param.pdt.enc >/var/log/cfg_tool.log 2>&1
 
-    if ! pidof cfgmgr >/dev/null 2>&1; then
+    if ! proc_pids cfgmgr >/dev/null 2>&1; then
         rm -f /var/cfgmgr_finish_flag
-        glibc-run cfgmgr >/var/log/cfgmgr.log 2>&1 &
+        /usr/bin/glibc-run cfgmgr >/var/log/cfgmgr.log 2>&1 &
         sleep 3
     fi
-    if ! pidof eventmgr >/dev/null 2>&1; then
-        glibc-run eventmgr >/var/log/eventmgr.log 2>&1 &
+    if ! proc_pids eventmgr >/dev/null 2>&1; then
+        /usr/bin/glibc-run eventmgr >/var/log/eventmgr.log 2>&1 &
     fi
-    if ! pidof logmgr >/dev/null 2>&1; then
-        glibc-run logmgr -syslog /fhconf/message_syslog >/var/log/logmgr.log 2>&1 &
+    if ! proc_pids logmgr >/dev/null 2>&1; then
+        /usr/bin/glibc-run logmgr -syslog /fhconf/message_syslog >/var/log/logmgr.log 2>&1 &
     fi
 
     # sysmgr -init 查 hwcfg(40000012 -> xg040g) 生成 /var/deviceinfo（web 与板级识别真源）
-    glibc-run sysmgr -init >/var/log/sysmgr_init.log 2>&1
+    /usr/bin/glibc-run sysmgr -init >/var/log/sysmgr_init.log 2>&1
 
-    logger -t onu-vendor-apps "keysys=$(pidof keysys) cfgmgr=$(pidof cfgmgr) eventmgr=$(pidof eventmgr)"
+    logger -t onu-vendor-apps "keysys=$(proc_pids keysys) cfgmgr=$(proc_pids cfgmgr) eventmgr=$(proc_pids eventmgr)"
 }
 
 stop() {
