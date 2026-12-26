@@ -270,6 +270,25 @@ else
   bad "LuCI 仍存在重注册重启或 WAN 重启按钮，或 UserId 密码源未同步"
 fi
 
+# 13) SN 写入真源同步 (2026-12-27 反汇编+实测):
+#     PLOAM SN 真源 = /fhdata/factory_conf GponSN (fhomci 启动经 get_gponsn_and_pwd 读取下发芯片),
+#     旧原厂 CLI 非交互调用被 main 忽略且限厂商前缀, 已废弃; 统一走 factory_ident.sh 联动 GponSN/SerialNumber/VendorCode;
+#     SN 变更在 XGPON 下重拉 fhomci 本体 (_sn_only 路径跳过空 LOID 限制), 不调不存在的 onu-ri-apply。
+if grepq usr/bin/onu-ctl 'factory_ident.sh set' \
+   && grepq usr/bin/onu-ctl 'factory_conf.GponSN.value' \
+   && grepq usr/bin/onu-ctl 'sn)     _stages="app"; _sn_only=1 ;;' \
+   && grepq usr/bin/onu-ctl '[ "$_rpa" != "fhomci" ]' \
+   && grepv usr/bin/onu-ctl 'set gpon_sn' \
+   && grepv usr/bin/onu-ctl 'load_cli' \
+   && grepv usr/bin/onu-ctl 'onu-ri-apply' \
+   && grepv usr/bin/onu-ctl 'FHTT/IPGT' \
+   && executable usr/script/factory_ident.sh \
+   && has usr/script/lib_factory.lua; then
+  ok "SN 写走 factory_ident.sh 同步 factory_conf GponSN（无旧 CLI/前缀白名单），XGPON 重拉 fhomci"
+else
+  bad "SN 写入仍残留旧 CLI/白名单/不存在脚本或 XGPON fhomci 重拉逻辑缺失"
+fi
+
 # OnuWRT 系统加固与溯源门禁（25.12 / 24.10 一致）
 grepv etc/passwd '^telnetadmin:' && grepv etc/shadow '^telnetadmin:' \
   && ok "无 telnetadmin 后门账户（passwd/shadow 均无）" || bad "仍存在 telnetadmin 账户"
