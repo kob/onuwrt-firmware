@@ -3443,6 +3443,27 @@ auth_reregister)
         echo "$(_ts) [$_s] 应用链重拉: cfgmgr 存活, 仅重启 $_app + 起接口 ..." >> "$_log"
         _restart_pon_app || echo "$(_ts)   ⚠ PON 应用未拉起, 继续等待判据" >> "$_log"
         sleep 2
+        # [2026-12-27] 恢复出厂初始态实测: 仅 kill fhoam 让 procd respawn 会错过 MPCP 注册事件,
+        #   discState 停在 0 / PacketSent=0, OAM 永不发现, OLT 不下发业务。
+        #   必须在 fhoam 存活后发驱动级 deregister 0 触发真实重注册
+        #   (MPCP Reg Success -> OamCtcDiscNegotiated 0x30 -> AuthState:1 -> OamCtcSetVlan),
+        #   并清 xmcs_remove_llid 残留的 tx_drop (set_llid 0 0 0)。
+        if _pon_is_epon && [ -e /proc/epon/debug ]; then
+          echo "epon deregister 0" > /proc/epon/debug
+          echo "$(_ts)   [EPON] 驱动级 deregister 0 已触发 (带 OAM 发现重注册)" >> "$_log"
+          sleep 10
+          echo "epon set_llid 0 0 0" > /proc/epon/debug
+          echo "$(_ts)   [EPON] set_llid 0 0 0 清 tx_drop" >> "$_log"
+        fi
+        # [2026-12-27] veip0.46 常驻 DHCP 客户端：原厂 udhcpc-start 死等不存在的 /var/vpm_finished,
+        #   wancc 也不会自动拉起 udhcpc；无 DHCP 事件则 dhcp.bound -> fh_svcmgr_dhcpc_notify
+        #   不触发，TR069 卡在 Connecting / ExternalIPAddress=NULL。按原厂 daemon 命令常驻拉起。
+        if ! ps -ef 2>/dev/null | grep '/fhrom/bin/udhcpc' | grep -q 'veip0\.46'; then
+          _uc_j=$(grep -o -- '-j [0-9]*' /var/wancc/udhcpc_daemon/*_udhcpc_daemon_file 2>/dev/null | head -1 | awk '{print $2}')
+          case "$_uc_j" in ''|*[!0-9]*) _uc_j=9274 ;; esac
+          setsid chroot /vendorroot /bin/sh -c "export PATH=\"/fhrom/fhshell:/userfs/bin:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin\"; export LD_LIBRARY_PATH=\"/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0\"; exec /fhrom/bin/udhcpc -i veip0.46 -s /fhrom/fhshell/dhcp.script -j $_uc_j -R -f" >/dev/null 2>&1 </dev/null &
+          echo "$(_ts)   [EPON] veip0.46 常驻 udhcpc 已拉起 (j=$_uc_j)" >> "$_log"
+        fi
         _uplink_bringup ;;
       chain)
         # [2026-12-22] ⚠ 排障专用: 会 kill cfgmgr, 当前镜像缺恢复脚本 ⇒ 可能起不来; 默认不再走

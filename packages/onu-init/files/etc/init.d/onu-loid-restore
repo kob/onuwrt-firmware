@@ -70,6 +70,12 @@ start() {
 	_cur=$(/usr/bin/glibc-run /userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
 	logger -t onu-loid-restore "LOID 已恢复: oam=$_cur (期望 $_loid)"
 
-	# 起接口兜底（等价 onu-ctl uplink_up: ANI up + pon_* admin up + ifup wan）
-	[ -x /usr/bin/onu-ctl ] && ( sleep 5; /usr/bin/onu-ctl uplink_up >/dev/null 2>&1 ) &
+	# [2026-12-27] 重启即自动闭环：LOID 恢复成功后自动触发一次无重启重注册，
+	#   与 web「重新注册」同一路径(幂等, 有 /tmp/onu_rereg.lock 防重入)：
+	#   fhoam 重拉 -> 驱动级 deregister 0(带 OAM 发现) -> set_llid 清 tx_drop
+	#   -> veip0.46 常驻 udhcpc -> dhcp.bound 回写 TR069 状态。
+	#   初始态读到占位 LOID 时前面已 exit 0，不会触发。
+	if [ -x /usr/bin/onu-ctl ]; then
+		( sleep 5; /usr/bin/onu-ctl auth_reregister app >/dev/null 2>&1; /usr/bin/onu-ctl uplink_up >/dev/null 2>&1 ) &
+	fi
 }
