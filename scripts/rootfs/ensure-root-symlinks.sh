@@ -1,6 +1,9 @@
 #!/bin/bash
 # ensure-root-symlinks.sh — 只读 rootfs 阶段创建并校验 ONU 根目录软链与 /opt 树
 # 根目录软链权威清单：fhrom/userfs/fhconf/fhdata/fhbak -> /vendorroot/<name>
+# EN8811H 2.5G MD32 固件软链：/lib/firmware/EthMD32.{DSP,dm}.bin ->
+#   ../../vendorroot/lib/firmware/EthMD32.{DSP,dm}.bin（与 24.10 黄金可用基线一致；
+#   缺失会导致 MD32 退化为内建 23022301、2G5_ADV/LPA 异常、eth0 Down/100M）。
 # /opt 树与已验证可用的 20261223 固件保持一致：
 #   /opt/upt/apps、/opt/upt/framework 为真实目录（厂商 check_rootkit.ko 的 workqueue
 #   以宿主根解析相对路径 opt/upt/；host 侧 onu_mount_rw.sh 也把 /opt/upt/apps 链到 /overlay/apps）
@@ -31,6 +34,7 @@ if cfg_bool L3_LEGACY_CONFIGS_LINK; then
 fi
 
 OPT_LOADER_LINK="../../../vendorroot/lib"
+FW_LINKS="EthMD32.DSP.bin EthMD32.dm.bin"
 
 if [ "$CHECK_ONLY" -eq 0 ]; then
     if ! cfg_bool L3_ROOT_SYMLINKS; then
@@ -42,6 +46,10 @@ if [ "$CHECK_ONLY" -eq 0 ]; then
     done
     mkdir -p "$R/opt/upt/apps" "$R/opt/upt/framework" "$R/opt/vendor/6.6"
     ln -sfn "$OPT_LOADER_LINK" "$R/opt/vendor/6.6/lib"
+    mkdir -p "$R/lib/firmware"
+    for f in $FW_LINKS; do
+        ln -sfn "../../vendorroot/lib/firmware/$f" "$R/lib/firmware/$f"
+    done
 fi
 
 bad=0
@@ -55,6 +63,21 @@ for n in $LINKS; do
         bad=$((bad+1))
     else
         [ "$CHECK_ONLY" -eq 0 ] && echo "  OK /$n -> /vendorroot/$n"
+    fi
+done
+
+# EN8811H MD32 固件软链门禁
+for f in $FW_LINKS; do
+    p="$R/lib/firmware/$f"
+    want="../../vendorroot/lib/firmware/$f"
+    if [ ! -L "$p" ] || [ "$(readlink "$p")" != "$want" ]; then
+        echo "  FAIL /lib/firmware/$f -> $want (actual: $(readlink "$p" 2>/dev/null || echo missing))"
+        bad=$((bad+1))
+    elif [ ! -f "$R/vendorroot/lib/firmware/$f" ]; then
+        echo "  FAIL MD32 firmware target missing: /vendorroot/lib/firmware/$f"
+        bad=$((bad+1))
+    else
+        [ "$CHECK_ONLY" -eq 0 ] && echo "  OK /lib/firmware/$f -> $want"
     fi
 done
 
@@ -76,4 +99,4 @@ else
 fi
 
 [ "$bad" -eq 0 ] || { echo "ERROR: root symlink gate failed ($bad)"; exit 1; }
-echo "[xbuild] root symlink gate OK ($(echo $LINKS | wc -w) links + /opt tree)"
+echo "[xbuild] root symlink gate OK ($(echo $LINKS $FW_LINKS | wc -w) links + /opt tree)"
