@@ -74,3 +74,26 @@ udp_diag
 raw_diag
 MODS
 echo "=== 内核模块已注入 $R/lib/modules/6.6.23（$(ls "$R/lib/modules/6.6.23"/*.ko | wc -l) 个 ko，depmod 索引 + 30-onu-6.6.23 已生成） ==="
+
+# 包管理器安装记录：让 apk 识别 kmods/ 下手置 ko 为已安装的 kmod-* 包（含内核内建 kmod-tun）。
+# 25.12 底座使用 apk（/lib/apk/db/installed + /etc/apk/world）；24.10/opkg 底座无该库时自动跳过。
+APK_FRAG="$FW/kmods/apk/installed.fragment"
+APK_WORLD_FRAG="$FW/kmods/apk/world.fragment"
+if [ -f "$R/lib/apk/db/installed" ] && [ -f "$APK_FRAG" ]; then
+    APK_DB="$R/lib/apk/db/installed"
+    APK_WORLD="$R/etc/apk/world"
+    if grep -q '^P:kmod-inet-diag$' "$APK_DB"; then
+        echo "=== apk 安装记录已存在，跳过注入 ==="
+    else
+        [ -s "$APK_DB" ] && [ "$(tail -c 1 "$APK_DB" | od -An -tx1 | tr -d ' \n')" != "0a" ] && printf '\n' >> "$APK_DB"
+        printf '\n' >> "$APK_DB"
+        cat "$APK_FRAG" >> "$APK_DB"
+        echo "=== apk 安装记录已补齐：kmods/apk/installed.fragment -> lib/apk/db/installed ==="
+    fi
+    if [ -f "$APK_WORLD" ] && [ -f "$APK_WORLD_FRAG" ]; then
+        while IFS= read -r _kp; do
+            [ -n "$_kp" ] || continue
+            grep -q "^${_kp}\([=@ ]\|$\)" "$APK_WORLD" || printf '%s\n' "$_kp" >> "$APK_WORLD"
+        done < "$APK_WORLD_FRAG"
+    fi
+fi
