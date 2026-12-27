@@ -352,6 +352,17 @@ if [ -L "$R/lib/firmware/EthMD32.DSP.bin" ] && [ "$(readlink "$R/lib/firmware/Et
 else
   bad "EN8811H MD32 固件软链缺失（2.5G eth0 会退化为 Down/100M）"
 fi
+# apk 安装记录：kmods/ 外置 ko（含内核内建 tun）必须被包管理器识别为已安装 kmod-*
+if [ -f "$R/lib/apk/db/installed" ]; then
+  _km_missing=""
+  for _km in kmod-inet-diag kmod-nf-socket kmod-nf-tproxy kmod-ipt-socket kmod-ipt-tproxy \
+             kmod-nft-socket kmod-nft-tproxy kmod-nft-core kmod-nf-tproxy-shim kmod-tun; do
+    grep -qx "P:$_km" "$R/lib/apk/db/installed" || _km_missing="$_km_missing $_km"
+    grep -q "^${_km}\([=@ ]\|$\)" "$R/etc/apk/world" 2>/dev/null || _km_missing="$_km_missing(world:$_km)"
+  done
+  [ -z "$_km_missing" ] && ok "apk 已登记 kmods 外置 ko（10 个 kmod 包，含内建 kmod-tun）" \
+    || bad "apk 缺少 kmod 安装记录:$_km_missing"
+fi
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
 [ "$fail" -eq 0 ] || exit 1
 echo "SMOKE_OK"
