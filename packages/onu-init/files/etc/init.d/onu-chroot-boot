@@ -36,9 +36,26 @@ start() {
         [ -e "$d" ] && mount --bind "$d" "$VR$d" 2>/dev/null
     done
 
+    # [xg040 12-26/12-27] EN8811H 2.5G 绑定纠正: bootargs 缺 8811phy_addr= 时内核
+    #   全局 phy8811Addrs(PA 0x813bdb20) 全 0, 8811_bbu_api 退回静态默认
+    #   15/SERDES_USB/eth1, 与 2.5G 口 eth0/SERDES_ETH 错位 => en8811_link_st 停在
+    #   PHY[eth1]: Down / LPA=0。必须在 chroot rcS_bsp 加载 8811 前写入
+    #   0e-0f-08-00-00 (PON=0e ETH=0f PCIE0=08 PCIE1=00 USB=00)。
+    [ -c /dev/mem ] || mknod /dev/mem c 1 1
+    /usr/bin/printf '\016\017\010\000\000' | /bin/dd of=/dev/mem bs=1 seek=$((0x813bdb20)) conv=notrunc 2>/dev/null
+
     logger -t onu-chroot "starting factory rcS_bsp in chroot (background)"
     ( chroot "$VR" /usr/etc/init.d/rcS_bsp >/tmp/onu-chroot-rcS.log 2>&1; \
       echo "rcS_bsp exit=$?" >>/tmp/onu-chroot-rcS.log ) &
+    # 8811_bbu_api 加载后铜侧 BMCR 默认 bit11=1(Power Down)，开机补一次 power on，
+    # 否则 LPA 恒 0 / 对端无 FLP；后台等 en8811_power 节点出现后执行。
+    ( for _i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        [ -e /proc/tc3162/en8811_power ] && break
+        sleep 2
+      done
+      [ -e /proc/tc3162/en8811_power ] && echo "power on itf=eth0" > /proc/tc3162/en8811_power
+    ) &
+
     logger -t onu-chroot "rcS_bsp launched, log=/tmp/onu-chroot-rcS.log"
     return 0
 }
