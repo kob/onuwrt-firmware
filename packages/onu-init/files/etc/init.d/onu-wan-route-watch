@@ -1,0 +1,19 @@
+#!/bin/sh /etc/rc.common
+# 兜底恢复 PPPoE 默认路由（厂商 PON 重注册会 flush pppoe-wan 路由）
+USE_PROCD=1
+START=98
+STOP=10
+
+start_service() {
+	procd_open_instance
+	procd_set_param command /usr/bin/onu-wan-route-watch daemon
+	procd_set_param respawn 3600 5 5
+	procd_set_param stdout 0
+	procd_set_param stderr 0
+	procd_close_instance
+}
+
+boot() {
+	start "$@"
+	( sleep 30; /usr/bin/onu-wan-route-watch apply >/dev/null 2>&1 ) &
+}

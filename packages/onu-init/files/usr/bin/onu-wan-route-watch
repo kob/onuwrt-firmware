@@ -1,0 +1,18 @@
+#!/bin/sh
+# onu-wan-route-watch -- PON re-register flushes vendor pppoe-wan routes while
+# netifd still considers wan up and never re-installs the default route.
+# Periodic watchdog restores main-table default route from pppoe-wan peer address.
+WATCH_IF="${ONU_WAN_IF:-pppoe-wan}"
+apply_once() {
+	ip -4 link show dev "$WATCH_IF" 2>/dev/null | grep -q 'UP,LOWER_UP' || return 0
+	ip -4 route show default 2>/dev/null | grep -q "dev $WATCH_IF" && return 0
+	_gw=$(ip -4 -o addr show dev "$WATCH_IF" 2>/dev/null | awk '$5 == "peer" {print $6}' | cut -d/ -f1 | head -1)
+	[ -n "$_gw" ] || return 0
+	ip route replace default via "$_gw" dev "$WATCH_IF" proto static 2>/dev/null && \
+		logger -t onu-wan-route-watch "restored default via $_gw dev $WATCH_IF"
+}
+case "$1" in
+	apply) apply_once ;;
+	daemon) while :; do apply_once; sleep 5; done ;;
+	*) echo "usage: $0 apply|daemon" >&2; exit 1 ;;
+esac
