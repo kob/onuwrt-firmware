@@ -345,7 +345,9 @@ grepq etc/openwrt_release "DISTRIB_ID='OnuWRT'" \
   && ok "openwrt_release DISTRIB_ID=OnuWRT（LuCI 底栏可区分）" || bad "openwrt_release DISTRIB_ID 未对齐 OnuWRT"
 grepq lib/upgrade/platform.sh "8/1" && ok "platform.sh FIT 头按大端字节精确解析（不依赖未加0x的hex或字节序猜测）" || bad "platform.sh FIT 头解析异常"
 # EN8811H 2.5G MD32 固件软链门禁（缺失会导致 MD32 退化、eth0 Down/100M）
-if [ -L "/lib/firmware/EthMD32.DSP.bin" ] && [ "" = "../../vendorroot/lib/firmware/EthMD32.DSP.bin" ]   && [ -L "/lib/firmware/EthMD32.dm.bin" ] && [ "" = "../../vendorroot/lib/firmware/EthMD32.dm.bin" ]   && [ -f "/vendorroot/lib/firmware/EthMD32.DSP.bin" ] && [ -f "/vendorroot/lib/firmware/EthMD32.dm.bin" ]; then
+if [ -L "$R/lib/firmware/EthMD32.DSP.bin" ] && [ "$(readlink "$R/lib/firmware/EthMD32.DSP.bin")" = "../../vendorroot/lib/firmware/EthMD32.DSP.bin" ] \
+  && [ -L "$R/lib/firmware/EthMD32.dm.bin" ] && [ "$(readlink "$R/lib/firmware/EthMD32.dm.bin")" = "../../vendorroot/lib/firmware/EthMD32.dm.bin" ] \
+  && [ -f "$R/vendorroot/lib/firmware/EthMD32.DSP.bin" ] && [ -f "$R/vendorroot/lib/firmware/EthMD32.dm.bin" ]; then
   ok "EN8811H MD32 固件软链 /lib/firmware/EthMD32.{DSP,dm}.bin 完整"
 else
   bad "EN8811H MD32 固件软链缺失（2.5G eth0 会退化为 Down/100M）"
