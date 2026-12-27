@@ -1,0 +1,12 @@
+#!/bin/sh
+# ip-guard: 阻止原厂 wancc 在 PON 重注册时清空 main 路由表 / 无接口限定的默认路由
+# wancc 会执行 "ip route flush table main" 与 "ip route del default"，
+# 而 netifd 只认自己下发过的路由，被清后不会重下发，导致 PPPoE default 丢失。
+# 其余所有 ip 命令原样透传给 OpenWrt ip-tiny。
+case "$*" in
+	"route flush table main"*|"-4 route flush table main"*|"route del default"|"route delete default"|"-4 route del default"|"-4 route delete default")
+		logger -t ip-guard "blocked vendor route wipe: $*"
+		exit 0
+		;;
+esac
+exec /usr/libexec/ip-tiny "$@"
