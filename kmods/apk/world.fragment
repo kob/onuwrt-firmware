@@ -1,0 +1,10 @@
+kmod-inet-diag
+kmod-ipt-socket
+kmod-ipt-tproxy
+kmod-nf-socket
+kmod-nf-tproxy
+kmod-nf-tproxy-shim
+kmod-nft-core
+kmod-nft-socket
+kmod-nft-tproxy
+kmod-tun
