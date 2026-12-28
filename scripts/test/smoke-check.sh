@@ -375,6 +375,11 @@ grepq usr/bin/onu-ctl 'veip_udhcpc_ensure()' && grepq usr/bin/onu-ctl 'tr069_dhc
   && grepq usr/bin/onu-los-recoverd 'tr069_dhcp_ensure' \
   && ok "TR069 常驻 udhcpc ensure 已接入 onu-ctl/los-recoverd 自愈" \
   || bad "TR069 常驻 udhcpc ensure / los-recoverd 自愈缺失"
+# XGPON/GPON PLOAM 密码链门禁：auth_set 必须同步 factory_conf.GPONPassWord，auth_get 必须显示
+grepq usr/bin/onu-ctl 'gpon_pwd_set()' && grepq usr/bin/onu-ctl 'GPONPassWord' \
+  && grepq usr/bin/onu-ctl 'PLOAM 密码(GPONPassWord)' \
+  && ok "onu-ctl 已补齐 GPONPassWord(PLOAM 密码) 同步与显示" \
+  || bad "onu-ctl 缺少 GPONPassWord 同步逻辑"
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
 [ "$fail" -eq 0 ] || exit 1
 echo "SMOKE_OK"
