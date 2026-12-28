@@ -120,6 +120,7 @@ image:
 	@echo "=== [image] rootfs variants ($(or $(PON_VARIANT),$(VARIANT))) -> $(ART) ==="
 	@bash $(SIM)/build-rootfs-variants.sh $(or $(PON_VARIANT),$(VARIANT))
 	@bash $(STEST)/smoke-check.sh "$(R)"
+	@bash "$(SIM)/build-data-image.sh"
 	@echo "=== variants ready ==="
 	@ls -lh "$(ART)"/rootfs-ponfix-*.sqfs
 ifeq ($(CONFIG_IMAGE_MAINIMG),y)
