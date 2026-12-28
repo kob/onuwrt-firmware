@@ -105,10 +105,11 @@ jobs:
           done
           cp vendor/blobs/chainloader-xg040.bin "out/release-assets/chainloader-xg040.bin"
           cp vendor/blobs/kernel-xepon-onu_type32-pool146.bin out/release-assets/
+          cp vendor/blobs/kernel-xgpon-onu_type62-pool146.img out/release-assets/
           # 187 MiB of mostly 0xFF padding zips to ~190 KiB: publish the zip, not the raw image.
           python3 -c 'import sys,zipfile; br=sys.argv[1]; z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED,9); z.write(sys.argv[3], "data-ubi-three-volumes-%s.img" % br); z.close()' \
             "$BR" "out/release-assets/data-ubi-three-volumes-$BR.img.zip" out/artifacts/data-ubi-three-volumes.img
-          (cd out/release-assets && md5sum *.sqfs *.bin *.zip > MD5SUMS.txt && sha256sum *.sqfs *.bin *.zip > SHA256SUMS.txt)
+          (cd out/release-assets && md5sum *.sqfs *.bin *.img *.zip > MD5SUMS.txt && sha256sum *.sqfs *.bin *.img *.zip > SHA256SUMS.txt)
           {
             echo "## OnuWRT $BR 固件（与 24.10 / 25.12 明确区分）"
             echo ""
@@ -123,7 +124,7 @@ jobs:
             echo "- EPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-40m-xepon.bin\`"
             echo "- 纯 rootfs（squashfs）：\`rootfs-ponfix-${BR}-xgpon.sqfs\` / \`rootfs-ponfix-${BR}-xepon.sqfs\`"
             echo "- 三卷 data 镜像（压缩，解压后刷 data 分区）：\`data-ubi-three-volumes-${BR}.img.zip\`"
-            echo "- Kernel: kernel-xepon-onu_type32-pool146.bin"
+            echo "- XEPON kernel: kernel-xepon-onu_type32-pool146.bin / XGPON kernel: kernel-xgpon-onu_type62-pool146.img"
             echo "- Chainloader：\`chainloader-xg040.bin\`"
             echo ""
             echo "- Three-volume data image: flashing replaces all data volumes. Back up device configuration off-device first."
@@ -151,6 +152,7 @@ jobs:
           body_path: out/release-notes.md
           files: |
             out/release-assets/*.sqfs
+            out/release-assets/kernel-xgpon-onu_type62-pool146.img
             out/release-assets/*.bin
             out/release-assets/*.zip
             out/release-assets/MD5SUMS.txt
