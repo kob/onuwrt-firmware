@@ -104,7 +104,8 @@ jobs:
               cp "out/artifacts/onu-mainimg-40m-$m.bin" "out/release-assets/onu-mainimg-${BR}-40m-${m}.bin"
             fi
           done
-          (cd out/release-assets && md5sum *.sqfs *.bin > MD5SUMS.txt && sha256sum *.sqfs *.bin > SHA256SUMS.txt)
+          cp out/artifacts/data-ubi-three-volumes.img "out/release-assets/data-ubi-three-volumes-$BR.img"
+          (cd out/release-assets && md5sum *.sqfs *.bin *.img > MD5SUMS.txt && sha256sum *.sqfs *.bin *.img > SHA256SUMS.txt)
           {
             echo "## OnuWRT $BR 固件（与 24.10 / 25.12 明确区分）"
             echo ""
@@ -119,6 +120,7 @@ jobs:
             echo "- EPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-40m-xepon.bin\`"
             echo "- 纯 rootfs（squashfs）：\`rootfs-ponfix-${BR}-xgpon.sqfs\` / \`rootfs-ponfix-${BR}-xepon.sqfs\`"
             echo ""
+            echo "- Three-volume data image: flashing replaces all data volumes. Back up device configuration off-device first."
             echo "### MD5SUMS"
             echo '```text'
             cat out/release-assets/MD5SUMS.txt
@@ -144,6 +146,7 @@ jobs:
           files: |
             out/release-assets/*.sqfs
             out/release-assets/*.bin
+            out/release-assets/*.img
             out/release-assets/MD5SUMS.txt
             out/release-assets/SHA256SUMS.txt
           generate_release_notes: false
