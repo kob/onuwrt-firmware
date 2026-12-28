@@ -2499,7 +2499,7 @@ status)
 	echo
 	echo "== cfgmgr 校验 =="
 	m=$(md5of /sbin/cfgmgr)
-	exp=$(tr -d "\r\n\t " < /etc/onu.cfgmgr.md5 2>/dev/null)
+	if [ -r /etc/onu.cfgmgr.md5 ]; then exp=$(tr -d "\r\n\t " < /etc/onu.cfgmgr.md5 2>/dev/null); else exp=""; fi
 	echo "  当前 /sbin/cfgmgr md5: ${m:-缺失}"
 	[ -n "$exp" ] && echo "  本固件期望值      = $exp"
 	if [ -n "$exp" ] && [ "$m" = "$exp" ]; then
