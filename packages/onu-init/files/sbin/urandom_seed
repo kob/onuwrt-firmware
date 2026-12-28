@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+umask 077
+tmp=
+trap '[ -z "$tmp" ] || rm -f "$tmp"' EXIT
+
+save_seed() {
+    tmp=$(mktemp "$1.XXXXXX") || return 1
+    getrandom 512 > "$tmp" || return 1
+    [ "$(wc -c < "$tmp")" -eq 512 ] || return 1
+    mv -fT "$tmp" "$1" || return 1
+    tmp=
+}
+
+seed=$(uci -q get 'system.@system[0].urandom_seed' || :)
+case "$seed" in /*) save_seed "$seed" ;; esac
+# Preserve the base image's one-time seed for the next cold boot.
+[ -f /etc/urandom.seed ] || save_seed /etc/urandom.seed
