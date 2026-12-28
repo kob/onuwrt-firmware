@@ -8,6 +8,7 @@ STOP=90
 VR=/vendorroot
 
 start() {
+    [ ! -e /tmp/.onu-config-mount-failed ] || return 1
     [ -d "$VR" ] || { logger -t onu-chroot "vendorroot missing"; return 1; }
     if [ ! -x "$VR/usr/etc/init.d/rcS_bsp" ]; then
         logger -t onu-chroot "rcS_bsp missing"; return 1
@@ -25,8 +26,8 @@ start() {
     # 会被拒（ubus list: Operation not permitted）。开机自愈属主后 HUP 重载。
     for f in /usr/share/acl.d/*.json; do
         [ -f "$f" ] || continue
-        chown 0:0 "$f" 2>/dev/null
-        chmod 644 "$f" 2>/dev/null
+        [ "$(stat -c %u:%g "$f")" = 0:0 ] || chown 0:0 "$f" 2>/dev/null
+        [ "$(stat -c %a "$f")" = 644 ] || chmod 644 "$f" 2>/dev/null
     done
     kill -HUP $(pidof ubusd) 2>/dev/null
 
@@ -52,12 +53,12 @@ start() {
     #   需重启原厂链(chain_restart)或重启设备生效。onu-ctl voice_switch 同步维护此开关。
     _vpl="$VR/fhrom/fhconf/process_start_list"
     if [ "$(uci -q get onu.voice.enabled 2>/dev/null)" = "1" ]; then
-        [ -f "$_vpl" ] && sed -i 's/^sip,ready:[[]false[]]/sip,ready:[true]/' "$_vpl"
-        [ -f "$_vpl" ] && sed -i 's/^process_check,ready:[[]false[]]/process_check,ready:[true]/' "$_vpl"
+        grep -q '^sip,ready:[[]false[]]' "$_vpl" 2>/dev/null && sed -i 's/^sip,ready:[[]false[]]/sip,ready:[true]/' "$_vpl"
+        grep -q '^process_check,ready:[[]false[]]' "$_vpl" 2>/dev/null && sed -i 's/^process_check,ready:[[]false[]]/process_check,ready:[true]/' "$_vpl"
         logger -t onu-chroot "voice switch=on (sip + process_check ready=true)"
     else
-        [ -f "$_vpl" ] && sed -i 's/^sip,ready:[[]true[]]/sip,ready:[false]/' "$_vpl"
-        [ -f "$_vpl" ] && sed -i 's/^process_check,ready:[[]true[]]/process_check,ready:[false]/' "$_vpl"
+        grep -q '^sip,ready:[[]true[]]' "$_vpl" 2>/dev/null && sed -i 's/^sip,ready:[[]true[]]/sip,ready:[false]/' "$_vpl"
+        grep -q '^process_check,ready:[[]true[]]' "$_vpl" 2>/dev/null && sed -i 's/^process_check,ready:[[]true[]]/process_check,ready:[false]/' "$_vpl"
         logger -t onu-chroot "voice switch=off (sip + process_check ready=false)"
     fi
 
