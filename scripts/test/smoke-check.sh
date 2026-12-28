@@ -235,7 +235,7 @@ if grepq etc/init.d/onu-pon-chain 'fhdrv_pon_dev' && grepq etc/init.d/onu-pon-ch
 else
   bad "onu-pon-chain 缺少 fhdrv 节点重建（Init ioctl ENOENT -> OAM 无收发）"
 fi
-if grepq etc/init.d/onu-pon-chain '/usr/bin/glibc-run /userfs/bin/oamcfgCmd' \
+if grepq usr/libexec/onu-prepare-fhoam '/usr/bin/glibc-run /userfs/bin/oamcfgCmd' \
    && grepq etc/init.d/onu-loid-restore '/usr/bin/glibc-run /userfs/bin/oamcfgCmd'; then
   ok "LOID 预置/恢复均经 glibc-run 调 oamcfgCmd"
 else
@@ -245,7 +245,7 @@ fi
 # 10) 冷启动 LOID 时序竞争：cfgmgr_finish_flag 出现时持久配置可能尚未载入，
 #     实测会先读到占位值 loid00000000（含字母，旧判据 grep '[^0]' 挡不住）
 #     -> 灌进 OAM 驱动 -> fhoam AuthState:2(loid not exist)。
-if grepq etc/init.d/onu-pon-chain 'loid_placeholder' \
+if grepq etc/init.d/onu-pon-chain '/usr/libexec/onu-prepare-fhoam' && grepq usr/libexec/onu-prepare-fhoam 'loid_placeholder' \
    && grepq etc/init.d/onu-loid-restore 'loid_placeholder'; then
   ok "LOID 读取统一占位判据 + 轮询（冷启动不会把 loid00000000 灌进 OAM 驱动）"
 else
@@ -257,7 +257,7 @@ fi
 #     只写 legal_loid 或 loid0 时包里仍是占位值 loid00000000 -> OLT AuthState:2。
 #     正确路径: 写 UserName(清占位/旧值) -> 只 kill fhoam 真本体(procd 5s 重拉) -> AuthState:1,
 #     整机/cfgmgr/ponmgr 均不重启; 同时不得残留 auto⇒reboot 或错误 pon_type 判据。
-if grepq usr/bin/onu-ctl '写认证源 UserName + 仅重启 PON 应用本体'    && grepq usr/bin/onu-ctl 'X_CT-COM_UserInfo.UserName'    && grepv usr/bin/onu-ctl '已保存 ⇒ 整机重启重注册'    && grepq etc/init.d/onu-pon-chain 'X_CT-COM_UserInfo.UserName'    && grepq etc/init.d/onu-loid-restore 'X_CT-COM_UserInfo.UserName'    && grepq usr/bin/onu-ctl '_pp/comm'    && grepv etc/init.d/onu-pon-chain 'grep -c pon_type:2,'    && grepq etc/init.d/onu-pon-chain 'grep -c PON_TYPE'; then
+if grepq usr/bin/onu-ctl '写认证源 UserName + 仅重启 PON 应用本体'    && grepq usr/bin/onu-ctl 'X_CT-COM_UserInfo.UserName'    && grepv usr/bin/onu-ctl '已保存 ⇒ 整机重启重注册'    && grepq usr/libexec/onu-prepare-fhoam 'X_CT-COM_UserInfo.UserName'    && grepq etc/init.d/onu-loid-restore 'X_CT-COM_UserInfo.UserName'    && grepq usr/bin/onu-ctl '_pp/comm'    && grepv etc/init.d/onu-pon-chain 'grep -c pon_type:2,'    && grepq etc/init.d/onu-pon-chain 'grep -c PON_TYPE'; then
   ok "新 LOID 无重启重注册（同步认证源 UserName 清占位 + procd 重拉 fhoam 本体，不重启整机）"
 else
   bad "新 LOID 重注册未同步 UserName 认证源或仍含 auto⇒reboot / 错误 pon_type 判据"
@@ -269,7 +269,7 @@ fi
 #     - 密码真源 X_CT-COM_UserInfo.UserId (ponhw_get_loid_password) 在 auth_set / 重拉 / 开机恢复三处同步；
 #     - 全部 wan*.js 无「重启设备使配置生效」按钮与 callReboot 引用。
 if grepq usr/bin/onu-ctl 'X_CT-COM_UserInfo.UserId' \
-   && grepq etc/init.d/onu-pon-chain 'X_CT-COM_UserInfo.UserId' \
+   && grepq usr/libexec/onu-prepare-fhoam 'X_CT-COM_UserInfo.UserId' \
    && grepq etc/init.d/onu-loid-restore 'X_CT-COM_UserInfo.UserId' \
    && grepq usr/libexec/rpcd/luci.onu 'ctl("auth_reregister", "app")' \
    && grepv usr/bin/onu-ctl '整机重启重拉 (3s 后执行' \
