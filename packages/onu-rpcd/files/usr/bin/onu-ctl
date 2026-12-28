@@ -1622,6 +1622,7 @@ factory_voice_sync_line() {
 	case "$_fvl_f" in
 		enable)           factory_voice_set "Line.$_fvl_n.Enable" "$([ "$_fvl_v" = "1" ] && echo true || echo false)" ;;
 		uri)              factory_voice_set "Line.$_fvl_n.SIP.URI" "$_fvl_v" ;;
+		display_name)     factory_voice_set "Line.$_fvl_n.SIP.DisplayName" "$_fvl_v" ;;
 		username|register_username|auth_username) factory_voice_set "Line.$_fvl_n.SIP.AuthUserName" "$_fvl_v" ;;
 		password)         [ -z "$_fvl_v" ] || factory_voice_set "Line.$_fvl_n.SIP.AuthPassword" "$_fvl_v" ;;
 		registrar)        factory_voice_set "SIP.RegistrarServer" "${_fvl_v:-0.0.0.0}" ;;
@@ -4411,6 +4412,7 @@ voice_get)
 			echo "factory.line.$_fvgn.enable=$(factory_voice_get "Line.$_fvgn.Enable")"
 			echo "factory.line.$_fvgn.uri=$(factory_voice_get "Line.$_fvgn.SIP.URI")"
 			echo "factory.line.$_fvgn.auth_username=$(factory_voice_get "Line.$_fvgn.SIP.AuthUserName")"
+			echo "factory.line.$_fvgn.display_name=$(factory_voice_get "Line.$_fvgn.SIP.DisplayName")"
 		done
 		for _fvgk in SIP.RegistrarServer SIP.RegistrarServerPort SIP.ProxyServer SIP.OutboundProxy SIP.UserAgentDomain SIP.RegisterExpires X_CT-COM_ServerType; do
 			_fvgf=$(echo "$_fvgk" | tr '.' '_')
