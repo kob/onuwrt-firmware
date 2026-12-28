@@ -21,7 +21,7 @@
 #   1) 只写“占位值”（00:aa:bb:01:23:40 或 00:00:00:00:00:00）的设备；
 #      已有非占位 MAC 一律不动，避免覆盖用户/上层显式配置。
 #   2) 驱动锁定的设备（实测 pon 的 ndo_set_mac_address 静默忽略）写入无效时
-#      只记一条 LOCKED 日志，不重试刷屏。
+#      每设备只记一条 LOCKED 日志（本次进程生命周期内），不重试刷屏。
 #   3) 后台每 15s 巡检一次：厂商重建 veip0.<vid> 后 MAC 会退回占位值，
 #      巡检会自动补回；开机时首轮立即执行，不阻塞 rcS。
 
@@ -91,7 +91,11 @@ apply_dev() {
 	if [ "$_now" = "$_mac" ]; then
 		logger -t onu-mac "OK $_d -> $_mac ($_src)"
 	else
-		logger -t onu-mac "LOCKED $_d 驱动未接受($_cur)，当前 $_now"
+		case " $LOCKED_SEEN " in
+			*" $_d "*) ;;
+			*) LOCKED_SEEN="${LOCKED_SEEN:+$LOCKED_SEEN }$_d"
+			   logger -t onu-mac "LOCKED $_d 驱动未接受($_cur)，当前 $_now" ;;
+		esac
 	fi
 }
 
