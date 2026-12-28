@@ -4,7 +4,7 @@
 #   status | chain_start | chain_stop | chain_restart | logs
 #   noomci_on | noomci_off
 #   wan_get <ppp_inst> | wan_set <ppp_inst> <username|password|vlan> <value> [-f]
-#   wan_redial | precfg_load <file.enc> | precfg_remove | precfg_status
+#   wan_redial | tr069_dhcp_ensure | precfg_load <file.enc> | precfg_remove | precfg_status
 #   security_get | fix_shell
 #   auth_get | auth_set loid=X [authtype=N password=X ploam=X ascii=N hex=N onutype=HGU|SFU sn=X] | auth_reregister   (PON 认证, 移植自 luci-xpon)
 #     └ auth_set sn=<MfrID><G984Serial> (注册序列号 MfrID4+G984Serial8hex, 写 factory_conf GponSN 并无重启重拉 PON 应用)
@@ -2462,6 +2462,31 @@ qosv_class_del() {
 	echo "已删除分类规则: Classification.$_di（队列 Q$_cq）"
 }
 
+# ---- TR069 管理通道: veip0.46 常驻 DHCP 客户端 ----
+# [2026-12-28 定案] 原厂 wancc 只对 veip0.46 拉一次性带 -n 的 udhcpc，退出后无 DHCP 事件，
+#   TR069 会停在 Connecting/NULL。本函数确保 veip0.46 上始终有一条不带 -n 的常驻客户端。
+#   幂等：已有常驻客户端直接返回；见到一次性 -n 客户端则替换掉。
+#   必须在 vendorroot chroot 内运行（宿主没有 /fhrom/bin/udhcpc）；曾被 wan_redial
+#   误杀后用宿主路径兜底重启失败，导致 TR069 永久掉线（2026-12-28 修复）。
+veip_udhcpc_ensure() {
+	_have=0
+	for _up in $(ps -ef 2>/dev/null | awk '/\/fhrom\/bin\/udhcpc/ && /veip0\.46/ && !/awk/ {print $1}'); do
+		_uc=$(tr '\0' ' ' < /proc/$_up/cmdline 2>/dev/null)
+		case "$_uc" in
+			*" -n "*) kill "$_up" 2>/dev/null ;;
+			*) _have=1 ;;
+		esac
+	done
+	if [ "$_have" = "1" ]; then
+		echo "veip0.46 常驻 udhcpc 已在运行"
+		return 0
+	fi
+	_uc_j=$(grep -o -- '-j [0-9]*' /var/wancc/udhcpc_daemon/*_udhcpc_daemon_file 2>/dev/null | head -1 | awk '{print $2}')
+	case "$_uc_j" in ''|*[!0-9]*) _uc_j=9274 ;; esac
+	setsid chroot /vendorroot /bin/sh -c "export PATH=\"/fhrom/fhshell:/userfs/bin:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin\"; export LD_LIBRARY_PATH=\"/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0\"; exec /fhrom/bin/udhcpc -i veip0.46 -s /fhrom/fhshell/dhcp.script -j $_uc_j -R -f" >/dev/null 2>&1 </dev/null &
+	echo "veip0.46 常驻 udhcpc 已拉起 (j=$_uc_j)"
+}
+
 case "$1" in
 status)
 	echo "== 进程状态 =="
@@ -2754,53 +2779,27 @@ dial_start)
 	;;
 
 wan_redial)
-	# 方案 A: 原厂链路。优先杀 pppd（pppoe-start 循环会自动重拨）；其次 udhcpc（procd 拉起）
-	# 若已用 dial_stop 断开(无 pppoe-start/pppd): 按模型 Enable=1 的连接重新拉起 pppoe-start
-	if [ -z "$(pidof pppd 2>/dev/null)" ] && ! _dial_any_daemon; then
-		_started=0
-		for _wf in /var/wanconf/*_wan_conf; do
-			[ -f "$_wf" ] || continue
-			_ii=$(basename "$_wf" _wan_conf)
-			_uu=$(uci -c /var get ppp_process_info.${_ii}_url.value 2>/dev/null)
-			_uu=${_uu%.}
-			[ -n "$_uu" ] || continue
-			case "$_uu" in
-				*.WANPPPConnection.*)
-					if [ "$(cfgget "${_uu}.Enable")" = "1" ]; then
-						/usr/bin/onu-ctl dial_start "$_uu" && _started=1
-					fi ;;
-			esac
-		done
-		if [ "$_started" = "1" ]; then
-			echo "已重新拉起原厂拨号守护 (约 10-30 秒获取地址)"
-			exit 0
-		fi
+	# [2026-12-28 定案] 本机 PPPoE 由 netifd 托管（/etc/config/network: wan proto pppoe
+	#   + /usr/sbin/pppd nic-veip*），pppd 退出后 netifd 自身会重拨；原厂 pppoe-start /
+	#   dial_start 链已不用。本命令只做 netifd 兜底重启 wan 接口：绝不 kill pppd，
+	#   绝不碰 veip0.46 的 TR069 udhcpc（旧逻辑按 dhcp.script 误杀 veip0.46 常驻客户端，
+	#   宿主兜底 /fhrom/bin/udhcpc 不存在 => TR069 永久掉线）。
+	if ifstatus wan 2>/dev/null | grep -q '"up"[[:space:]]*:[[:space:]]*true'; then
+		echo "WAN 已在线, 无需重拨"
+		exit 0
 	fi
-	_cleaned=0
-	_ppid=$(pidof pppd 2>/dev/null)
-	if [ -n "$_ppid" ]; then
-		kill -9 $_ppid 2>/dev/null
-		echo "已终止 pppd ($_ppid), 原厂 pppoe-start 会自动重新拨号 (约 10-30 秒)"
-		_cleaned=1
+	if ubus call network.interface.wan status >/dev/null 2>&1; then
+		ubus call network.interface.wan down >/dev/null 2>&1
+		sleep 1
+		ubus call network.interface.wan up >/dev/null 2>&1 || ifup wan 2>/dev/null
+		echo "已通知 netifd 重启 wan 接口 (pppoe 重连中, 约 5-15 秒)"
+	else
+		echo "未发现 network.wan 接口; 请检查 WAN 连接是否启用"
 	fi
-	for _u in $(pidof udhcpc 2>/dev/null); do
-		_cmd=$(tr '\0' ' ' < /proc/$_u/cmdline 2>/dev/null)
-		case "$_cmd" in *dhcp.script*)
-			kill -9 $_u 2>/dev/null
-			_cleaned=1
-			( sleep 4; pgrep -f dhcp.script >/dev/null 2>&1 || setsid $_cmd >/dev/null 2>&1 < /dev/null & ) &
-			echo "已终止 udhcpc ($_u), 等待 procd 拉起 (兜底 4s 后按原参数重启)"
-			;;
-		esac
-	done
-	if [ "$_cleaned" = 0 ]; then
-		if ubus call network.interface.wan status >/dev/null 2>&1; then
-			ifdown wan 2>/dev/null; sleep 1; ifup wan 2>/dev/null
-			echo "已通知 netifd 重启 wan 接口 (OpenWrt 拨号重连中, 约 5-15 秒)"
-		else
-			echo "未发现 pppd/udhcpc/network.wan 接口; 请检查 WAN 连接是否启用"
-		fi
-	fi
+	;;
+
+tr069_dhcp_ensure)
+	veip_udhcpc_ensure
 	;;
 
 precfg_load)
@@ -3455,19 +3454,9 @@ auth_reregister)
           echo "epon set_llid 0 0 0" > /proc/epon/debug
           echo "$(_ts)   [EPON] set_llid 0 0 0 清 tx_drop" >> "$_log"
         fi
-        # [2026-12-27] veip0.46 常驻 DHCP 客户端：原厂 udhcpc-start 死等不存在的 /var/vpm_finished,
-        #   wancc 也不会自动拉起 udhcpc；无 DHCP 事件则 dhcp.bound -> fh_svcmgr_dhcpc_notify
-        #   不触发，TR069 卡在 Connecting / ExternalIPAddress=NULL。按原厂 daemon 命令常驻拉起。
-        # 开机时 wancc 会先拉一条带 -n 的一次性 udhcpc；若仅按进程存在判定会跳过常驻，
-        # 等 -n 客户端超时退出后 veip0.46 再无 DHCP 事件 => TR069 回到 Connecting/NULL。
-        # 因此先清掉 veip0.46 上所有 udhcpc，再拉唯一不带 -n 的常驻客户端。
-        for _up in $(ps -ef 2>/dev/null | awk '/\/fhrom\/bin\/udhcpc/ && /veip0\.46/ && !/awk/ {print $2}'); do
-          kill "$_up" 2>/dev/null
-        done
-        _uc_j=$(grep -o -- '-j [0-9]*' /var/wancc/udhcpc_daemon/*_udhcpc_daemon_file 2>/dev/null | head -1 | awk '{print $2}')
-        case "$_uc_j" in ''|*[!0-9]*) _uc_j=9274 ;; esac
-        setsid chroot /vendorroot /bin/sh -c "export PATH=\"/fhrom/fhshell:/userfs/bin:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin\"; export LD_LIBRARY_PATH=\"/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0\"; exec /fhrom/bin/udhcpc -i veip0.46 -s /fhrom/fhshell/dhcp.script -j $_uc_j -R -f" >/dev/null 2>&1 </dev/null &
-        echo "$(_ts)   [EPON] veip0.46 常驻 udhcpc 已拉起 (j=$_uc_j)" >> "$_log"
+        # [2026-12-27] veip0.46 常驻 DHCP 客户端（TR069 管理通道）：
+        #   [2026-12-28 定案] 统一走 veip_udhcpc_ensure（幂等：常驻在跑则不重启，一次性 -n 则替换）。
+        echo "$(_ts)   [EPON] $(veip_udhcpc_ensure)" >> "$_log"
         _uplink_bringup ;;
       chain)
         # [2026-12-22] ⚠ 排障专用: 会 kill cfgmgr, 当前镜像缺恢复脚本 ⇒ 可能起不来; 默认不再走
