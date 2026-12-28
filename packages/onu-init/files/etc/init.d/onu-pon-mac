@@ -1,5 +1,5 @@
 #!/bin/sh /etc/rc.common
-# [onu] PON LLID MAC 持久化服务。START=21：在 S19 onu-vendor-boot(加载 ko) 之后、
+# [onu] PON LLID MAC 持久化服务。START=21：在 S19 onu-chroot-boot(加载 ko) 之后、
 # S22 onu-pon-chain(起 fhoam) 之前先做一次预置，随后常驻监听 fhoam 重启。
 START=21
 STOP=09
