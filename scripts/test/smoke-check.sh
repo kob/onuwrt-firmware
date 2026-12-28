@@ -119,6 +119,18 @@ if grepq lib/upgrade/platform.sh 'XG040_MAINIMG_MTD="/dev/mtd6"'; then
 else
   bad "platform.sh 未使用 /dev/mtd6（mtdchar 路径）"
 fi
+if grepq lib/upgrade/platform.sh 'UPGRADE_BACKUP' && grepq lib/upgrade/platform.sh '_xg040_reset_config'; then
+  if grep -qF '*"$UPGRADE_BACKUP"*' "$R/lib/upgrade/platform.sh" 2>/dev/null; then
+    bad "platform.sh 用空变量通配判断保留配置（-n 恒不清 overlay）"
+  elif grep -qF '[ -n "${UPGRADE_BACKUP:-}" ]' "$R/lib/upgrade/platform.sh" 2>/dev/null \
+    || grep -qF '[ -z "${UPGRADE_BACKUP:-}" ]' "$R/lib/upgrade/platform.sh" 2>/dev/null; then
+    ok "platform.sh 以 UPGRADE_BACKUP 非空判断保留配置，-n 时清空 /overlay/upper"
+  else
+    bad "platform.sh 保留配置判断不严谨"
+  fi
+else
+  ok "platform.sh 无 XG040 -n 清配置逻辑（非本平台实现）"
+fi
 if grepq lib/upgrade/platform.sh 'mtd verify'; then
   ok "platform.sh 写入后回读校验"
 else
