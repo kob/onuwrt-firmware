@@ -72,6 +72,13 @@ ifeq ($(CONFIG_L2_SYNC),y)
 else
 	@echo "  vendorroot: keep existing staging vendorroot (CONFIG_L2_SYNC=n)"
 endif
+	@# vendorroot content patches (-p4 into $(R)/vendorroot; skip deletion-only artifacts)
+	@for p in $(SDK)/patches/vendorroot/*.patch; do \
+		[ -f "$$p" ] || continue; \
+		grep -q '^+++ /dev/null' "$$p" && continue; \
+		(cd "$(R)/vendorroot" && patch -p4 --batch --forward < "$$p" >/dev/null 2>&1) || \
+		(cd "$(R)/vendorroot" && patch -p4 --batch --reverse --dry-run < "$$p" >/dev/null 2>&1); \
+	done
 ifeq ($(CONFIG_L3_ROOT_SYMLINKS),y)
 	@bash $(SROOT)/ensure-root-symlinks.sh "$(R)"
 	@bash $(SROOT)/ensure-root-symlinks.sh --check-only "$(R)"

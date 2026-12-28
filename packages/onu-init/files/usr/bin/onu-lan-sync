@@ -31,13 +31,52 @@ _prefix_from_mask() {
 	echo "$_p"
 }
 
+_mask_from_prefix() {
+	local _p="$1" _o _i=0 _m=""
+	while [ "$_i" -lt 4 ]; do
+		if [ "$_p" -ge 8 ]; then
+			_o=255
+			_p=$((_p - 8))
+		else
+			_o=$(( (255 << (8 - _p)) & 255 ))
+			_p=0
+		fi
+		_m="${_m:+$_m.}$_o"
+		_i=$((_i + 1))
+	done
+	echo "$_m"
+}
+
+# 将 UCI lan IPv4/掩码同步到原厂 conf，避免 creat_shversion.sh 等仍上报旧管理口地址
+_sync_fhconf_lan_ip() {
+	local _d _c _key _val _cur _dirty=0
+	for _d in /fhconf /fhdata /fhrom/fhconf; do
+		[ -d "$_d" ] || continue
+		for _c in baseinfo_conf sysinfo_conf; do
+			[ -f "$_d/$_c" ] || continue
+			_dirty=0
+			for _key in IPInterfaceIPAddress IPInterfaceSubnetMask; do
+				if [ "$_key" = IPInterfaceIPAddress ]; then _val="$1"; else _val="$2"; fi
+				if _cur=$(uci -q -c "$_d" get "$_c.$_key.value" 2>/dev/null); then
+					if [ "$_cur" != "$_val" ]; then
+						uci -c "$_d" set "$_c.$_key.value=$_val"
+						uci -c "$_d" set "$_c.$_key.encryflag=0"
+						_dirty=1
+					fi
+				fi
+			done
+			[ "$_dirty" -eq 1 ] && uci -c "$_d" commit "$_c" >/dev/null 2>&1
+		done
+	done
+}
+
 _ip=$(uci -q get network.lan.ipaddr) || _ip=""
 [ -n "$_ip" ] || exit 0
 case "$_ip" in
 */*)
 	_pre="${_ip#*/}"
 	_ip="${_ip%/*}"
-	_mask=""
+	_mask=$(_mask_from_prefix "$_pre")
 	;;
 *)
 	_mask=$(uci -q get network.lan.netmask) || _mask=""
@@ -82,3 +121,6 @@ if [ -x /usr/sbin/odhcpd ] && [ -x /etc/init.d/odhcpd ]; then
 		/etc/init.d/odhcpd restart >/dev/null 2>&1
 	fi
 fi
+
+# 原厂 conf 中的管理口 IP/掩码跟随 UCI，供 creat_shversion.sh / 云侧上报使用
+_sync_fhconf_lan_ip "$_ip" "$_mask"

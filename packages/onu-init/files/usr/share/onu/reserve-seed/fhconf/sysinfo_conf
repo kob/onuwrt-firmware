@@ -31,11 +31,11 @@ config key 'SmartSwitch'
 		option encryflag '0'
 
 config key 'IPInterfaceIPAddress'
-        option value '192.168.1.1'
+        option value '0'
 		option encryflag '0'
 		
 config key 'IPInterfaceSubnetMask'
-        option value '255.255.255.0'
+        option value '0'
 		option encryflag '0'
 
 config key 'WlanLedRule'
