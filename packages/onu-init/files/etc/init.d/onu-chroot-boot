@@ -44,6 +44,20 @@ start() {
     [ -c /dev/mem ] || mknod /dev/mem c 1 1
     /usr/bin/printf '\016\017\010\000\000' | /bin/dd of=/dev/mem bs=1 seek=$((0x813bdb20)) conv=notrunc 2>/dev/null
 
+    # [onu-voice] 语音启动开关（纯配置, 不做硬件/进程探测）：
+    #   uci onu.voice.enabled=1 -> 打开原厂 process_start_list 的 sip,ready 位,
+    #   由原厂 sysmgr 在 rcS_bsp 中拉起 /fhrom/fhshell/voice_init.sh start voice；
+    #   缺省/0 -> 保持 false, 与原厂默认一致。sysmgr 只在启动时读清单, 改开关后
+    #   需重启原厂链(chain_restart)或重启设备生效。onu-ctl voice_switch 同步维护此开关。
+    _vpl="$VR/fhrom/fhconf/process_start_list"
+    if [ "$(uci -q get onu.voice.enabled 2>/dev/null)" = "1" ]; then
+        [ -f "$_vpl" ] && sed -i 's/^sip,ready:[[]false[]]/sip,ready:[true]/' "$_vpl"
+        logger -t onu-chroot "voice switch=on (sip ready=true)"
+    else
+        [ -f "$_vpl" ] && sed -i 's/^sip,ready:[[]true[]]/sip,ready:[false]/' "$_vpl"
+        logger -t onu-chroot "voice switch=off (sip ready=false)"
+    fi
+
     logger -t onu-chroot "starting factory rcS_bsp in chroot (background)"
     ( chroot "$VR" /usr/etc/init.d/rcS_bsp >/tmp/onu-chroot-rcS.log 2>&1; \
       echo "rcS_bsp exit=$?" >>/tmp/onu-chroot-rcS.log ) &

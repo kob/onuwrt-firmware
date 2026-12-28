@@ -380,6 +380,11 @@ grepq usr/bin/onu-ctl 'gpon_pwd_set()' && grepq usr/bin/onu-ctl 'GPONPassWord' \
   && grepq usr/bin/onu-ctl 'PLOAM 密码(GPONPassWord)' \
   && ok "onu-ctl 已补齐 GPONPassWord(PLOAM 密码) 同步与显示" \
   || bad "onu-ctl 缺少 GPONPassWord 同步逻辑"
+# 语音启动开关门禁（纯配置, 不做硬件/进程探测）：boot 按 uci onu.voice.enabled 同步 process_start_list sip,ready
+grepq etc/init.d/onu-chroot-boot 'onu.voice.enabled' && grepq etc/init.d/onu-chroot-boot 'sip,ready' \
+  && grepq usr/bin/onu-ctl 'voice_switch)' \
+  && ok "语音启动开关已接入 onu-chroot-boot/onu-ctl（onu.voice.enabled -> sip ready）" \
+  || bad "语音启动开关缺失"
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
 [ "$fail" -eq 0 ] || exit 1
 echo "SMOKE_OK"
