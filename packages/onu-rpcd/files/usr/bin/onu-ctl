@@ -1594,6 +1594,47 @@ iptv_maybe_sync() {
 #   /userfs/bin/sipclient。故探测与重启都必须两个都认。
 
 # 可写 SDK 节白名单
+# ---------- 原厂语音配置桥接 (chroot cfg_cmd -> VoiceService TR069) ----------
+# 原厂 /fhrom/bin/sip 读 /fhconf/usrconfig_conf 中加密的
+# InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1.* 节点
+# (出厂预置见 mtd9-factory.bin:pre_usrconfig_conf), 读写入口为
+# chroot /vendorroot /fhrom/bin/cfg_cmd [get|set_opt 1].
+# 与 legacy /etc/config/voip 并行写入, 保证 chroot 原厂语音栈能真正消费配置。
+FACTORY_VOICE_BASE="InternetGatewayDevice.Services.VoiceService.1.VoiceProfile.1"
+factory_voice_ready() { [ -x /vendorroot/fhrom/bin/cfg_cmd ]; }
+factory_voice_get() {
+	factory_voice_ready || return 1
+	chroot /vendorroot /fhrom/bin/cfg_cmd get "$FACTORY_VOICE_BASE.$1" 2>/dev/null \
+		| sed -n 's/^get success!value=//p' | head -1
+}
+factory_voice_set() {
+	factory_voice_ready || return 1
+	_fvs_out=$(chroot /vendorroot /fhrom/bin/cfg_cmd set_opt 1 "$FACTORY_VOICE_BASE.$1" "$2" 2>/dev/null)
+	case "$_fvs_out" in
+		*"set success!"*) return 0 ;;
+		*) echo "  [警告] 原厂 cfg_cmd 写入失败: $1=$2" >&2; return 1 ;;
+	esac
+}
+# legacy 线路字段 -> 原厂节点映射 ($1=线路号, $2=字段名, $3=值)
+factory_voice_sync_line() {
+	factory_voice_ready || return 0
+	_fvl_n=$1; _fvl_f=$2; _fvl_v=$3
+	case "$_fvl_f" in
+		enable)           factory_voice_set "Line.$_fvl_n.Enable" "$([ "$_fvl_v" = "1" ] && echo true || echo false)" ;;
+		uri)              factory_voice_set "Line.$_fvl_n.SIP.URI" "$_fvl_v" ;;
+		username|register_username|auth_username) factory_voice_set "Line.$_fvl_n.SIP.AuthUserName" "$_fvl_v" ;;
+		password)         [ -z "$_fvl_v" ] || factory_voice_set "Line.$_fvl_n.SIP.AuthPassword" "$_fvl_v" ;;
+		registrar)        factory_voice_set "SIP.RegistrarServer" "${_fvl_v:-0.0.0.0}" ;;
+		port)             factory_voice_set "SIP.RegistrarServerPort" "$_fvl_v"; factory_voice_set "SIP.ProxyServerPort" "$_fvl_v"; factory_voice_set "SIP.OutboundProxyPort" "$_fvl_v" ;;
+		proxy)            factory_voice_set "SIP.ProxyServer" "$_fvl_v" ;;
+		outbound_proxy)   factory_voice_set "SIP.OutboundProxy" "$_fvl_v" ;;
+		domain)           factory_voice_set "SIP.UserAgentDomain" "$_fvl_v" ;;
+		expires)          factory_voice_set "SIP.RegisterExpires" "$_fvl_v" ;;
+		transport)        _fvlt=$(echo "$_fvl_v" | tr 'a-z' 'A-Z'); factory_voice_set "SIP.RegistrarServerTransport" "$_fvlt"; factory_voice_set "SIP.ProxyServerTransport" "$_fvlt" ;;
+	esac
+	return 0
+}
+
 voice_is_sdk_section() {
 	case "$1" in
 		VoIPSysParam_Common|VoIPBasic_Common|VoIPAdvanced_Common|VoIPMedia_Common|\
@@ -1622,7 +1663,8 @@ voice_val_ok() {
 		return 1
 	fi
 	[ ${#_vv} -le "$_vmax" ] || return 1
-	[ "$(printf '%s' "$_vv" | LC_ALL=C tr -d '[:print:]' | wc -c)" -eq 0 ] || return 1
+	# busybox tr 不识别 [:print:] 字符类(会当字面字符), 用 ASCII 0x20-0x7E 显式过滤
+	[ "$(printf '%s' "$_vv" | LC_ALL=C tr -d '\040-\176' | wc -c)" -eq 0 ] || return 1
 	return 0
 }
 
@@ -1803,6 +1845,12 @@ voice_apply_now() {
 	uci -q commit voip 2>&1 | sed 's/^/  /'
 	uci -q commit xpon 2>&1 | sed 's/^/  /'
 	echo "  已 commit voip / xpon (两者都不在 ucitrack 里, 不会触发 netifd reload)"
+	# 原厂 chroot 语音栈: 按原厂 voice_init.sh 重载 (cfg_cmd 写入由 voice_set 完成)
+	if factory_voice_ready && [ "$(uci -q get onu.voice.enabled 2>/dev/null)" = "1" ]; then
+		chroot /vendorroot /bin/sh -c 'PATH=/fhrom/fhshell:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin LD_LIBRARY_PATH=/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0 sh /fhrom/fhshell/voice_init.sh start voice' >/tmp/onu-voice-apply.log 2>&1
+		echo "  已按原厂 voice_init.sh start voice 重载语音栈 (日志 /tmp/onu-voice-apply.log)"
+		return 0
+	fi
 	if [ "$1" != "noif" ] && ubus list network.interface.voice >/dev/null 2>&1; then
 		ifdown voice >/dev/null 2>&1; sleep 1; ifup voice >/dev/null 2>&1
 		echo "  已重连 network.voice"
@@ -1823,7 +1871,11 @@ voice_apply_now() {
 			echo "  [警告] killall -HUP $_d 失败"
 		fi
 	else
-		echo "  [提示] 未发现运行中的语音进程; 本平台也没有 onu-voice 服务"
+		if factory_voice_ready; then
+			echo "  [提示] 原厂语音启动开关为 off, 未重载 /fhrom/fhshell/voice_init.sh (voice_switch on 后重新 apply 生效)"
+		else
+			echo "  [提示] 未发现运行中的语音进程; 本平台也没有 onu-voice 服务"
+		fi
 	fi
 	return 0
 }
@@ -4353,6 +4405,18 @@ voice_get)
 			echo "rt.$_vgn.$_lk=$(uci -q get voip.$_vgsp.SC_ACCT_STATS_$_vgt 2>/dev/null)"
 		done
 	done
+	# 原厂 cfg_cmd / VoiceService 数据模型（chroot 原厂栈真值源, 只读）
+	if factory_voice_ready; then
+		for _fvgn in 1 2; do
+			echo "factory.line.$_fvgn.enable=$(factory_voice_get "Line.$_fvgn.Enable")"
+			echo "factory.line.$_fvgn.uri=$(factory_voice_get "Line.$_fvgn.SIP.URI")"
+			echo "factory.line.$_fvgn.auth_username=$(factory_voice_get "Line.$_fvgn.SIP.AuthUserName")"
+		done
+		for _fvgk in SIP.RegistrarServer SIP.RegistrarServerPort SIP.ProxyServer SIP.OutboundProxy SIP.UserAgentDomain SIP.RegisterExpires X_CT-COM_ServerType; do
+			_fvgf=$(echo "$_fvgk" | tr '.' '_')
+			echo "factory.$_fvgf=$(factory_voice_get "$_fvgk")"
+		done
+	fi
 	;;
 
 voice_set)
@@ -4419,6 +4483,8 @@ voice_set)
 					port)      uci -q set voip.$_vss.SC_ACCT_SIP_SEP_REG_PORT="$_v" ;;
 					domain)    uci -q set voip.$_vss.SC_ACCT_SIP_DOMAIN="$_v" ;;
 				esac
+				# 同步写入原厂 cfg_cmd / VoiceService 数据模型（chroot 原厂语音栈真值源）
+				factory_voice_sync_line "$_vsn" "$_vsf" "$_v"
 				;;
 			sdk.*)
 				_vsr=${_k#sdk.}; _vssec=${_vsr%%.*}; _vskey=${_vsr#*.}
@@ -4456,6 +4522,9 @@ voice_set)
 		exit 1
 	fi
 	echo "已写入 $_vs_nf 个字段; 现 voip 共 $(uci -q show voip 2>/dev/null | wc -l) 行 / xpon 语音节 $(uci -q show xpon 2>/dev/null | grep -c '^xpon.voice') 行"
+	if factory_voice_ready; then
+		echo "  原厂 VoiceService: RegistrarServer=$(factory_voice_get SIP.RegistrarServer) Port=$(factory_voice_get SIP.RegistrarServerPort)"
+	fi
 	if [ "$_vs_apply" = "1" ]; then
 		voice_apply_now
 	else
