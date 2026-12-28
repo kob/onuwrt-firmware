@@ -1,0 +1,101 @@
+#!/bin/sh
+# [onu] PON 侧 LLID MAC 持久化：原厂由 cfgmgr 提供 ponmac、fhoam 启动时经
+# eponMacIoctl 下发；本固件 cfgmgr 未把 /fhdata/factory_conf.ponmac 带进共享内存，
+# 故由本守护在 fhoam 每次(重)启动前后用厂商 API 直接下发。
+# 仅 EPON 生效（GPON/XGPON 的 SN/MAC 走 fhomci + OMCI，不用 llidMac）。
+# 注意：本机 sleep 不支持小数；厂商进程经 glibc-run 拉起后 comm=ld-linux。
+
+TAG=onu-pon-mac
+LLIDIDX=6
+
+pon_is_epon() {
+	m=$(cat /proc/tc3162/sys_xpon_mode 2>/dev/null | tr -dc '0-9')
+	case "$m" in
+		2|3|4|12) return 0 ;;
+	esac
+	return 1
+}
+
+get_mac() {
+	# 直接解析 /fhdata/factory_conf：本机 PATH 首位的 /fhrom/bin/uci 是厂商 glibc 版
+	# （缺 libubox.so，rc=127），onu-pon-chain 内不可用，故不依赖 uci。
+	mac=$(awk -F"'" "/key 'ponmac'/{f=1;next} f&&/option value/{print \$2;exit}" /fhdata/factory_conf 2>/dev/null)
+	[ -n "$mac" ] || mac=$(awk -F"'" "/key 'base_mac'/{f=1;next} f&&/option value/{print \$2;exit}" /fhdata/factory_conf 2>/dev/null)
+	[ -n "$mac" ] || return 1
+	echo "$mac" | tr -d ':-' | tr 'a-f' 'A-F'
+}
+
+find_fhoam() {
+	for f in /proc/[0-9]*/cmdline; do
+		case "$(tr '\0' ' ' <"$f" 2>/dev/null)" in
+			*bin/fhoam*) p=${f#/proc/}; echo "${p%/cmdline}"; return 0 ;;
+		esac
+	done
+	return 1
+}
+
+apply_mac() {
+	_mac=$1
+	_max=${2:-15}
+	_i=0
+	while [ $_i -lt $_max ]; do
+		_o=$(/usr/bin/glibc-run /vendorroot/usr/bin/ponmgr epon set llidMac $LLIDIDX "$_mac" 2>&1)
+		case "$_o" in
+			*Successful*)
+				logger -t $TAG "llidMac=$_mac 已下发 (llid idx=$LLIDIDX)"
+				echo "$(date '+%F %T') llidMac=$_mac ok"
+				return 0
+				;;
+		esac
+		_i=$((_i+1))
+		sleep 1
+	done
+	logger -t $TAG "llidMac=$_mac 下发失败: $_o"
+	echo "$(date '+%F %T') llidMac=$_mac FAIL: $_o"
+	return 1
+}
+
+# 0) --once：供 onu-pon-chain 在起/重启 fhoam 之前同步调用一次
+if [ "$1" = "--once" ]; then
+	logger -t $TAG "once: xpon_mode=$(cat /proc/tc3162/sys_xpon_mode 2>/dev/null | tr -dc '0-9')"
+	pon_is_epon || { logger -t $TAG "once: 非 EPON，跳过"; exit 0; }
+	_mac=$(get_mac) || { logger -t $TAG "once: 未取到 ponmac"; exit 0; }
+	logger -t $TAG "once: 使用 ponmac=$_mac"
+	apply_mac "$_mac" 8
+	exit $?
+fi
+
+# 1) 预置：fhoam 尚未启动时先下发（保证首个 MPCP REGISTER 就用业务 MAC）
+if pon_is_epon; then
+	_mac=$(get_mac)
+	if [ -n "$_mac" ]; then
+		apply_mac "$_mac"
+	else
+		logger -t $TAG "未取到 ponmac (/fhdata/factory_conf)，跳过预置"
+	fi
+fi
+
+# 2) 常驻：fhoam 退出空档立即下发(下次注册即生效)，新实例起来后再补一次
+last=""
+while :; do
+	if pon_is_epon; then
+		pid=$(find_fhoam) || pid=""
+		if [ -z "$pid" ] && [ -n "$last" ]; then
+			# fhoam 刚退出：趁空档先下发，保证下一次 MPCP REGISTER 就带业务 MAC
+			last=""
+			_mac=$(get_mac)
+			if [ -n "$_mac" ]; then
+				logger -t $TAG "fhoam 已退出，空档预置 llidMac"
+				apply_mac "$_mac" 8
+			fi
+		elif [ -n "$pid" ] && [ "$pid" != "$last" ]; then
+			_mac=$(get_mac)
+			if [ -n "$_mac" ]; then
+				logger -t $TAG "fhoam pid=$pid 变更，重新下发 llidMac"
+				apply_mac "$_mac"
+			fi
+			last="$pid"
+		fi
+	fi
+	sleep 1
+done

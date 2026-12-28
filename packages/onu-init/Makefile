@@ -35,6 +35,8 @@ define Package/onu-init/install
 	$(INSTALL_DIR) $(1)/usr/bin
 	$(INSTALL_BIN) ./files/usr/bin/* $(1)/usr/bin/
 	$(INSTALL_DIR) $(1)/usr/sbin
+	$(INSTALL_DIR) $(1)/usr/libexec
+	$(INSTALL_BIN) ./files/usr/libexec/* $(1)/usr/libexec/
 	$(INSTALL_BIN) ./files/usr/sbin/* $(1)/usr/sbin/
 	$(INSTALL_DIR) $(1)/lib/netifd
 	$(INSTALL_BIN) ./files/lib/netifd/dhcpv6.script $(1)/lib/netifd/dhcpv6.script
