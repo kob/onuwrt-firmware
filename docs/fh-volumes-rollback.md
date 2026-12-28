@@ -7,3 +7,12 @@
 旧单卷升级根文件系统时沿用旧配置目录。刷入新 data 镜像会替换现有卷表及数据。回退根文件系统前先导出两卷的最新配置；旧固件使用 overlay 内的目录，会读到迁移前的数据。若要还原旧布局，在救援环境刷回匹配的旧固件和单卷 data 镜像，再从机外备份恢复 overlay 和厂商配置。仅回退 Git 提交无法恢复设备数据。
 
 首次启动和重启后核对 /proc/mounts 中 /overlay、/vendorroot/fhconf、/vendorroot/fhbak 的来源、各卷剩余空间以及本机 PON 和 LAN 配置。配置卷初始化出错时保留现场，从控制台检查 UBIFS 日志及 /tmp/.onu-config-mount-failed。
+
+## 从残留 UBI 序列号冲突自救
+
+在可信刷机主机上使用 Python 3、固定 SSH host key 和免交互认证。先备份配置，再用该分支发布的三卷 data 镜像及 SHA256 清单授权此次重刷。命令中的 ticket 选一个新的本地路径。
+
+    python3 scripts/recovery/data-rebuild.py ticket arm root@onu data.img EXPECTED_SHA256 --erase-data
+    python3 scripts/recovery/data-rebuild.py ticket watch
+
+保持 watch 运行并执行已授权的刷写。30 分钟内检测到新启动后，正常挂载会消费授权并结束；attach 失败时主机消费授权并发送镜像，设备重新探测并仅在本次出现序列号冲突时执行整区重建。中断后查看 .used、串口和 /tmp/onu-rebuild-probe.log，先检查现场再作决定。三个卷只读验证成功后重启。救援 LAN、SSH 身份和认证须能在 RAM 模式下使用。
