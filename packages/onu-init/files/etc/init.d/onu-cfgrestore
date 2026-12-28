@@ -3,7 +3,7 @@
 # 触发条件（满足其一）：
 #   1) /etc/config/network 缺失或为空（配置丢失/换机）
 #   2) /fhbak/.restore-request 标记存在（用户主动请求恢复）
-# START=20：S19onu-vendor-boot 已把 reserve:fhbak 挂到 /fhbak，
+# START=20：S19onu-chroot-boot 已把 reserve:fhbak 挂到 /fhbak，
 #           且在 S20onu-vendor-apps 起厂商业务之前完成回灌。
 START=20
 STOP=90
