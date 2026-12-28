@@ -1,0 +1,50 @@
+#!/bin/sh
+# Used by the rescue host after an authorized fresh data flash.
+set -eu
+n=$(cat /dev/.onu-attach-failed)
+case "$n" in ''|*[!0-9]*) exit 1;; esac
+m=/sys/class/mtd/mtd$n
+[ "$(cat "$m/name")" = data ]
+[ "$(cat "$m/type")" = nand ]
+[ "$(cat "$m/erasesize")" = 131072 ]
+[ "$(cat "$m/writesize")" = 2048 ]
+unattached() {
+    for f in /sys/class/ubi/ubi*/mtd_num; do
+        [ -f "$f" ] || continue
+        [ "$(cat "$f")" != "$n" ] || return 1
+    done
+}
+unattached
+mkdir /tmp/onu-rebuild-lock
+trap 'rmdir /tmp/onu-rebuild-lock' EXIT
+# Isolate messages from this attach attempt from older kernel messages.
+mark=onu-probe-$(cat /proc/sys/kernel/random/uuid)
+echo "$mark" > /dev/kmsg
+if /usr/sbin/ubiattach /dev/ubi_ctrl -m "$n"; then
+    echo "Attach succeeded on retry; reboot to mount existing data." >&2
+    exit 1
+fi
+dmesg | awk -v m="$mark" 'index($0,m){seen=1;next} seen' > /tmp/onu-rebuild-probe.log
+grep -qi 'bad image sequence number' /tmp/onu-rebuild-probe.log
+unattached
+img=/tmp/onu-rebuild-lock/data.img
+trap 'rm -f "$img"; rmdir /tmp/onu-rebuild-lock' EXIT
+cat > "$img"
+actual=$(sha256sum "$img")
+[ "${actual%% *}" = "$1" ]
+unattached
+/usr/sbin/ubiformat "/dev/mtd$n" -y -f "$img"
+/usr/sbin/ubiattach /dev/ubi_ctrl -m "$n"
+u=
+for f in /sys/class/ubi/ubi*/mtd_num; do
+    [ "$(cat "$f")" = "$n" ] || continue
+    dir=${f%/*}; u=${dir##*/}; break
+done
+[ -n "$u" ]
+mkdir -p /tmp/onu-rebuild-check
+for vol in rootfs_data fhconf fhbak; do
+    mount -t ubifs -o ro "$u:$vol" /tmp/onu-rebuild-check
+    umount /tmp/onu-rebuild-check
+done
+sync
+echo "Verified all three volumes; reboot to initialize."

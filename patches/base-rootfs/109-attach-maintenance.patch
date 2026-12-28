@@ -1,0 +1,11 @@
+--- a/sbin/xg040-mount-root
++++ b/sbin/xg040-mount-root
+@@ -132,6 +132,8 @@
+     say "data mtd${RD_N} attached as ubi$(ubi_for_mtd)"
+ else
+     say "WARN data mtd${RD_N} ubi attach failed"
++    echo "$RD_N" > /dev/.onu-attach-failed
++    dmesg > /tmp/onu-attach-failed.log
+ fi
+ 
+ # 1) data mtd -> ubi device -> rootfs_data volume
