@@ -1,7 +1,8 @@
 # onuwrt-firmware（XG-040G & TF 固件装配仓库）
 
 本仓库只负责**固件层装配**：把上游底座 rootfs、外编内核模块与原厂闭源 `vendorroot` 组合，
-叠加自研 OpenWrt 包与配置补丁，产出 XG-PON / EPON 两种固件（squashfs 与 mainimg）。
+叠加自研 OpenWrt 包与配置补丁，产出 XG-PON / EPON 两种最终固件 mainimg（**主要用于网页升级**）；
+squashfs 是打包 mainimg 用的中间 rootfs 变体。
 
 ## 仓库职责边界（三仓分离）
 
@@ -54,7 +55,7 @@
 └── out/                       # 全部构建中间产物与最终固件（.gitignore 忽略，源码树零污染）
     ├── downloads/             # 下载的底座 tar 与 kbuild ko / manifest
     ├── rootfs/                # 装配中的 staging rootfs（CONFIG_L1_ARTIFACT 指向处）
-    └── artifacts/             # 最终 rootfs-ponfix-{xgpon,xepon}.sqfs、onu-mainimg-40m-*.bin、MD5SUMS.txt
+    └── artifacts/             # onu-mainimg-<分支>-40m-{xgpon,xepon}.bin（网页升级最终固件）、rootfs-ponfix-<分支>-{xgpon,xepon}.sqfs（中间产物）、MD5SUMS.txt / SHA256SUMS.txt
 ```
 
 ## 内核模块两类来源与加载策略（重要）
@@ -89,8 +90,24 @@ bash scripts/pull/pull-vendorroot.sh  # vendorroot 在 vendor/blobs/vendorroot�
 ```
 
 产物位于 `out/artifacts/`：
-- `rootfs-ponfix-xgpon.sqfs`、`rootfs-ponfix-xepon.sqfs`
-- `onu-mainimg-40m-xgpon.bin`、`onu-mainimg-40m-xepon.bin`（`0x600000` kernel + `0x2800000` rootfs 槽 = `0x2E00000` / 48,234,496 字节）
+- `rootfs-ponfix-<branch>-xgpon.sqfs`、`rootfs-ponfix-<branch>-xepon.sqfs`：**构建中间产物**（供 mainimg 打包与调试），不直接刷入设备。
+- `onu-mainimg-<branch>-40m-xgpon.bin`、`onu-mainimg-<branch>-40m-xepon.bin`：**最终可刷固件**（`0x2100` FIT kernel + `0x600000` squashfs rootfs，总长 `0x2E00000` = 48,234,496 字节）。
+
+## 固件产物与网页升级（mainimg）
+
+XG-040G 的 flash 只有 `/dev/mtd6` 可写（别名 `mtd3+mtd4`，kernel 6 MiB + rootfs 40 MiB = 46 MiB），
+因此**不能单独刷 kernel 或 rootfs 分区，只能刷完整 mainimg**：
+
+| 产物 | 用途 |
+| --- | --- |
+| `onu-mainimg-<branch>-40m-{xgpon,xepon}.bin` | **最终固件，主要用于网页升级**：LuCI「系统 → 备份与更新 → 上传固件」（底层 `sysupgrade` 写 `/dev/mtd6` 并回读校验） |
+| `rootfs-ponfix-<branch>-{xgpon,xepon}.sqfs` | mainimg 打包用的 rootfs 变体，仅供构建/调试，不直接刷机 |
+| `MD5SUMS.txt` / `SHA256SUMS.txt` | 发布包校验和 |
+
+升级要点：
+1. 按硬件 PON 模式选择 `xgpon` 或 `xepon`，并按底座线选择 `25.12`（主开发线）或 `24.10`（维护线）；升级后用 `MD5SUMS.txt` / `SHA256SUMS.txt` 校验文件完整性。
+2. 网页升级勾选「保留配置」时 `UPGRADE_BACKUP` 非空，仅覆盖 `/dev/mtd6` 主镜像、保留 `/overlay/upper`；不勾选（或命令行 `sysupgrade -n`）时 `_xg040_reset_config` 先清空 `/overlay/upper` 内容（保留 upper 目录本身）再写主镜像。
+3. 写入后 `mtd verify` 回读校验；失败会明确报错并停止，不会伪装升级成功。
 
 ## XBuild 常用命令
 
@@ -112,7 +129,7 @@ PON_VARIANT=xgpon ./xbuild.sh image   # 仅打 XG-PON
 
 ## GitHub Actions（CI）
 
-`.github/workflows/build-firmware.yml` 在 push / workflow_dispatch 时自动执行：
-1. 安装依赖（含 `squashfs-tools`）→ `pull-base.sh release`（支持输入 `base_version` 覆盖）→ `pull-kbuild.sh`（支持 `kbuild_version` 覆盖）→ `pull-vendorroot.sh`。
-2. `./xbuild.sh info prepare compile install image`（`PON_VARIANT` 输入控制变体，默认 `both`）。
-3. 冒烟检查 `scripts/test/smoke-check.sh` → 生成 `MD5SUMS.txt` → 上传 artifact / 发布 Release。
+.github/workflows/build-firmware.yml 通过 `workflow_dispatch` 手动触发（输入：`pon_variant` 默认 `both`、`publish_release` 默认 `true`、`base_version` / `kbuild_version` 留空则用 `base.lock` / `kbuild.lock` 固定版本）：
+1. 安装依赖（含 `squashfs-tools`）→ `pull-base.sh release` → `pull-kbuild.sh` → `pull-vendorroot.sh`。
+2. `./xbuild.sh info prepare compile install image` 生成对应 PON 变体的 squashfs 与 mainimg。
+3. `scripts/test/smoke-check.sh` 全项通过才出包 → 生成 `MD5SUMS.txt` / `SHA256SUMS.txt` → 上传 artifact，并在 `publish_release=true` 时发布 Release（`fw-<branch>-r<N>`）。
