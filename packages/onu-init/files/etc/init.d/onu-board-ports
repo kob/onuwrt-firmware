@@ -1,0 +1,40 @@
+#!/bin/sh /etc/rc.common
+# XG040 onboarding helper:
+# 1) base board.json declares only network.lan.device (no ports array), so LuCI
+#    status/overview "Port status" shows a single eth0 instead of all br0 LAN ports.
+#    Populate network.lan.ports from the running br0 bridge at boot.
+# 2) /tmp/dhcp.leases lives in tmpfs; keep a copy on overlay so DHCP lease
+#    display survives a reboot.
+
+START=55
+STOP=55
+
+start() {
+	# restore DHCP leases before dnsmasq (START=60) reads its leasefile
+	if [ -s /etc/onu/dhcp.leases ]; then
+		mkdir -p /tmp
+		cp -a /etc/onu/dhcp.leases /tmp/dhcp.leases
+	fi
+
+	[ -f /etc/board.json ] || return 0
+	grep -q '"ports"' /etc/board.json && return 0
+
+	local ports="" p n
+	for p in /sys/class/net/br0/brif/eth[0-9]*; do
+		[ -e "$p" ] || continue
+		n=${p##*/}
+		case "$n" in *.*) continue;; esac
+		ports="${ports:+$ports, }\"$n\""
+	done
+	[ -n "$ports" ] || return 0
+
+	sed -i "/\"lan\": {/,/}/ s@\(\"device\": \"[^\"]*\",\)@\1\n\t\t\t\"ports\": [ $ports ],@" /etc/board.json
+	logger -t onu-board-ports "board.json network.lan.ports = [ $ports ]"
+}
+
+stop() {
+	if [ -s /tmp/dhcp.leases ]; then
+		mkdir -p /etc/onu
+		cp -a /tmp/dhcp.leases /etc/onu/dhcp.leases
+	fi
+}
