@@ -10,10 +10,26 @@ START=55
 STOP=55
 
 start() {
-	# restore DHCP leases before dnsmasq (START=60) reads its leasefile
+	# ensure stateful DHCPv6 on LAN (RA-only leaves Active DHCPv6 Leases empty)
+	if [ -z "$(uci -q get dhcp.lan.dhcpv6)" ]; then
+		uci -q set dhcp.lan.dhcpv6='server'
+		uci -q commit dhcp
+	fi
+
+	# restore DHCPv4 leases before dnsmasq (START=60) reads its leasefile
 	if [ -s /etc/onu/dhcp.leases ]; then
 		mkdir -p /tmp
 		cp -a /etc/onu/dhcp.leases /tmp/dhcp.leases
+	fi
+
+	# restore DHCPv6 leases (odhcpd START=35 already ran, so reload it)
+	local lf
+	lf=$(uci -q get dhcp.odhcpd.leasefile 2>/dev/null)
+	lf=${lf:-/tmp/odhcpd.leases}
+	if [ -s /etc/onu/odhcpd.leases ]; then
+		mkdir -p "$(dirname "$lf")"
+		cp -a /etc/onu/odhcpd.leases "$lf"
+		/etc/init.d/odhcpd restart >/dev/null 2>&1
 	fi
 
 	[ -f /etc/board.json ] || return 0
@@ -33,8 +49,14 @@ start() {
 }
 
 stop() {
+	local lf
+	mkdir -p /etc/onu
 	if [ -s /tmp/dhcp.leases ]; then
-		mkdir -p /etc/onu
 		cp -a /tmp/dhcp.leases /etc/onu/dhcp.leases
+	fi
+	lf=$(uci -q get dhcp.odhcpd.leasefile 2>/dev/null)
+	lf=${lf:-/tmp/odhcpd.leases}
+	if [ -s "$lf" ]; then
+		cp -a "$lf" /etc/onu/odhcpd.leases
 	fi
 }
