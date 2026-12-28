@@ -7,7 +7,8 @@
 # 本守护用外部脚本补等价逻辑:
 #   TODO① CtcOamDiscoverySuccess -> 注册态异常时主动 auth_reregister 收口重注册
 #   TODO② processLosLedStatus   -> LOS 状态切换记 logger 告警 + 状态文件 (无 sysfs LED 接口, 降级为可见日志)
-#   WAN 联动                    -> 注册正常但 WAN down 时 wan_redial
+#   WAN 联动                    -> 注册正常但 WAN down 时 wan_redial（仅 netifd 兜底）
+#   TR069 联动                  -> veip0.46 无常驻 udhcpc 时 ensure（独立于 PPPoE WAN）
 #
 # 安全边界 (2026-11-29 定论, 务必遵守):
 #   - 绝不执行 tce / tcci / sys onumode 等驱动命令 (曾触发 eth_ephy 忙等 -> RCU stall 硬挂死)
@@ -55,6 +56,34 @@ los_state() {
     cat /proc/tc3162/los_status 2>/dev/null | tr -d '\r\n\t '
 }
 
+# TR069 管理通道自愈: veip0.46 必须有一条不带 -n 的常驻 udhcpc。
+# [2026-12-28] 该客户端由 onu-ctl 在 vendorroot chroot 内 setsid 拉起，不归 netifd/procd 管，
+#   被杀后无人补（曾因 wan_redial 误杀导致 TR069 挂 9 小时）。此处在守护循环里兜底拉起。
+tr069_has_persistent() {
+    for _tp in $(pidof udhcpc 2>/dev/null); do
+        _tc=$(tr '\0' ' ' < /proc/$_tp/cmdline 2>/dev/null)
+        case "$_tc" in
+            *veip0.46*)
+                case "$_tc" in
+                    *" -n "*) ;;
+                    *) return 0 ;;
+                esac ;;
+        esac
+    done
+    return 1
+}
+tr069_selfheal() {
+    [ -d /sys/class/net/veip0.46 ] || return 0
+    tr069_has_persistent && return 0
+    _now=$(date +%s)
+    _last=$(cat /tmp/onu_los_recover.tr069_lastact 2>/dev/null || echo 0)
+    case "$_last" in ''|*[!0-9]*) _last=0 ;; esac
+    [ $((_now - _last)) -ge 60 ] || return 0
+    echo "$_now" > /tmp/onu_los_recover.tr069_lastact
+    log "TR069 通道 (veip0.46) 无常驻 udhcpc, 尝试拉起"
+    /usr/bin/onu-ctl tr069_dhcp_ensure >> "$LOG" 2>&1
+}
+
 write_state() {
     # $1=los $2=fail_count $3=last_action_desc
     echo "los=$1" > "$STATE" 2>/dev/null
@@ -95,6 +124,9 @@ while true; do
     fi
     [ -n "$los" ] && prev_los="$los"
 
+    # ---- TR069 管理通道自愈 (独立于 PPPoE WAN, 每轮轻量检查) ----
+    tr069_selfheal
+
     # ---- 正常态: WAN up -> 只更新状态, 不碰注册链 ----
     if wan_state; then
         if [ "$fail" -gt 0 ]; then
@@ -122,8 +154,8 @@ while true; do
     reg_state; _rs=$?
     case "$_rs" in
         0)
-            # 注册 OK 但 WAN down: pppd 多半已退出 (maxfail=1 不自重拨) -> 单点重拨
-            log "WAN down 但注册正常, 触发 wan_redial (补拨号侧自动重连)"
+            # 注册 OK 但 WAN down: 通知 netifd 兜底重启 wan 接口 (wan_redial 已不再 kill pppd/udhcpc)
+            log "WAN down 但注册正常, 触发 wan_redial (netifd 兜底重启 wan)"
             mark_action
             /usr/bin/onu-ctl wan_redial >> "$LOG" 2>&1
             log "wan_redial 已执行, 等待下一轮确认"

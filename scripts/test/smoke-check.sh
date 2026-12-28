@@ -363,6 +363,18 @@ if [ -f "$R/lib/apk/db/installed" ]; then
   [ -z "$_km_missing" ] && ok "apk 已登记 kmods 外置 ko（10 个 kmod 包，含内建 kmod-tun）" \
     || bad "apk 缺少 kmod 安装记录:$_km_missing"
 fi
+# TR069 管理通道门禁：wan_redial 只允许 netifd 兜底，不得再杀 pppd/udhcpc；ensure 与自愈必须存在
+if [ ! -f "$R/usr/bin/onu-ctl" ]; then
+  bad "onu-ctl 缺失"
+elif awk '/^wan_redial\)/,/^[[:space:]]*;;[[:space:]]*$/' "$R/usr/bin/onu-ctl" | grep -v '^[[:space:]]*#' | grep -qE 'pidof|kill|pgrep|udhcpc|pppd'; then
+  bad "onu-ctl wan_redial 仍含杀 pppd/udhcpc 旧逻辑（会误杀 TR069 veip0.46 常驻客户端）"
+else
+  ok "onu-ctl wan_redial 仅走 netifd 兜底（不碰 pppd/udhcpc）"
+fi
+grepq usr/bin/onu-ctl 'veip_udhcpc_ensure()' && grepq usr/bin/onu-ctl 'tr069_dhcp_ensure)' \
+  && grepq usr/bin/onu-los-recoverd 'tr069_dhcp_ensure' \
+  && ok "TR069 常驻 udhcpc ensure 已接入 onu-ctl/los-recoverd 自愈" \
+  || bad "TR069 常驻 udhcpc ensure / los-recoverd 自愈缺失"
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
 [ "$fail" -eq 0 ] || exit 1
 echo "SMOKE_OK"
