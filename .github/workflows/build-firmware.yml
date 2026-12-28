@@ -77,15 +77,14 @@ jobs:
 
       - name: Prepare branch-tagged release files and metadata
         id: meta
+        env:
+          REQUESTED_BASE: ${{ inputs.base_version }}
         run: |
           set -e
           BR="${{ github.ref_name }}"
-          case "$BR" in
-            25.12) BASE_HINT="底座 25.12（base-20261226-2512 系列）" ;;
-            24.10) BASE_HINT="底座 24.10（base-20261226 系列）" ;;
-            *)     BASE_HINT="分支 $BR" ;;
-          esac
-          BASE_VER=$(sed -n 's/^BASE_VERSION=//p' base.lock | tr -d '"' | head -1)
+          . ./base.lock
+          BASE_VER="${REQUESTED_BASE:-$BASE_VERSION}"
+          BASE_HINT="底座 $BR（$BASE_VER）"
           FW_VER=$(cat out/rootfs/etc/xg040-build 2>/dev/null || echo "OnuWRT $BR")
           RUN_ID="${{ github.run_number }}"
           TAG="fw-${BR}-r${RUN_ID}"
