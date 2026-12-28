@@ -105,7 +105,8 @@ jobs:
             fi
           done
           cp out/artifacts/data-ubi-three-volumes.img "out/release-assets/data-ubi-three-volumes-$BR.img"
-          (cd out/release-assets && md5sum *.sqfs *.bin *.img > MD5SUMS.txt && sha256sum *.sqfs *.bin *.img > SHA256SUMS.txt)
+          cp out/artifacts/data-ubi-three-volumes.ubi "out/release-assets/data-ubi-three-volumes-$BR.ubi"
+          (cd out/release-assets && md5sum *.sqfs *.bin *.img *.ubi > MD5SUMS.txt && sha256sum *.sqfs *.bin *.img *.ubi > SHA256SUMS.txt)
           {
             echo "## OnuWRT $BR 固件（与 24.10 / 25.12 明确区分）"
             echo ""

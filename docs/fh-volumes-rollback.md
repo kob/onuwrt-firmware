@@ -12,7 +12,9 @@
 
 在可信刷机主机上使用 Python 3、固定 SSH host key 和免交互认证。先备份配置，再用该分支发布的三卷 data 镜像及 SHA256 清单授权此次重刷。命令中的 ticket 选一个新的本地路径。
 
-    python3 scripts/recovery/data-rebuild.py ticket arm root@onu data.img EXPECTED_SHA256 --erase-data
+发布目录中的 `data-ubi-three-volumes-$BR.img` 已用 0xFF 补齐到整分区（195,952,640 B），供刷机页按字节写入，避免残留 UBI 头导致 attach 失败；`data-ubi-three-volumes-$BR.ubi` 是未补齐的紧凑镜像（4,980,736 B），专供 ubiformat 重建，两者不可混用。命令中的镜像与 SHA256 必须同一文件。
+
+    python3 scripts/recovery/data-rebuild.py ticket arm root@onu data-ubi-three-volumes.ubi EXPECTED_SHA256 --erase-data
     python3 scripts/recovery/data-rebuild.py ticket watch
 
 保持 watch 运行并执行已授权的刷写。30 分钟内检测到新启动后，正常挂载会消费授权并结束；attach 失败时主机消费授权并发送镜像，设备重新探测并仅在本次出现序列号冲突时执行整区重建。中断后查看 .used、串口和 /tmp/onu-rebuild-probe.log，先检查现场再作决定。三个卷只读验证成功后重启。救援 LAN、SSH 身份和认证须能在 RAM 模式下使用。

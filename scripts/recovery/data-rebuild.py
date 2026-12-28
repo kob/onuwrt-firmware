@@ -38,7 +38,7 @@ if a.action == 'arm':
     if status != 'healthy':
         raise SystemExit('Arm from a healthy device before the fresh flash.')
     image = a.image.resolve()
-    if image.stat().st_size > 16*1024*1024 or hashlib.sha256(image.read_bytes()).hexdigest() != a.sha256:
+    if image.stat().st_size > 1495*128*1024 or hashlib.sha256(image.read_bytes()).hexdigest() != a.sha256:
         raise SystemExit('Unexpected recovery image size or digest.')
     with a.state.open('x') as f:
         json.dump(dict(host=a.host, image=str(image), digest=a.sha256, boot=boot,
