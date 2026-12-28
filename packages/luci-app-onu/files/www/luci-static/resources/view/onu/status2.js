@@ -6,7 +6,7 @@
 'require view/onu/common as common';
 
 /*
- * 状态总览 —— 多标签页（设备总览 / PON 链路 / WAN / 局域网 / 无线 / 语音 / USB）
+ * 状态总览 —— 多标签页（设备总览 / PON 链路 / WAN / 局域网 / 无线 / USB）
  *
  * 数据源：
  *   luci.onu.getStatusTab(tab) -> { ok, tab, sections=[{kind:'kv'|'table'|'note', ...}], pon? }
@@ -14,7 +14,6 @@
  *     - wan      : IPv4 / IPv6 连接信息（netifd 实时优先，回退原厂模型）
  *     - lan      : 以太网接口状态 + 动态 IP 分配（Hosts）
  *     - wifi     : 无线状态（本机无 Wi-Fi 模块时给出说明）
- *     - voice    : 语音服务概况 + 语音线路
  *     - usb      : USB 状态 + 设备列表
  *     - pon      : 返回 pon = onu_ponlib.collect_status(false)，
  *                  本页用与旧 status.js 相同的摘要卡片 / GEM-VLAN 渲染
@@ -40,7 +39,6 @@ var TABS = [
 	{ id: 'wan',      title: 'WAN 信息' },
 	{ id: 'lan',      title: '局域网' },
 	{ id: 'wifi',     title: '无线信息' },
-	{ id: 'voice',    title: '语音信息' },
 	{ id: 'usb',      title: 'USB 信息' }
 ];
 
