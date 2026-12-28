@@ -1,0 +1,45 @@
+diff --git a/package/onu-vendor-root/files/fhrom/fhshell/creat_shversion.sh b/package/onu-vendor-root/files/fhrom/fhshell/creat_shversion.sh
+--- a/package/onu-vendor-root/files/fhrom/fhshell/creat_shversion.sh
++++ b/package/onu-vendor-root/files/fhrom/fhshell/creat_shversion.sh
+@@ -191,8 +191,31 @@
+ FHROM_FHCONF_SYSINFO_IP=`uci -q -c /fhrom/fhconf get sysinfo_conf.IPInterfaceIPAddress.value`
+ FHROM_FHCONF_SYSINFO_MASK=`uci -q -c /fhrom/fhconf get sysinfo_conf.IPInterfaceSubnetMask.value`
+ 
+-BR0_IP="192.168.1.1"
+-BR0_MASK="255.255.255.0"
++# UCI network.lan is authoritative for br0 IPv4; vendor confs are fallback only
++UCI_LAN_IP=`uci -q get network.lan.ipaddr`
++UCI_LAN_MASK=`uci -q get network.lan.netmask`
++BR0_IP="${UCI_LAN_IP%/*}"
++BR0_MASK="$UCI_LAN_MASK"
++if [ -n "$BR0_IP" ] && [ -z "$BR0_MASK" ]; then
++	case "$UCI_LAN_IP" in
++	*/*) _lan_pref="${UCI_LAN_IP#*/}" ;;
++	*) _lan_pref=24 ;;
++	esac
++	_i=0
++	while [ "$_i" -lt 4 ]; do
++		if [ "$_lan_pref" -ge 8 ]; then
++			_oct=255
++			_lan_pref=$((_lan_pref - 8))
++		else
++			_oct=$(( (255 << (8 - _lan_pref)) & 255 ))
++			_lan_pref=0
++		fi
++		BR0_MASK="${BR0_MASK:+$BR0_MASK.}$_oct"
++		_i=$((_i + 1))
++	done
++fi
++
++if [ -z "$BR0_IP" ] || [ -z "$BR0_MASK" ]; then
+ if [ -f /fhdata/factorymodeflag ]; then
+ 	BR0_IP=$FHROM_FHCONF_SYSINFO_IP
+ 	BR0_MASK=$FHROM_FHCONF_SYSINFO_MASK
+@@ -215,6 +238,7 @@
+ 		fi
+ 	fi
+ fi
++fi
+ 
+ ##Éú³Ébr0ipµØÖ·
+ uci -c /var set fhsys_info.IPInterfaceIPAddress=key
