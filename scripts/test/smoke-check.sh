@@ -385,8 +385,11 @@ grepq etc/init.d/onu-chroot-boot 'onu.voice.enabled' && grepq etc/init.d/onu-chr
   && grepq etc/init.d/onu-chroot-boot 'process_check,ready' \
   && grepq usr/bin/onu-ctl 'voice_switch)' \
   && grepq usr/bin/onu-ctl 'process_check,ready' \
-  && ok "语音启动开关已接入 onu-chroot-boot/onu-ctl（onu.voice.enabled -> sip + process_check ready）" \
-  || bad "语音启动开关缺失（或未联动 process_check 看护）"
+  && grepq usr/bin/onu-ctl 'factory_voice_sync_line' \
+  && grepq usr/bin/onu-ctl 'voice_init.sh start voice' \
+  && grepq usr/bin/onu-ctl '040-\\176' \
+  && ok "语音启动开关 + 原厂 cfg_cmd 语音配置桥接已接入（sip + process_check ready / VoiceService）" \
+  || bad "语音启动开关或原厂配置桥接缺失"
 echo "=== smoke-check: pass=$pass fail=$fail warn=$warn ==="
 [ "$fail" -eq 0 ] || exit 1
 echo "SMOKE_OK"
