@@ -49,12 +49,21 @@ prepare:
 
 ## apply-patches: 24.10 底座已在 base 包内置设备级修整，保留 target 兼容调用
 apply-patches:
-	@echo "  base-rootfs patches: baked into 24.10 base artifact (no separate patch step)"
+	@for p in $(SDK)/patches/base-rootfs/*.patch; do \
+		[ -f "$$p" ] || continue; \
+		(cd "$(R)" && patch -p1 --batch --forward < "$$p" >/dev/null 2>&1) || \
+		(cd "$(R)" && patch -p1 --batch --reverse --dry-run < "$$p" >/dev/null 2>&1) || exit 1; \
+	done
 
 ## compile: 装配 rootfs staging（底座修整 + 原厂 vendorroot 同步 + 根软链 + 自研包 files 叠加）
 compile:
 	@echo "=== [compile] assemble staging rootfs -> $(R) ==="
-	@echo "  base-rootfs patches: baked into 24.10 base artifact"
+	@echo "  base-rootfs patches: apply device patches to staging"
+	@for p in $(SDK)/patches/base-rootfs/*.patch; do \
+		[ -f "$$p" ] || continue; \
+		(cd "$(R)" && patch -p1 --batch --forward < "$$p" >/dev/null 2>&1) || \
+		(cd "$(R)" && patch -p1 --batch --reverse --dry-run < "$$p" >/dev/null 2>&1) || exit 1; \
+	done
 ifeq ($(CONFIG_L2_SYNC),y)
 	@echo "  vendorroot: sync vendor/blobs/vendorroot -> $(R)/vendorroot"
 	@rm -rf "$(R)/vendorroot"
