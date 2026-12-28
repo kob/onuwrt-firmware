@@ -82,8 +82,9 @@
 #   voice_set <k=v>... | voice_apply [noif]
 #   voice_switch on|off|status
 #     (语音启动开关: 纯配置, 不做硬件/进程探测。on/off 写 uci onu.voice.enabled
-#      并同步 /fhrom/fhconf/process_start_list 的 sip,ready 位; 原厂 sysmgr 开机
-#      据此拉起 voice_init.sh start voice。运行态切换需 chain_restart 或重启生效。)
+#      并同步 /fhrom/fhconf/process_start_list 的 sip,ready 与
+#      process_check,ready 位; 原厂 sysmgr 开机据此拉起 voice_init.sh start voice
+#      及 process_check.sh(sip 掉线看护)。运行态切换需 chain_restart 或重启生效。)
 #     (语音 VoIP: 管理 /etc/config/voip —— MD 平台 sipclient 的原生配置, 真机取证确认
 #      /userfs/bin/sipclient 用 libuci 直接读写它(uci_load/uci_set/uci_save),
 #      节名 VoIPSysParam_Common / VoIPBasic_Entry%d / VoIPSysParam_Entry%d / VoIPCodecs_PVC%d_Entry%d。
@@ -4472,7 +4473,8 @@ voice_apply)
 voice_switch)
 	# 语音启动开关（纯配置，不做硬件/进程探测）：
 	#   on  -> uci onu.voice.enabled=1 + process_start_list sip,ready:[true]
-	#   off -> uci onu.voice.enabled=0 + process_start_list sip,ready:[false]
+	#                                    + process_check,ready:[true] (sip 看护)
+	#   off -> uci onu.voice.enabled=0 + 两个 ready 位恢复 false
 	# 原厂 sysmgr 只在启动时读清单，运行态切换需 chain_restart 或重启生效。
 	_vsw=${2:-status}
 	_vpl=/fhrom/fhconf/process_start_list
@@ -4482,7 +4484,8 @@ voice_switch)
 			uci -q set onu.voice.enabled=1
 			uci -q commit onu
 			[ -f "$_vpl" ] && sed -i 's/^sip,ready:[[]false[]]/sip,ready:[true]/' "$_vpl"
-			echo "语音启动开关: on (uci onu.voice.enabled=1, sip ready=true)"
+			[ -f "$_vpl" ] && sed -i 's/^process_check,ready:[[]false[]]/process_check,ready:[true]/' "$_vpl"
+			echo "语音启动开关: on (uci onu.voice.enabled=1, sip + process_check ready=true)"
 			echo "  生效: 重启原厂链 (onu-ctl chain_restart) 或重启设备"
 			;;
 		off|0|disable)
@@ -4490,11 +4493,12 @@ voice_switch)
 			uci -q set onu.voice.enabled=0
 			uci -q commit onu
 			[ -f "$_vpl" ] && sed -i 's/^sip,ready:[[]true[]]/sip,ready:[false]/' "$_vpl"
-			echo "语音启动开关: off (uci onu.voice.enabled=0, sip ready=false)"
+			[ -f "$_vpl" ] && sed -i 's/^process_check,ready:[[]true[]]/process_check,ready:[false]/' "$_vpl"
+			echo "语音启动开关: off (uci onu.voice.enabled=0, sip + process_check ready=false)"
 			;;
 		status|"")
 			echo "语音启动开关: $([ "$(uci -q get onu.voice.enabled 2>/dev/null)" = "1" ] && echo on || echo off) (uci onu.voice.enabled=$(uci -q get onu.voice.enabled 2>/dev/null))"
-			grep '^sip,ready:' "$_vpl" 2>/dev/null | sed 's/^/  /'
+			grep -E '^(sip|process_check),ready:' "$_vpl" 2>/dev/null | sed 's/^/  /'
 			;;
 		*) echo "用法: onu-ctl voice_switch on|off|status"; exit 1 ;;
 	esac
