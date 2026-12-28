@@ -1,0 +1,21 @@
+--- a/lib/upgrade/platform.sh
++++ b/lib/upgrade/platform.sh
+@@ -137,10 +137,14 @@
+ 
+ 	platform_check_image "$image" || return 1
+ 
+-	case "$CONF_TAR" in
+-		*"$UPGRADE_BACKUP"*) keep_config=1 ;;
+-		*) keep_config=0 ;;
+-	esac
++	# UPGRADE_BACKUP is non-empty only when sysupgrade carries a config
++	# backup (Web "Keep settings" / sysupgrade without -n); never wildcard
++	# around an empty variable (day-1 bug: -n always kept settings).
++	if [ -n "${UPGRADE_BACKUP:-}" ]; then
++		keep_config=1
++	else
++		keep_config=0
++	fi
+ 
+ 	if [ "$keep_config" -eq 0 ]; then
+ 		echo "firstboot: resetting configuration (formatting rootfs_data volume)"
