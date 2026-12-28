@@ -1200,20 +1200,28 @@ iptv_lan_subif_add() {
 # 幂等的关键 = 每次从 uci 重算"期望状态"再落地, 不做增量 —— 避免多节共用口时互相打架。
 iptv_bridge_sync() {
 	_bs_br=$(iptv_br_name)
-	_bs_lsect=$(iptv_sect_of_dev br-lan)
-	if [ -z "$_bs_lsect" ]; then
-		echo "iptv_bridge: 找不到 br-lan 的 device 节 —— 跳过（本机网络配置非标准形态）"
-		return 1
+	# [xg040] LAN 桥取自 UCI network.lan.device（本机为原厂 br0，无 br-lan/@device 节）；
+	# 未声明 device 节时仍按运行态 brif 计算基线/剥离，不再整体跳过。
+	_bs_lan_br=$(uci -q get network.lan.device 2>/dev/null)
+	[ -n "$_bs_lan_br" ] || _bs_lan_br=br-lan
+	if [ "$_bs_lan_br" = br-lan ] && [ -d /sys/class/net/br0 ] && ! iptv_sect_of_dev br-lan >/dev/null 2>&1; then
+		_bs_lan_br=br0
 	fi
+	_bs_lsect=$(iptv_sect_of_dev "$_bs_lan_br" 2>/dev/null)
+	[ -n "$_bs_lsect" ] || _bs_lsect=$(iptv_sect_of_dev br-lan 2>/dev/null)
 
 	# ① br-lan 基线口清单（首次快照后只读 —— 「剥离可逆」的前提）
 	_bs_base=$(iptv_norm "$(uci -q get onu.main.lan_base_ports 2>/dev/null)")
 	if [ -z "$_bs_base" ]; then
-		_bs_base=$(iptv_norm "$(uci -q get network.$_bs_lsect.ports 2>/dev/null)")
+		if [ -n "$_bs_lsect" ]; then
+			_bs_base=$(iptv_norm "$(uci -q get network.$_bs_lsect.ports 2>/dev/null)")
+		elif [ -d "/sys/class/net/$_bs_lan_br/brif" ]; then
+			_bs_base=$(iptv_norm "$(ls /sys/class/net/$_bs_lan_br/brif 2>/dev/null)")
+		fi
 		if [ -n "$_bs_base" ]; then
 			[ -n "$(uci -q get onu.main 2>/dev/null)" ] || uci -q set onu.main=iptv
 			uci -q set onu.main.lan_base_ports="$_bs_base"
-			echo "iptv_bridge: 记录 br-lan 基线口清单: $_bs_base"
+			echo "iptv_bridge: 记录 $_bs_lan_br 基线口清单: $_bs_base"
 		fi
 	fi
 
@@ -1289,11 +1297,13 @@ iptv_bridge_sync() {
 		[ "$_bs_keep" = "1" ] && _bs_new="$_bs_new $_bs_p"
 	done
 	_bs_new=$(iptv_norm "$_bs_new")
-	_bs_cur=$(iptv_norm "$(uci -q get network.$_bs_lsect.ports 2>/dev/null)")
-	if [ "$_bs_cur" != "$_bs_new" ]; then
-		uci -q delete network.$_bs_lsect.ports
-		for _bs_p in $_bs_new; do uci -q add_list network.$_bs_lsect.ports="$_bs_p"; done
-		echo "iptv_bridge: br-lan 口清单更新: [$_bs_cur] -> [$_bs_new]"
+	if [ -n "$_bs_lsect" ]; then
+		_bs_cur=$(iptv_norm "$(uci -q get network.$_bs_lsect.ports 2>/dev/null)")
+		if [ "$_bs_cur" != "$_bs_new" ]; then
+			uci -q delete network.$_bs_lsect.ports
+			for _bs_p in $_bs_new; do uci -q add_list network.$_bs_lsect.ports="$_bs_p"; done
+			echo "iptv_bridge: $_bs_lan_br 口清单更新: [$_bs_cur] -> [$_bs_new]"
+		fi
 	fi
 
 	# ④ 桥节 + VLAN 子接口节（声明式, 开机由 netifd 建）
@@ -1365,9 +1375,9 @@ iptv_bridge_sync() {
 			if [ "$_bs_x" = "$_bs_p" ]; then _bs_keep=0; break; fi
 		done
 		if [ "$_bs_keep" = "0" ]; then
-			iptv_br_detach br-lan "$_bs_p"
+			iptv_br_detach "$_bs_lan_br" "$_bs_p"
 		else
-			[ "$(iptv_br_master "$_bs_p")" = "br-lan" ] || ip link set "$_bs_p" master br-lan 2>/dev/null
+			[ "$(iptv_br_master "$_bs_p")" = "$_bs_lan_br" ] || ip link set "$_bs_p" master "$_bs_lan_br" 2>/dev/null
 		fi
 	done
 
@@ -1378,7 +1388,7 @@ iptv_bridge_sync() {
 		echo "iptv_bridge: 无桥接需求（无 enable=1 且 lan_bind!=none 且 lan_port!=none 的业务）"
 	fi
 	if [ -n "$_bs_strip" ]; then
-		echo "iptv_bridge: 已从 br-lan 剥离:$_bs_strip"
+		echo "iptv_bridge: 已从 $_bs_lan_br 剥离:$_bs_strip"
 		echo "  ⚠ 若管理 PC 正好在该口, 会立即失联 —— 换其它 LAN 口访问或跑 iptv_bridge 撤销"
 	fi
 	[ -n "$_bs_skip" ] && echo "iptv_bridge: 跳过:$_bs_skip"
