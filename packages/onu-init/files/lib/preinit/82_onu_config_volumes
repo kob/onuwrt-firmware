@@ -1,0 +1,55 @@
+# Runs after mount_root and config restore, before vendor services start.
+onu_mount_config_volumes() (
+    src=$(awk '$2=="/overlay" && $3=="ubifs" {print $1;exit}' /proc/mounts)
+    case "$src" in
+        ubi*:rootfs_data) ubi=${src%:rootfs_data} ;;
+        /dev/ubi*_*) vol=${src##*/}; ubi=${vol%_*} ;;
+        ubi*_*) ubi=${src%_*} ;;
+        *) exit 0 ;;
+    esac
+    conf=0; bak=0
+    for dir in /sys/class/ubi/"${ubi}"_*; do
+        [ -r "$dir/name" ] || continue
+        case "$(cat "$dir/name")" in fhconf) conf=1 ;; fhbak) bak=1 ;; esac
+    done
+    [ "$conf$bak" != 00 ] || exit 0
+    [ "$conf$bak" = 11 ] || exit 1
+    stage=/tmp/onu-config-volume
+    mkdir -p "$stage" || exit 1
+    trap 'umount "$stage" 2>/dev/null || :' EXIT
+    for name in fhconf fhbak; do
+        target=/vendorroot/$name
+        [ -d "$target" ] || exit 1
+        mount -t ubifs -o noatime "$ubi:$name" "$stage" || exit 1
+        seed=$target
+        if [ -f /overlay/.onu-reset-fh-volumes ]; then
+            seed=/rom/vendorroot/$name
+            [ -d "$seed" ] || exit 1
+            rm -rf "$stage"/* "$stage"/.[!.]* "$stage"/..?* || exit 1
+        fi
+        if [ ! -e "$stage/.onu-config-ready" ]; then
+            if [ -e "$stage/.onu-seeding" ] || [ -z "$(ls -A "$stage")" ]; then
+                touch "$stage/.onu-seeding" || exit 1
+                sync || exit 1
+                cp -a "$seed/." "$stage/" || exit 1
+                sync || exit 1
+                touch "$stage/.onu-config-ready" || exit 1
+                rm -f "$stage/.onu-seeding" || exit 1
+                sync || exit 1
+            fi
+        fi
+        umount "$stage" || exit 1
+        mount -t ubifs -o noatime "$ubi:$name" "$target" || exit 1
+    done
+    if [ -f /overlay/.onu-reset-fh-volumes ]; then
+        rm /overlay/.onu-reset-fh-volumes || exit 1
+        sync || exit 1
+    fi
+)
+onu_prepare_config_volumes() {
+    if ! onu_mount_config_volumes; then
+        touch /tmp/.onu-config-mount-failed
+        echo "ONU configuration volume setup failed; vendor startup suspended" >/dev/console
+    fi
+}
+[ "$INITRAMFS" = 1 ] || boot_hook_add preinit_main onu_prepare_config_volumes

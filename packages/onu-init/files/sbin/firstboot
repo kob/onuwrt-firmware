@@ -10,6 +10,31 @@ done
 OVL=${ONU_FIRSTBOOT_OVERLAY_DIR:-/overlay}
 [ -d "$OVL/upper" ] || { echo "ERROR: $OVL/upper not found" >&2; exit 1; }
 
+# The early mount hook consumes this durable request after the overlay reset.
+# Match sibling volumes on the UBI device backing the real overlay.
+if [ "$OVL" = /overlay ]; then
+    src=$(awk '$2=="/overlay" && $3=="ubifs" {print $1; exit}' /proc/mounts)
+    case "$src" in
+        ubi*:rootfs_data) ubi=${src%:rootfs_data} ;;
+        /dev/ubi*_*) vol=${src##*/}; ubi=${vol%_*} ;;
+        ubi*_*) ubi=${src%_*} ;;
+        *) ubi= ;;
+    esac
+    conf=0; bak=0
+    if [ -n "$ubi" ]; then
+        for dir in /sys/class/ubi/"${ubi}"_*; do
+            [ -r "$dir/name" ] || continue
+            case "$(cat "$dir/name")" in
+                fhconf) conf=1 ;;
+                fhbak) bak=1 ;;
+            esac
+        done
+        if [ "${conf:-0}${bak:-0}" = 11 ]; then
+            touch "$OVL/.onu-reset-fh-volumes" || exit 1
+        fi
+    fi
+fi
+
 logger -t firstboot "Factory reset: clearing $OVL/upper" 2>/dev/null || true
 rm -rf "$OVL"/upper/* "$OVL"/upper/.[!.]* "$OVL"/upper/..?*
 sync
