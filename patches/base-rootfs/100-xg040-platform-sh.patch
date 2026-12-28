@@ -1,6 +1,6 @@
 --- a/lib/upgrade/platform.sh
 +++ b/lib/upgrade/platform.sh
-@@ -1,165 +1,171 @@
+@@ -1,165 +1,183 @@
  # SPDX-License-Identifier: GPL-2.0-or-later
 +#
 +# XG-040G / 5855F sysupgrade platform support.
@@ -22,11 +22,10 @@
 +# rejected with an actionable message.
 +#
 +# Keep config   : mtd5 (UBI volume rootfs_data) untouched.
-+# No keep config(-n): format/wipe the rootfs_data UBI volume via
-+#                  `ubiupdatevol -t`; Linux 6.6 UBIFS auto-formats an empty
-+#                  UBI volume on next mount (create_default_filesystem),
-+#                  so the persistent overlay starts clean after reboot.
-+#                  /sbin/firstboot does the same for Web UI "Reset Defaults".
++# No keep config(-n): clear /overlay/upper contents (including hidden files),
++#                  matching /sbin/firstboot used by Web UI "Reset Defaults".
++#                  The upper dir itself is preserved (overlayfs references it),
++#                  as are /overlay/archive.tgz and /overlay/onu_fix.
  
 -RAMFS_COPY_BIN="/usr/sbin/blkid"
 +RAMFS_COPY_BIN="/usr/sbin/blkid /sbin/mtd /usr/sbin/ubiupdatevol /usr/sbin/ubiattach /bin/dd /usr/bin/hexdump"
@@ -78,20 +77,29 @@
 +	return 1
 +}
 +
-+# Wipe the rootfs_data UBI volume; UBIFS auto-formats it on next mount.
++# Clear /overlay/upper contents; same semantics as /sbin/firstboot.
 +_xg040_reset_config() {
-+	local node
++	local node ud mnt
 +	node=$(_xg040_rootfs_data_node) || {
 +		echo "firstboot: rootfs_data UBI volume not found" >&2
 +		return 1
 +	}
-+	umount /overlay 2>/dev/null || true
-+	/usr/sbin/ubiupdatevol "$node" -t || {
-+		echo "firstboot: ubiupdatevol -t $node failed" >&2
-+		return 1
-+	}
++	ud=${node#/dev/ubi}; ud=${ud%%_*}
++	mnt=/tmp/xg040-reset-ovl
++	if grep -q ' /overlay ' /proc/mounts 2>/dev/null; then
++		mnt=/overlay
++	else
++		mkdir -p "$mnt" || return 1
++		mount -t ubifs "ubi${ud}:rootfs_data" "$mnt" 2>/dev/null || {
++			echo "firstboot: cannot remount rootfs_data at $mnt" >&2
++			return 1
++		}
++	fi
++	[ -d "$mnt/upper" ] || mkdir -p "$mnt/upper" 2>/dev/null || return 1
++	rm -rf "$mnt"/upper/* "$mnt"/upper/.[!.]* "$mnt"/upper/..?* 2>/dev/null
 +	sync
-+	echo "firstboot: rootfs_data volume $node formatted"
++	[ "$mnt" = /overlay ] || umount "$mnt" 2>/dev/null
++	echo "firstboot: $mnt/upper cleared"
 +	return 0
 +}
  
@@ -158,13 +166,17 @@
 +
 +	platform_check_image "$image" || return 1
 +
-+	case "$CONF_TAR" in
-+		*"$UPGRADE_BACKUP"*) keep_config=1 ;;
-+		*) keep_config=0 ;;
-+	esac
++	# UPGRADE_BACKUP is set by rpcd only when sysupgrade carries a config
++	# backup (Web "Keep settings" / sysupgrade without -n); it is empty with
++	# -n. Never use a wildcard around an empty variable (it matches anything).
++	if [ -n "${UPGRADE_BACKUP:-}" ]; then
++		keep_config=1
++	else
++		keep_config=0
++	fi
 +
 +	if [ "$keep_config" -eq 0 ]; then
-+		echo "firstboot: resetting configuration (formatting rootfs_data volume)"
++		echo "firstboot: resetting configuration (clearing /overlay/upper)"
 +		_xg040_reset_config || return 1
  	fi
 +
