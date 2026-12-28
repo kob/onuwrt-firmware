@@ -5336,15 +5336,20 @@ ponmode_set)
 	_m="$2"
 	case "$_m" in
 		xgpon|xepon)
-			uci -q delete onu.cfg 2>/dev/null
-			uci set onu.cfg=pon
-			uci set onu.poncfg.mode=$_m
-			uci commit onu
+			if [ "$(uci -q get onu.cfg)" != pon ] || [ "$(uci -q get onu.poncfg.mode)" != "$_m" ]; then
+				uci -q delete onu.cfg 2>/dev/null
+				uci set onu.cfg=pon
+				uci set onu.poncfg.mode=$_m
+				uci commit onu
+			fi
 			if [ "$_m" = xgpon ]; then _pv=4; else _pv=2; fi
 			uci -c /var set deviceinfo.pon_mode.value=$_pv 2>/dev/null
 			uci -c /var commit deviceinfo 2>/dev/null
 			# [v49][原厂对齐] 真源写 /fhconf/poninfo —— 原厂 rcS_p1 / start_pon_process 读这里
-			if [ -d /fhconf ] && touch /fhconf/poninfo 2>/dev/null; then
+			if [ -d /fhconf ] && { [ -f /fhconf/poninfo ] || touch /fhconf/poninfo; } &&
+			    { [ "$(uci -q -c /fhconf get poninfo.pon_mode)" != key ] ||
+			      [ "$(uci -q -c /fhconf get poninfo.pon_mode.value)" != "$_pv" ] ||
+			      [ "$(uci -q -c /fhconf get poninfo.pon_mode.encryflag)" != 0 ]; }; then
 				uci -c /fhconf set poninfo.pon_mode=key 2>/dev/null
 				uci -c /fhconf set poninfo.pon_mode.value=$_pv 2>/dev/null
 				uci -c /fhconf set poninfo.pon_mode.encryflag=0 2>/dev/null

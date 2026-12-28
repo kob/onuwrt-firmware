@@ -1,0 +1,22 @@
+--- a/sbin/xg040-mount-root
++++ b/sbin/xg040-mount-root
+@@ -176,9 +176,18 @@
+ say "rootfs_data vidx=${RVIDX} node=/dev/ubi${ud}_${RVIDX} (${VMJ}:${VMN})"
+ 
+ # 2) mount ubifs at /overlay (by volume name; never format a mounted volume)
++# Accept UBIFS options supported by the vendor kernel. Keep noatime by default.
++opts=noatime
++for opt in ${2:-}; do
++    case "$opt" in
++        sync|noinline_data|compr=lzo|compr=zlib|compr=none) opts="$opts,$opt" ;;
++        *) say "ignoring unsupported UBIFS option: $opt" ;;
++    esac
++done
+ if grep -q ' /overlay ' /proc/mounts 2>/dev/null; then
+     say "/overlay already mounted, reuse"
+-elif ! mount -t ubifs ubi${ud}:rootfs_data /overlay 2>/dev/null; then
++elif ! mount -t ubifs -o "$opts" ubi${ud}:rootfs_data /overlay 2>/dev/null &&
++     ! mount -t ubifs -o noatime ubi${ud}:rootfs_data /overlay 2>/dev/null; then
+     fail_continue "mount rootfs_data (ubifs) failed"
+ fi
+ mkdir -p /overlay/upper /overlay/work 2>/dev/null
