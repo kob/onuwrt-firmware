@@ -104,9 +104,12 @@ jobs:
               cp "out/artifacts/onu-mainimg-40m-$m.bin" "out/release-assets/onu-mainimg-${BR}-40m-${m}.bin"
             fi
           done
-          cp out/artifacts/data-ubi-three-volumes.img "out/release-assets/data-ubi-three-volumes-$BR.img"
+          cp vendor/blobs/chainloader-xg040.bin "out/release-assets/chainloader-xg040.bin"
           cp out/artifacts/data-ubi-three-volumes.ubi "out/release-assets/data-ubi-three-volumes-$BR.ubi"
-          (cd out/release-assets && md5sum *.sqfs *.bin *.img *.ubi > MD5SUMS.txt && sha256sum *.sqfs *.bin *.img *.ubi > SHA256SUMS.txt)
+          # 187 MiB of mostly 0xFF padding zips to ~190 KiB: publish the zip, not the raw image.
+          python3 -c 'import sys,zipfile; br=sys.argv[1]; z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED,9); z.write(sys.argv[3], "data-ubi-three-volumes-%s.img" % br); z.close()' \
+            "$BR" "out/release-assets/data-ubi-three-volumes-$BR.img.zip" out/artifacts/data-ubi-three-volumes.img
+          (cd out/release-assets && md5sum *.sqfs *.bin *.ubi *.zip > MD5SUMS.txt && sha256sum *.sqfs *.bin *.ubi *.zip > SHA256SUMS.txt)
           {
             echo "## OnuWRT $BR 固件（与 24.10 / 25.12 明确区分）"
             echo ""
@@ -120,6 +123,9 @@ jobs:
             echo "- XGPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-40m-xgpon.bin\`"
             echo "- EPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-40m-xepon.bin\`"
             echo "- 纯 rootfs（squashfs）：\`rootfs-ponfix-${BR}-xgpon.sqfs\` / \`rootfs-ponfix-${BR}-xepon.sqfs\`"
+            echo "- 三卷 data 镜像（压缩，解压后刷 data 分区）：\`data-ubi-three-volumes-${BR}.img.zip\`"
+            echo "- 三卷 data 镜像（紧凑，ubiformat 恢复用）：\`data-ubi-three-volumes-${BR}.ubi\`"
+            echo "- Chainloader：\`chainloader-xg040.bin\`"
             echo ""
             echo "- Three-volume data image: flashing replaces all data volumes. Back up device configuration off-device first."
             echo "### MD5SUMS"
@@ -147,7 +153,8 @@ jobs:
           files: |
             out/release-assets/*.sqfs
             out/release-assets/*.bin
-            out/release-assets/*.img
+            out/release-assets/*.ubi
+            out/release-assets/*.zip
             out/release-assets/MD5SUMS.txt
             out/release-assets/SHA256SUMS.txt
           generate_release_notes: false
