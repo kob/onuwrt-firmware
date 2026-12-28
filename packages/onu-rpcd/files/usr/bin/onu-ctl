@@ -1886,9 +1886,9 @@ wan_dev_inst() { printf '%s\n' "$1" | sed -E 's/.*WANConnectionDevice\.([0-9]+)$
 # 设备级 GPON/EPON 链路配置节点 (优先 GPON, 不存在则 EPON)
 wan_link_base() {
 	_d=$(wan_dev_of "$1")
-	if [ -n "$(cfgget "${_d}.X_CT-COM_WANGponLinkConfig.Enable")" ]; then
-		printf '%s\n' "${_d}.X_CT-COM_WANGponLinkConfig"
-	elif [ -n "$(cfgget "${_d}.X_CT-COM_WANEponLinkConfig.Enable")" ]; then
+	# 按当前 PON 模式选择 LinkConfig 节点：EPON(fhoam) 用 WANEpon，GPON/XGPON(fhomci) 用 WANGpon。
+	# 旧实现优先探测 WANGpon.Enable，EPON 下两节点并存时会把 VLAN/桥写错节点。
+	if _pon_is_epon; then
 		printf '%s\n' "${_d}.X_CT-COM_WANEponLinkConfig"
 	else
 		printf '%s\n' "${_d}.X_CT-COM_WANGponLinkConfig"
