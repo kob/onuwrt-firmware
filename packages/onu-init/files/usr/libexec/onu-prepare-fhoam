@@ -1,0 +1,60 @@
+#!/bin/sh
+# 4a. [2026-11-28] fhoam 启动前把持久 LOID 灌进 OAM 驱动
+#   实测依据：fhoam 的 getLoidAndPasswd 走 libapi_oam_lib 的
+#   oam_lib_get_loidauth_loid0()，即读 OAM 驱动的 loid0，**不读 /var/loid_info**。
+#   reserve 种子的 register_config_ok 是全 0 占位，若 fhoam 起来时驱动里还是
+#   厂商默认(mtk1111)或空，OLT 侧 LOID 认证不过 -> 不下发业务 VLAN -> 没有 pon_*。
+#   真值源 = cfgmgr 持久层 legal_loid / legal_password。
+if [ -x /fhrom/bin/cfg_cmd ]; then
+    # [2026-12-27] cfgmgr_finish_flag 只表示 cfgmgr 进程起来了，**不代表持久配置已解密载入**。
+    #   冷启动实测：23:35:12 flag=1 -> 23:35:14 读到占位值 loid00000000 -> 灌进 OAM 驱动
+    #   -> fhoam AuthState:2(loid not exist)；约 1 分钟后同一节点才变成真值。
+    #   原判据 grep -q '[^0]' 挡不住占位值（含字母 l/o/i/d），故改用 loid_placeholder + 轮询。
+    loid_placeholder() {    # 返回 0 = 占位/无效值，不可用于认证
+        case "$1" in ""|UCI_NULL|loid00000000) return 0 ;; esac
+        echo "$1" | grep -q '[^0]' || return 0
+        case "$1" in loid*) echo "${1#loid}" | grep -q '[^0]' || return 0 ;; esac
+        return 1
+    }
+    _cl=""; _cp=""; _lw=0
+    while [ "$_lw" -lt 45 ]; do
+        _cl=$(/usr/bin/glibc-run /fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_loid" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+        loid_placeholder "$_cl" || break
+        _lw=$((_lw+1)); sleep 2
+    done
+    _cp=$(/usr/bin/glibc-run /fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_FH_PON_MANAGE.reginfo.legal_password" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+    [ "$_cp" = "UCI_NULL" ] && _cp=""
+    if loid_placeholder "$_cl"; then
+        logger -t onu-pon-chain "持久 LOID 未就绪或未配置(读到 '$_cl', 等待 ${_lw}x2s), 跳过预置, 不污染 OAM 驱动"
+    else
+        # [2026-12-27] fhoam 组认证帧读的是 UserName 而非驱动 loid0; 冷启动必须同步清占位值
+        _un=$(/usr/bin/glibc-run /fhrom/bin/cfg_cmd get "InternetGatewayDevice.X_CT-COM_UserInfo.UserName" 2>/dev/null | sed -n 's/^get success!value=//p' | tr -d '\r\n')
+        if [ "$_un" != "$_cl" ]; then
+            /usr/bin/glibc-run /fhrom/bin/cfg_cmd set "InternetGatewayDevice.X_CT-COM_UserInfo.UserName" "$_cl" >/dev/null 2>&1
+            logger -t onu-pon-chain "同步认证源 UserName: $_un -> $_cl"
+        fi
+        [ -n "$_cp" ] && /usr/bin/glibc-run /fhrom/bin/cfg_cmd set "InternetGatewayDevice.X_CT-COM_UserInfo.Password" "$_cp" >/dev/null 2>&1
+        [ -n "$_cp" ] && /usr/bin/glibc-run /fhrom/bin/cfg_cmd set "InternetGatewayDevice.X_CT-COM_UserInfo.UserId" "$_cp" >/dev/null 2>&1
+        _i=0
+        while [ ! -x /userfs/bin/oamcfgCmd ] && [ $_i -lt 30 ]; do sleep 1; _i=$((_i+1)); done
+        if [ -x /userfs/bin/oamcfgCmd ]; then
+            _cur=$(/usr/bin/glibc-run /userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
+            if [ "$_cur" != "$_cl" ]; then
+                /usr/bin/glibc-run /userfs/bin/oamcfgCmd set loid0 "$_cl" >/dev/null 2>&1
+                [ -n "$_cp" ] && echo "$_cp" | grep -q '[^0]' && /usr/bin/glibc-run /userfs/bin/oamcfgCmd set loidPasswd0 "$_cp" >/dev/null 2>&1
+                _now=$(/usr/bin/glibc-run /userfs/bin/oamcfgCmd get loid0 2>/dev/null | sed 's/^loid0://')
+                logger -t onu-pon-chain "LOID 预置 OAM 驱动: $_cur -> $_now (期望 $_cl)"
+            fi
+        fi
+        # 兼容原厂遗留读源（本版 fhoam 不读，保留无害）
+        _rc=$(sed -n "s/.*option value '\([^']*\)'.*/\1/p" /fhconf/register_config_ok 2>/dev/null | head -1)
+        if [ "$_rc" != "$_cl" ]; then
+            printf "config register 'logic_id'\n\toption value '%s'\n" "$_cl" > /fhconf/register_config_ok 2>/dev/null
+        fi
+        sync
+    fi
+fi
+
+
+# 4. 原版 start_pon_process.sh 的这一步：注册成功后才有该文件
+[ -f /fhconf/register_config_ok ] && cp /fhconf/register_config_ok /var/loid_info
