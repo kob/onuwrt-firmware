@@ -380,7 +380,7 @@ grepq usr/bin/onu-ctl 'gpon_pwd_set()' && grepq usr/bin/onu-ctl 'GPONPassWord' \
   && grepq usr/bin/onu-ctl 'PLOAM 密码(GPONPassWord)' \
   && ok "onu-ctl 已补齐 GPONPassWord(PLOAM 密码) 同步与显示" \
   || bad "onu-ctl 缺少 GPONPassWord 同步逻辑"
-# 语音启动开关门禁（纯配置, 不做硬件/进程探测）：boot 按 uci onu.voice.enabled 同步 process_start_list sip,ready
+# 语音启动开关门禁（纯配置, 不做硬件/进程探测）：boot 按 uci onu.voice.enabled 同步 sip + process_check ready
 grepq etc/init.d/onu-chroot-boot 'onu.voice.enabled' && grepq etc/init.d/onu-chroot-boot 'sip,ready' \
   && grepq etc/init.d/onu-chroot-boot 'process_check,ready' \
   && grepq usr/bin/onu-ctl 'voice_switch)' \
