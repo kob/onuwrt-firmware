@@ -31,7 +31,7 @@ cfg_get() { uci -q get "onumcast.main.$1" 2>/dev/null; }
 
 # serialized vendor data model read: prints value or empty
 cfgget() {
-	env $LDENV "$CFG_CMD" get "$1" 2>/dev/null | sed -n 's/^get success!value=//p' | tail -n 1
+	/usr/bin/glibc-run "$CFG_CMD" get "$1" 2>/dev/null | sed -n 's/^get success!value=//p' | tail -n 1
 }
 
 # 原厂数据模型 SnoopingEnable 为真源; 模型缺失/空值时回退 UCI onumcast.main.snooping
@@ -177,8 +177,8 @@ EOF
 	o2=$(ubus call igmpvlanMgr set_wan_igmp_vlan_or_port_config "$j2" 2>&1); rc2=$?
 
 	# hardware snooping / filter mode
-	env $LDENV "$IGMP_CMD" set_snooping "$snoop" >/dev/null 2>&1; rcs=$?
-	env $LDENV "$IGMP_CMD" set_mode "$fmode" >/dev/null 2>&1; rcm=$?
+	/usr/bin/glibc-run "$IGMP_CMD" set_snooping "$snoop" >/dev/null 2>&1; rcs=$?
+	/usr/bin/glibc-run "$IGMP_CMD" set_mode "$fmode" >/dev/null 2>&1; rcm=$?
 
 	# bridge snooping must mirror hardware mode
 	BR=$(bridge_name 2>/dev/null || true)
@@ -207,7 +207,7 @@ verify_state() {
 	[ -n "$(pidof onu_igmpv3 2>/dev/null)" ] || return 1
 	ubus_ready || return 1
 	snoop=$(desired_snoop)
-	got=$(env $LDENV "$IGMP_CMD" get_snooping 2>/dev/null | sed -n 's/.*= *\([01]\).*/\1/p' | tail -n 1)
+	got=$(/usr/bin/glibc-run "$IGMP_CMD" get_snooping 2>/dev/null | sed -n 's/.*= *\([01]\).*/\1/p' | tail -n 1)
 	[ "$got" = "$snoop" ] || return 1
 	sel=$(find_wan) || return 1
 	IFS='|' read -r d typ url svc ct m_lan m_vlan up <<EOF
@@ -250,7 +250,7 @@ cmd_status() {
 	pid=$(pidof onu_igmpv3 2>/dev/null | awk '{print $1}')
 	igmp=$(proc_start)
 	BR=$(bridge_name 2>/dev/null || true)
-	got=$(env $LDENV "$IGMP_CMD" get_snooping 2>/dev/null | tail -n 1)
+	got=$(/usr/bin/glibc-run "$IGMP_CMD" get_snooping 2>/dev/null | tail -n 1)
 	echo "enabled: yes (service state: $( [ -n "$(ubus -S list 2>/dev/null)" ] && echo up || echo unknown ) )"
 	echo "config: mcast_vlan=$(cfg_get mcast_vlan) snooping=$snoop filter_mode=$fp lan_iface=$(cfg_get lan_iface) no_stb=$(cfg_get no_stb) stbmac=$(cfg_get stbmac) wan_selector=$(cfg_get wan_selector)"
 	echo "proc: onu_igmpv3 pid=${pid:-down} sig=${igmp:-none}"
@@ -282,8 +282,8 @@ cmd_diag() {
 	head -n 8 /proc/tc3162/mtk_mc_fwd_entry 2>/dev/null || echo "(unavailable)"
 	echo
 	echo "=== hw snooping/mode ==="
-	env $LDENV "$IGMP_CMD" get_snooping 2>/dev/null
-	env $LDENV "$IGMP_CMD" get_mode 2>/dev/null
+	/usr/bin/glibc-run "$IGMP_CMD" get_snooping 2>/dev/null
+	/usr/bin/glibc-run "$IGMP_CMD" get_mode 2>/dev/null
 	echo
 	echo "=== bridge ==="
 	BR=$(bridge_name 2>/dev/null || true)
@@ -308,14 +308,24 @@ cmd_daemon() {
 	trap 'log "daemon stop"; exit 0' TERM INT
 	log "daemon start"
 	apply_once 45 || true
+	_fails=0
 	while :; do
 		sleep 20
 		[ -f "$CFG_FILE" ] || continue
 		if ! verify_state; then
-			log "daemon: drift detected, re-applying"
+			log "daemon: drift detected, re-applying (fails=$_fails)"
 			acquire_lock
-			apply_once 20 || true
+			apply_once 20 || _fails=$((_fails + 1))
 			release_lock
+		else
+			_fails=0
+			continue
+		fi
+		# 模型/上游不可用时不每 20s 刷屏；失败次数越多退避越久（上限 300s）
+		if [ "$_fails" -gt 0 ]; then
+			_s=$((20 + _fails * 40))
+			[ "$_s" -le 300 ] || _s=300
+			sleep "$_s"
 		fi
 	done
 }
