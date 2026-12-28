@@ -5,11 +5,46 @@
 #    Populate network.lan.ports from the running br0 bridge at boot.
 # 2) /tmp/dhcp.leases lives in tmpfs; keep a copy on overlay so DHCP lease
 #    display survives a reboot.
+# 3) base /etc/os-release still says ImmortalWrt; sync it with /etc/openwrt_release
+#    so LuCI status/overview shows OnuWRT model/version instead of the base image.
 
 START=55
 STOP=55
 
+sync_os_release() {
+	[ -f /etc/openwrt_release ] || return 0
+	local dist rel desc target arch
+	dist=$(sed -n "s/^DISTRIB_ID='\([^']*\)'.*/\1/p" /etc/openwrt_release)
+	rel=$(sed -n "s/^DISTRIB_RELEASE='\([^']*\)'.*/\1/p" /etc/openwrt_release)
+	desc=$(sed -n "s/^DISTRIB_DESCRIPTION='\([^']*\)'.*/\1/p" /etc/openwrt_release)
+	target=$(sed -n "s/^DISTRIB_TARGET='\([^']*\)'.*/\1/p" /etc/openwrt_release)
+	arch=$(sed -n "s/^DISTRIB_ARCH='\([^']*\)'.*/\1/p" /etc/openwrt_release)
+	[ -n "$dist" ] || return 0
+	[ -n "$desc" ] || desc="$dist $rel"
+	grep -q "PRETTY_NAME=\"$desc\"" /etc/os-release 2>/dev/null && \
+		grep -q "OPENWRT_ARCH=\"$arch\"" /etc/os-release 2>/dev/null && return 0
+	cat > /etc/os-release <<EOF
+NAME="$dist"
+VERSION="$rel"
+ID="onuwrt"
+ID_LIKE="lede openwrt"
+PRETTY_NAME="$desc"
+VERSION_ID="$rel"
+HOME_URL="https://github.com/kob/onuwrt-firmware"
+OPENWRT_BOARD="$target"
+OPENWRT_ARCH="$arch"
+OPENWRT_TAINTS="no-all"
+OPENWRT_DEVICE_MANUFACTURER="OnuWRT"
+OPENWRT_DEVICE_PRODUCT="XG040G"
+OPENWRT_DEVICE_REVISION="v0"
+OPENWRT_RELEASE="$desc"
+EOF
+	logger -t onu-board-ports "os-release synced to $desc ($arch)"
+}
+
 start() {
+	sync_os_release
+
 	# ensure stateful DHCPv6 on LAN (RA-only leaves Active DHCPv6 Leases empty)
 	if [ -z "$(uci -q get dhcp.lan.dhcpv6)" ]; then
 		uci -q set dhcp.lan.dhcpv6='server'
