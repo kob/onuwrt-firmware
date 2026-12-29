@@ -82,13 +82,26 @@ APK_WORLD_FRAG="$FW/kmods/apk/world.fragment"
 if [ -f "$R/lib/apk/db/installed" ] && [ -f "$APK_FRAG" ]; then
     APK_DB="$R/lib/apk/db/installed"
     APK_WORLD="$R/etc/apk/world"
-    if grep -q '^P:kmod-inet-diag$' "$APK_DB"; then
-        echo "=== apk 安装记录已存在，跳过注入 ==="
-    else
+    # 逐包补齐：底座可能已登记部分 kmod-*（如 kmod-inet-diag），不能再按单包标记整体跳过，
+    # 否则其余外置 ko 不会写入 apk 数据库。只追加缺失的 stanza，保持幂等。
+    missing=$(python3 - "$APK_DB" "$APK_FRAG" <<'PYEOF'
+import sys
+db, frag = open(sys.argv[1]).read(), open(sys.argv[2]).read()
+present = {l[2:] for l in db.splitlines() if l.startswith('P:')}
+out = []
+for stanza in frag.split('\n\n'):
+    pkg = next((l[2:] for l in stanza.splitlines() if l.startswith('P:')), None)
+    if pkg and pkg not in present and stanza.strip():
+        out.append(stanza.strip())
+print('\n\n'.join(out))
+PYEOF
+)
+    if [ -n "$missing" ]; then
         [ -s "$APK_DB" ] && [ "$(tail -c 1 "$APK_DB" | od -An -tx1 | tr -d ' \n')" != "0a" ] && printf '\n' >> "$APK_DB"
-        printf '\n' >> "$APK_DB"
-        cat "$APK_FRAG" >> "$APK_DB"
-        echo "=== apk 安装记录已补齐：kmods/apk/installed.fragment -> lib/apk/db/installed ==="
+        printf '\n%s\n' "$missing" >> "$APK_DB"
+        echo "=== apk 安装记录已补齐缺失 kmod stanza: $(printf '%s\n' "$missing" | grep -c '^P:') ==="
+    else
+        echo "=== apk 安装记录已完整，跳过注入 ==="
     fi
     if [ -f "$APK_WORLD" ] && [ -f "$APK_WORLD_FRAG" ]; then
         while IFS= read -r _kp; do
