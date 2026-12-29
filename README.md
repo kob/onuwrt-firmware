@@ -22,13 +22,13 @@
 - `base-rootfs-<BASE_VERSION>.tar.gz`
 - `BASE-MANIFEST.txt`（内含 `BASE_ROOTFS_SHA256`）
 
-> 注意：该工作流末尾有一步 **Trigger firmware rebuild on new base release**，固定向上游 `kob/onuwrt-firmware` 发 dispatch 并依赖 `secrets.BASE_REPO_TOKEN`。在自己的 Fork 里可删掉该步，无需配置令牌也不影响底座产出。
+> 提示：该工作流末尾 **Trigger firmware rebuild on new base release** 会向 `<当前 owner>/onuwrt-firmware`（可用 repo variable `FIRMWARE_REPO` 覆盖）发 dispatch，令牌取 `secrets.FIRMWARE_REPO_TOKEN`（兼容旧名 `BASE_REPO_TOKEN`，需 `Actions: write` 权限）。在自己的 Fork 里无需删除该步骤：未配置令牌时会自动跳过，不影响底座 Release。
 
 ### 3. 再在自己 Fork 的 kbuild 仓跑出内核模块
 
 打开自己 Fork 的 `onuwrt-kbuild`：**Actions → Build kbuild 6.6.23 → Run workflow**（或推送 `xg040gmd&tf` 分支）。成功后发布 Release `kbuild-6.6.23-<运行号>`，包含 `nf_tproxy_shim.ko` 和 `KBUILD-MANIFEST.txt`（内含 `MODULE_SHA256_nf_tproxy_shim.ko`）。
 
-> 同样，工作流末尾固定向上游 `kob/onuwrt-firmware` 发 dispatch 并使用 `secrets.BASE_REPO_TOKEN`；在自己 Fork 里请删掉该步，否则缺少令牌会导致该步失败。
+> 同样，工作流末尾向 `<当前 owner>/onuwrt-firmware` 发 dispatch 并使用 `secrets.FIRMWARE_REPO_TOKEN`（兼容 `BASE_REPO_TOKEN`）；未配置令牌时自动跳过，不会使工作流失败。
 
 ### 4. 把固件仓的依赖指向自己的两个 Fork
 
