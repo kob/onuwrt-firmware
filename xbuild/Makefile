@@ -131,7 +131,7 @@ mainimg:
 	@echo "=== [mainimg] kernel blob (vendor/blobs) + rootfs sqfs per PON mode ==="
 	@for m in $(if $(filter both,$(VARIANT)),xgpon xepon,$(VARIANT)); do bash $(SIM)/build-image.sh $$m; done
 	@echo "=== mainimg ready ==="
-	@ls -lh "$(ART)"/onu-mainimg-40m-*.bin
+	@ls -lh "$(ART)"/onu-mainimg-74m5-*.bin
 
 ## flash: 仅上传 sqfs 到真机 /tmp，不做刷写（安全）
 flash:

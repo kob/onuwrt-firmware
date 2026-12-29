@@ -16,7 +16,7 @@
 +#   mtd6 mainimg     0x001c0000..0x02fbffff  (46 MiB, RW)
 +#
 +# mtd6 physically aliases mtd3+mtd4 (kernel 6 MiB + rootfs 40 MiB slot).
-+# Therefore sysupgrade ONLY accepts a full "mainimg" (0x2e00000 bytes:
++# Therefore sysupgrade ONLY accepts a full "mainimg" (0x5080000 bytes:
 +# HDR2 + FIT @0x2100 + squashfs rootfs @0x600000 + padding) and writes it
 +# as a whole to mtd6. Partial kernel/rootfs images cannot be flashed and are
 +# rejected with an actionable message.
@@ -34,9 +34,9 @@
 +# "mtd6" fails with "Could not open mtd device" while "/dev/mtd6" works.
 +# The partition label is "mainimg"; the absolute char-device path is safest.
 +XG040_MAINIMG_MTD="/dev/mtd6"
-+XG040_MAINIMG_LEN=$((0x2e00000))
++XG040_MAINIMG_LEN=$((0x5080000))
 +XG040_KERNEL_LEN=$((0x600000))
-+XG040_ROOTFS_MAX=$((0x2800000))
++XG040_ROOTFS_MAX=$((0x4a80000))
 +XG040_FIT_OFF=$((0x2100))
 +# FIT magic 0xd00dfeed stored big-endian -> little-endian hexdump word "edfe0dd0"
 +XG040_FIT_MAGIC="edfe0dd0"
@@ -116,8 +116,8 @@
 -	export_bootdevice && export_partdevice diskdev 0 || {
 -		v "platform_check_image: Unable to determine upgrade device"
 +	size=$(wc -c < "$image" | tr -d ' \n')
-+	[ "$size" = "$XG040_MAINIMG_LEN" ] || {
-+		echo "Invalid XG040 image size: $size (expected $XG040_MAINIMG_LEN = 0x2e00000)."
++	[ "$(cat /sys/class/mtd/mtd6/name)" = mainimg ] && [ "$(cat /sys/class/mtd/mtd6/size)" = "$XG040_MAINIMG_LEN" ] && [ "$(cat /sys/class/mtd/mtd5/offset)" = 86638592 ] && [ "$size" = "$XG040_MAINIMG_LEN" ] || {
++		echo "Invalid XG040 image size: $size (expected $XG040_MAINIMG_LEN = 0x5080000)."
 +		echo "Only a full mainimg (kernel + rootfs for mtd6) can be flashed; mtd3/mtd4 are read-only."
  		return 1
  	}
