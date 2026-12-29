@@ -863,7 +863,7 @@ local function collect_status(include_details)
 	--   改的是 flash，**cmdline onu_type 要重启才变**。切完不重启时本页仍按旧模式渲染，
 	--   用户看到的就是"切了 XEPON 还是 XGPON 那一套（含 O5）"，误以为切换无效或页面造假。
 	--   这里把两者摊开：不一致 ⇒ level=warn + 明写"重启后生效"。
-	local pon_target = sh("cat /configs/pon_mode_target 2>/dev/null | tr -d ' \\t\\r\\n'")
+	local pon_target = sh("uci -q get onu.poncfg.mode || uci -q get onu.cfg.mode")
 	if pon_target ~= "xgpon" and pon_target ~= "xepon" then pon_target = "" end
 	local pon_mode_pending = (pon_target ~= "" and pon_target ~= (is_epon and "xepon" or "xgpon"))
 	local epon_llid_out, epon_auth_out, epon_status_file, epon_oam_log = "", "", "", ""

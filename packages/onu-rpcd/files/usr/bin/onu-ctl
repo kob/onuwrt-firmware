@@ -5320,10 +5320,10 @@ ponmode_get)
 	echo "  pon_phy working_mode: ${_wm:-N/A}   [判据: dmesg]"
 	_ot=$(cat /proc/cmdline 2>/dev/null | tr ' ' '\n' | grep '^onu_type=' | cut -d= -f2 | tr -d '\r\n\t ')
 	echo "  cmdline onu_type:    ${_ot:-N/A}"
-	_t=$(cat /configs/pon_mode_target 2>/dev/null | tr -d " \t\r\n")
+	_t=$(uci -q get onu.poncfg.mode || uci -q get onu.cfg.mode)
 	case "$_t" in xgpon|xepon) ;; *) _t=auto ;; esac
-	echo "  锁定目标:            $_t   [/configs/pon_mode_target]"
-	echo "  注: 模式切换写 /fhconf/poninfo + 锁定文件, 重启后由厂商链(cfgmgr/fhoam)按新模式生效"
+	echo "  锁定目标:            $_t   [UCI]"
+	echo "  注: 模式切换写 /fhconf/poninfo + UCI, 重启后由厂商链(cfgmgr/fhoam)按新模式生效"
 
 	;;
 
@@ -5335,13 +5335,18 @@ ponmode_set)
 	#   auto  -> 交回 onu-pon-mode 按线路(cmdline onu_type / factory)判定
 	_m="$2"
 	case "$_m" in
+		""|auto) _m=auto ;;
+		xgpon|xepon) ;;
+		*) echo "invalid mode: $_m"; exit 1 ;;
+	esac
+	if [ "$(uci -q get onu.poncfg.mode)" != "$_m" ]; then
+		if ! uci -q get onu.poncfg >/dev/null; then
+			uci set onu.poncfg=cfg || exit 1
+		fi
+		uci set "onu.poncfg.mode=$_m" && uci commit onu || exit 1
+	fi
+	case "$_m" in
 		xgpon|xepon)
-			if [ "$(uci -q get onu.cfg)" != pon ] || [ "$(uci -q get onu.poncfg.mode)" != "$_m" ]; then
-				uci -q delete onu.cfg 2>/dev/null
-				uci set onu.cfg=pon
-				uci set onu.poncfg.mode=$_m
-				uci commit onu
-			fi
 			if [ "$_m" = xgpon ]; then _pv=4; else _pv=2; fi
 			uci -c /var set deviceinfo.pon_mode.value=$_pv 2>/dev/null
 			uci -c /var commit deviceinfo 2>/dev/null
@@ -5369,10 +5374,6 @@ ponmode_set)
 			echo "当前运行态已同步; 重启后原厂链按 poninfo + onumode 生效"
 			;;
 		auto|"")
-			uci -q delete onu.cfg 2>/dev/null
-			uci set onu.cfg=pon
-			uci set onu.poncfg.mode=auto
-			uci commit onu
 			# [v49][原厂对齐] auto = 删 poninfo，交原厂从 factory_conf.pon_mode 重派生
 			rm -f /fhconf/poninfo 2>/dev/null
 			echo "PON mode = auto (删除 /fhconf/poninfo，重启后原厂按 factory 判定)"

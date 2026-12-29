@@ -3,7 +3,6 @@
 'require rpc';
 'require ui';
 'require view/onu/common as common';
-
 // 注意: 不要加 expect:{conns:[]} — rpc.js 会把 {conns:[...]} 剥成裸数组,
 // 导致 render 里 data.conns 变成 undefined -> "未读取到 WAN 连接"
 var callConns = rpc.declare({ object: 'luci.onu', method: 'getWanConns' });
@@ -11,18 +10,14 @@ var callSet = rpc.declare({ object: 'luci.onu', method: 'setWanConn', params: [ 
 var callAdd = rpc.declare({ object: 'luci.onu', method: 'addWanConn', params: [ 'kind', 'fields' ] });
 var callDel = rpc.declare({ object: 'luci.onu', method: 'delWanConn', params: [ 'conn' ] });
 var callRedial = rpc.declare({ object: 'luci.onu', method: 'wanRedial' });
-
 // 断开/连接拨号: 只停/起原厂 pppoe-start+pppd 会话 (模型 Enable 与 veip VLAN 接口保留)
 var callEnable = rpc.declare({ object: 'luci.onu', method: 'setWanConn', params: [ 'conn', 'key', 'value' ] });
 var callDialStop = rpc.declare({ object: 'luci.onu', method: 'dialStop', params: [ 'conn' ] });
 var callDialStart = rpc.declare({ object: 'luci.onu', method: 'dialStart', params: [ 'conn' ] });
-
 var ETHS = [ [ 'dev.eth.1', 'LAN1 (eth0)' ], [ 'dev.eth.2', 'LAN2 (eth1)' ],
 	[ 'dev.eth.3', 'LAN3 (eth2)' ], [ 'dev.eth.4', 'LAN4 (eth3)' ] ];
-
 var F = function(k, l, t, o) { return { k: k, l: l, t: t || 'text', o: o }; };
 var YN = [ [ '1', '启用' ], [ '0', '关闭' ] ];
-
 var GROUPS = [
 	{ title: '基础参数', items: [
 		F('Name', '连接名称', 'text'),
@@ -110,22 +105,18 @@ var GROUPS = [
 		F('X_CT-COM_IPForwardList', 'IP 转发例外', 'text')
 	] }
 ];
-
 function valOf(conn, k) {
 	if (k === 'mtu') return conn.mtu || '';
 	if (k.indexOf('LINK.') === 0) return (conn.link || {})[k.substring(5)] || '';
 	var v = (conn.fields || {})[k];
 	return (v === undefined || v === null) ? '' : String(v);
 }
-
 function badge(text, ok) {
 	return E('span', { 'class': 'onu-badge ' + (ok ? 'onu-ok' : 'onu-warn') }, [ text || '' ]);
 }
-
 function row(item, conn) {
 	var cur = valOf(conn, item.k);
 	var input;
-
 	if (item.t === 'sel') {
 		var opts = item.o.map(function(o) {
 			return E('option', { value: o[0], selected: (String(cur) === String(o[0])) ? '' : null }, [ o[1] ]);
@@ -154,13 +145,11 @@ function row(item, conn) {
 		input = E('input', { 'class': 'cbi-input-text', type: item.t === 'pass' ? 'password' : 'text',
 			value: cur, 'data-key': item.k, 'data-orig': cur, style: 'width:100%' });
 	}
-
 	return E('div', { 'class': 'onu-field' }, [
 		E('div', { 'class': 'onu-fk' }, [ item.l ]),
 		E('div', { 'class': 'onu-fv' }, [ input ])
 	]);
 }
-
 function collect(node) {
 	var out = [];
 	[].slice.call(node.querySelectorAll('[data-key]')).forEach(function(el) {
@@ -177,7 +166,6 @@ function collect(node) {
 	});
 	return out;
 }
-
 function connCard(conn, idx) {
 	var body = [];
 	var head = E('div', { 'class': 'onu-note' }, [
@@ -191,7 +179,6 @@ function connCard(conn, idx) {
 		conn.vlan ? ' · VLAN ' + conn.vlan + (conn.pbit ? '/' + conn.pbit : '') : '',
 		conn.service ? ' · 业务 ' + conn.service : ''
 	]);
-
 	GROUPS.forEach(function(g) {
 		body.push(E('h4', { style: 'margin:14px 0 6px' }, [ g.title ]));
 		body.push(E('div', { 'class': 'onu-fields' }, g.items.filter(function(it) {
@@ -199,7 +186,6 @@ function connCard(conn, idx) {
 			return !(conn.kind === 'PPP' && it.k === 'DefaultGateway');
 		}).map(function(it) { return row(it, conn); })));
 	});
-
 	var card = E('div', { 'class': 'onu-card', 'data-conn': conn.uri }, [
 		E('h3', {}, [ 'WAN 连接 #' + (idx + 1) ]),
 		head,
@@ -266,20 +252,12 @@ function connCard(conn, idx) {
 	]);
 	return card;
 }
-
 function newCard() {
-	var kind = E('select', { 'class': 'cbi-input-select' }, [
-		E('option', { value: 'ppp' }, [ 'PPPoE 拨号' ]),
-		E('option', { value: 'ip' }, [ 'IPoE / 桥接' ])
-	]);
-	var connType = E('select', { 'class': 'cbi-input-select' }, [
-		E('option', { value: 'PPPoE_Routed' }, [ 'PPPoE_Routed (路由拨号)' ]),
-		E('option', { value: 'PPPoE_Bridged' }, [ 'PPPoE_Bridged (桥接拨号)' ]),
-		E('option', { value: 'IP_Routed' }, [ 'IP_Routed (IPoE 路由)' ]),
-		E('option', { value: 'IP_Bridged' }, [ 'IP_Bridged (IPoE 桥接)' ]),
-		E('option', { value: 'IP_Mix' }, [ 'IP_Mix (IPoE 混合)' ])
-	]);
-	var svc = E('select', { 'class': 'cbi-input-select' }, [
+	var access = E('select', { 'class': 'cbi-input-select' }, [
+        ['DHCP', 'DHCP 上网'], ['Static', '静态 IP'], ['PPPoE_Routed', 'PPPoE 拨号'],
+        ['IP_Bridged', 'IPoE 桥接'], ['PPPoE_Bridged', 'PPPoE 桥接'], ['IP_Mix', 'IPoE 混合']
+    ].map(function(pair) { return E('option', { value: pair[0] }, [pair[1]]); }));
+    var svc = E('select', { 'class': 'cbi-input-select' }, [
 		E('option', { value: 'INTERNET' }, [ '上网 INTERNET' ]),
 		E('option', { value: 'OTHER' }, [ '其它 OTHER (IPTV/桥接)' ]),
 		E('option', { value: 'TR069' }, [ '管理 TR069' ]),
@@ -323,13 +301,11 @@ function newCard() {
 			E('input', { type: 'checkbox', value: p[0] }), ' ' + p[1] ]);
 	});
 	var lanWrap = E('div', {}, lanBoxes);
-
-	return E('div', { 'class': 'onu-card' }, [
+	var card = E('div', { 'class': 'onu-card' }, [
 		E('h3', {}, [ '新建 WAN 连接' ]),
 		E('div', { 'class': 'onu-note' }, [ '按原厂语义在 L3 模型里新增一条连接（含独立 WANConnectionDevice）；VLAN/业务/封装可自由选择，建好后可在下方继续精细编辑。' ]),
 		E('div', { 'class': 'onu-fields' }, [
-			E('div', { 'class': 'onu-field' }, [ E('div', { 'class': 'onu-fk' }, [ '连接类型' ]), E('div', { 'class': 'onu-fv' }, [ kind ]) ]),
-			E('div', { 'class': 'onu-field' }, [ E('div', { 'class': 'onu-fk' }, [ '封装/模式' ]), E('div', { 'class': 'onu-fv' }, [ connType ]) ]),
+			E('div', { 'class': 'onu-field' }, [ E('div', { 'class': 'onu-fk' }, [ '接入方式' ]), E('div', { 'class': 'onu-fv' }, [ access ]) ]),
 			E('div', { 'class': 'onu-field' }, [ E('div', { 'class': 'onu-fk' }, [ '业务类型' ]), E('div', { 'class': 'onu-fv' }, [ svc ]) ]),
 			E('div', { 'class': 'onu-field' }, [ E('div', { 'class': 'onu-fk' }, [ 'IP 获取方式' ]), E('div', { 'class': 'onu-fv' }, [ addr ]) ]),
 			E('div', { 'class': 'onu-field' }, [ E('div', { 'class': 'onu-fk' }, [ 'VLAN ID' ]), E('div', { 'class': 'onu-fv' }, [ vlan ]) ]),
@@ -349,51 +325,97 @@ function newCard() {
 			E('div', { 'class': 'onu-field' }, [ E('div', { 'class': 'onu-fk' }, [ 'LAN 端口绑定' ]), E('div', { 'class': 'onu-fv' }, [ lanWrap ]) ])
 		]),
 		E('div', { style: 'margin-top:14px' }, [
-			common.button('创建连接', 'primary', function() {
-				var kindV = kind.value;
-				var ct = connType.value;
+			common.button('创建连接', 'primary', function(ev) {
+				ev.preventDefault();
+				var btn = ev.currentTarget, label = btn.textContent;
+				if (btn.disabled) return;
+				var kindV = access.value.indexOf('PPP') === 0 ? 'ppp' : 'ip';
+				var ct = ['DHCP', 'Static'].indexOf(access.value) >= 0 ? 'IP_Routed' : access.value;
 				if (kindV === 'ppp' && ct.indexOf('PPP') !== 0) ct = 'PPPoE_Routed';
 				if (kindV === 'ip' && ct.indexOf('PPP') === 0) ct = 'IP_Routed';
 				var lines = [];
 				lines.push('ConnectionType=' + ct);
 				lines.push('X_CT-COM_ServiceList=' + svc.value);
-				lines.push('AddressingType=' + addr.value);
+				if (!addr.disabled || (kindV === 'ppp' && ct === 'PPPoE_Routed')) lines.push('AddressingType=' + addr.value);
 				lines.push('Enable=1');
-				lines.push('NATEnabled=' + nat.value);
-				lines.push('X_CT-COM_IPMode=' + ipmode.value);
-				if (mtu.value) lines.push('mtu=' + mtu.value);
+				if (!nat.disabled) lines.push('NATEnabled=' + nat.value);
+				if (!ipmode.disabled) lines.push('X_CT-COM_IPMode=' + ipmode.value);
+				if (!mtu.disabled && mtu.value) lines.push('mtu=' + mtu.value);
 				if (vlan.value) { lines.push('LINK.VLANIDMark=' + vlan.value); lines.push('LINK.Enable=1'); }
-				if (pbit.value !== '') lines.push('LINK.802-1pMark=' + pbit.value);
-				if (mcast.value !== '') lines.push('X_CT-COM_MulticastVlan=' + mcast.value);
-				if (ipv4.value) lines.push('ExternalIPAddress=' + ipv4.value);
-				if (mask.value) lines.push('SubnetMask=' + mask.value);
-				if (gw.value && kindV === 'ip') lines.push('DefaultGateway=' + gw.value);
-				if (dns.value) lines.push('DNSServers=' + dns.value);
-				lines.push('X_CT-COM_IPv6IPAddressOrigin=' + v6origin.value);
-				lines.push('X_CT-COM_IPv6PrefixDelegationEnabled=' + v6pd.value);
+				if (!pbit.disabled && pbit.value !== '') lines.push('LINK.802-1pMark=' + pbit.value);
+				if (!mcast.disabled && mcast.value !== '') lines.push('X_CT-COM_MulticastVlan=' + mcast.value);
+				if (!ipv4.disabled && ipv4.value) lines.push('ExternalIPAddress=' + ipv4.value);
+				if (!mask.disabled && mask.value) lines.push('SubnetMask=' + mask.value);
+				if (!gw.disabled && gw.value && kindV === 'ip') lines.push('DefaultGateway=' + gw.value);
+				if (!dns.disabled && dns.value) lines.push('DNSServers=' + dns.value);
+				if (!v6origin.disabled) lines.push('X_CT-COM_IPv6IPAddressOrigin=' + v6origin.value);
+				if (!v6pd.disabled) lines.push('X_CT-COM_IPv6PrefixDelegationEnabled=' + v6pd.value);
 				var sel = [].slice.call(lanWrap.querySelectorAll('input[type=checkbox]'))
 					.filter(function(c) { return c.checked; }).map(function(c) { return c.value; });
-				if (sel.length) lines.push('X_CT-COM_LanInterface=' + sel.join(','));
-				if (user.value) lines.push('Username=' + user.value);
-				if (pass.value) lines.push('Password=' + pass.value);
-				callAdd(kindV, lines.join('\n')).then(function(r) {
+				if (ct.indexOf('Bridged') >= 0 && sel.length) lines.push('X_CT-COM_LanInterface=' + sel.join(','));
+				if (!user.disabled && user.value) lines.push('Username=' + user.value);
+				if (!pass.disabled && pass.value) lines.push('Password=' + pass.value);
+				btn.disabled = true; btn.textContent = label + "…";
+				return callAdd(kindV, lines.join('\n')).then(function(r) {
 					if (r && r.ok) {
 						ui.addNotification(null, E('p', {}, [ '已创建: ' + (r.conn || '') + '；重启设备后运行时生效' ]), 'info');
 						window.setTimeout(function() { location.reload(); }, 1200);
 					} else {
 						ui.addNotification(null, E('div', { 'class': 'onu-errbox' }, [ (r && (r.output || r.error)) || '创建失败' ]), 'error');
 					}
-				});
+				}).catch(function(err) {
+					ui.addNotification(null, E("p", {}, [String(err)]), "error");
+				}).finally(function() { btn.disabled = false; btn.textContent = label; });
 			})
 		])
 	]);
+	function showField(input, visible) {
+		input.disabled = !visible;
+		input.closest('.onu-field').style.display = visible ? '' : 'none';
+	}
+	function selectOptions(select, allowed, fallback) {
+		Array.prototype.forEach.call(select.options, function(option) {
+			option.disabled = !allowed(option.value);
+			option.hidden = option.disabled;
+		});
+		if (!allowed(select.value)) select.value = fallback;
+	}
+	function refresh() {
+		var mode = access.value;
+        var ppp = mode.indexOf('PPP') === 0;
+        var routed = mode.indexOf('Bridged') < 0;
+        selectOptions(addr, function(v) { return (v === 'PPPoE') === ppp; }, ppp ? 'PPPoE' : 'DHCP');
+        if (mode === 'DHCP' || mode === 'Static') addr.value = mode;
+        var v4 = ipmode.value !== '2';
+		var manual = routed && v4 && !ppp && addr.value === 'Static';
+		addr.disabled = !routed || !v4;
+        addr.closest('.onu-field').style.display = mode === 'IP_Mix' && v4 ? '' : 'none';
+        showField(pbit, vlan.value.trim() !== '');
+        showField(mcast, svc.value === 'OTHER');
+        lanWrap.closest('.onu-field').style.display = routed ? 'none' : '';
+		[user, pass].forEach(function(input) { showField(input, routed && ppp); });
+		[ipv4, mask, gw].forEach(function(input) { showField(input, manual); });
+		showField(dns, routed && v4);
+		showField(nat, routed && v4);
+		showField(ipmode, routed);
+		showField(mtu, routed);
+		[v6origin, v6pd].forEach(function(input) { showField(input, routed && ipmode.value !== '1'); });
+	}
+	var advanced = E('details', {}, [E('summary', {}, ['高级设置'])]);
+    var fields = card.querySelector('.onu-fields');
+    fields.appendChild(advanced);
+    [nat, mtu, dns, v6origin, v6pd, mcast].forEach(function(input) {
+        advanced.appendChild(input.closest('.onu-field'));
+    });
+    vlan.addEventListener('input', refresh);
+    [access, addr, svc, ipmode].forEach(function(input) { input.addEventListener('change', refresh); });
+	refresh();
+	return card;
 }
-
 return view.extend({
 	load: function() {
 		return callConns();
 	},
-
 	render: function(data) {
 		var conns = (data && data.conns) || [];
 		var nodes = [
@@ -405,17 +427,14 @@ return view.extend({
 			]),
 			newCard()
 		];
-
 		if (!conns.length) {
 			nodes.push(E('div', { 'class': 'onu-note' }, [ '未读取到 WAN 连接（可能模型不可用）' ]));
 		} else {
 			nodes.push(E('h2', {}, [ '现有连接（' + conns.length + '）' ]));
 			conns.forEach(function(c, i) { nodes.push(connCard(c, i)); });
 		}
-
 		return E('div', { 'class': 'onu' }, nodes);
 	},
-
 	handleSaveApply: null,
 	handleSave: null,
 	handleReset: null
