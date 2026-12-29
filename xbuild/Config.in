@@ -50,7 +50,7 @@ config IMAGE_MAINIMG
 	default y
 config IMAGE_SLOT
 	string "Rootfs slot size (hex)"
-	default "0x2800000"
+	default "0x4a80000"
 config LIVE_HOST
 	string "Live ONU SSH target for flash"
 	default "root@192.168.1.1"

@@ -1,0 +1,22 @@
+--- a/lib/upgrade/platform.sh
++++ b/lib/upgrade/platform.sh
+@@ -15,3 +15,3 @@
+ # mtd6 physically aliases mtd3+mtd4 (kernel 6 MiB + rootfs 40 MiB slot).
+-# Therefore sysupgrade ONLY accepts a full "mainimg" (0x2e00000 bytes:
++# Therefore sysupgrade ONLY accepts a full "mainimg" (0x5080000 bytes:
+ # HDR2 + FIT @0x2100 + squashfs rootfs @0x600000 + padding) and writes it
+@@ -33,5 +33,5 @@
+ XG040_MAINIMG_MTD="/dev/mtd6"
+-XG040_MAINIMG_LEN=$((0x2e00000))
++XG040_MAINIMG_LEN=$((0x5080000))
+ XG040_KERNEL_LEN=$((0x600000))
+-XG040_ROOTFS_MAX=$((0x2800000))
++XG040_ROOTFS_MAX=$((0x4a80000))
+ XG040_FIT_OFF=$((0x2100))
+@@ -100,4 +100,4 @@
+ 	set -- $(wc -c < "$image"); size=${1:-0}
+-	[ "$size" = "$XG040_MAINIMG_LEN" ] || {
+-		echo "Invalid XG040 image size: $size (expected $XG040_MAINIMG_LEN = 0x2e00000)."
++	[ "$(cat /sys/class/mtd/mtd6/name)" = mainimg ] && [ "$(cat /sys/class/mtd/mtd6/size)" = "$XG040_MAINIMG_LEN" ] && [ "$(cat /sys/class/mtd/mtd5/offset)" = 86638592 ] && [ "$size" = "$XG040_MAINIMG_LEN" ] || {
++		echo "Invalid XG040 image size: $size (expected $XG040_MAINIMG_LEN = 0x5080000)."
+ 		echo "Only a full mainimg (kernel + rootfs for mtd6) can be flashed; mtd3/mtd4 are read-only."

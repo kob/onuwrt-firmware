@@ -100,16 +100,17 @@ jobs:
             if [ -f "out/artifacts/rootfs-ponfix-$m.sqfs" ]; then
               cp "out/artifacts/rootfs-ponfix-$m.sqfs" "out/release-assets/rootfs-ponfix-${BR}-${m}.sqfs"
             fi
-            if [ -f "out/artifacts/onu-mainimg-40m-$m.bin" ]; then
-              cp "out/artifacts/onu-mainimg-40m-$m.bin" "out/release-assets/onu-mainimg-${BR}-40m-${m}.bin"
+            if [ -f "out/artifacts/onu-mainimg-74m5-$m.bin" ]; then
+              cp "out/artifacts/onu-mainimg-74m5-$m.bin" "out/release-assets/onu-mainimg-${BR}-74m5-${m}.bin"
             fi
           done
+          cp vendor/blobs/kernel-*pool146* out/release-assets/
           cp vendor/blobs/chainloader-xg040.bin "out/release-assets/chainloader-xg040.bin"
           cp out/artifacts/data-ubi-three-volumes.ubi "out/release-assets/data-ubi-three-volumes-$BR.ubi"
-          # 187 MiB of mostly 0xFF padding zips to ~190 KiB: publish the zip, not the raw image.
+          # 152 MiB of mostly 0xFF padding zips to ~190 KiB: publish the zip, not the raw image.
           python3 -c 'import sys,zipfile; br=sys.argv[1]; z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED,9); z.write(sys.argv[3], "data-ubi-three-volumes-%s.img" % br); z.close()' \
             "$BR" "out/release-assets/data-ubi-three-volumes-$BR.img.zip" out/artifacts/data-ubi-three-volumes.img
-          (cd out/release-assets && md5sum *.sqfs *.bin *.ubi *.zip > MD5SUMS.txt && sha256sum *.sqfs *.bin *.ubi *.zip > SHA256SUMS.txt)
+          (cd out/release-assets && md5sum *.sqfs *.bin *.ubi *.img *.zip > MD5SUMS.txt && sha256sum *.sqfs *.bin *.ubi *.img *.zip > SHA256SUMS.txt)
           {
             echo "## OnuWRT $BR 固件（与 24.10 / 25.12 明确区分）"
             echo ""
@@ -120,8 +121,8 @@ jobs:
             echo "- **Actions 构建**：https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo ""
             echo "### 镜像文件（文件名均含分支号 \`$BR\`）"
-            echo "- XGPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-40m-xgpon.bin\`"
-            echo "- EPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-40m-xepon.bin\`"
+            echo "- XGPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-74m5-xgpon.bin\`"
+            echo "- EPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-74m5-xepon.bin\`"
             echo "- 纯 rootfs（squashfs）：\`rootfs-ponfix-${BR}-xgpon.sqfs\` / \`rootfs-ponfix-${BR}-xepon.sqfs\`"
             echo "- 三卷 data 镜像（压缩，解压后刷 data 分区）：\`data-ubi-three-volumes-${BR}.img.zip\`"
             echo "- 三卷 data 镜像（紧凑，ubiformat 恢复用）：\`data-ubi-three-volumes-${BR}.ubi\`"
