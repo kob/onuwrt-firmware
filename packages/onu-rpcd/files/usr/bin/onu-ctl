@@ -2555,46 +2555,40 @@ qosv_class_del() {
 #   幂等：已有常驻客户端直接返回；见到一次性 -n 客户端则替换掉。
 #   必须在 vendorroot chroot 内运行（宿主没有 /fhrom/bin/udhcpc）；曾被 wan_redial
 #   误杀后用宿主路径兜底重启失败，导致 TR069 永久掉线（2026-12-28 修复）。
-veip_udhcpc_ensure() {
-	_uc_j=$(grep -o -- '-j [0-9]*' /var/wancc/udhcpc_daemon/*_udhcpc_daemon_file 2>/dev/null | head -1 | awk '{print $2}')
-	case "$_uc_j" in ''|*[!0-9]*) _uc_j=9274 ;; esac
-	_stamp=/tmp/.veip_udhcpc_start
-	_now=$(date +%s 2>/dev/null || echo 0)
-	_start=0
-	[ -r "$_stamp" ] && _start=$(cat "$_stamp" 2>/dev/null)
-	case "$_start" in ''|*[!0-9]*) _start=0 ;; esac
-	_has_ip=0
-	ip -4 addr show dev veip0.46 2>/dev/null | grep -q 'inet ' && _has_ip=1
-
-	_have=0
-	for _up in $(ps -ef 2>/dev/null | awk '/\/fhrom\/bin\/udhcpc/ && /veip0\.46/ && !/awk/ {print $1}'); do
-		_uc=$(tr '\0' ' ' < /proc/$_up/cmdline 2>/dev/null)
-		_restart=0
-		case "$_uc" in
-			*" -n "*) _restart=1 ;;
-			*" -j $_uc_j "*) ;;
-			*" -j $_uc_j") ;;
-			*) _restart=1 ;;
-		esac
-		# 常驻客户端 -j 与厂商栈不一致，或长时间拿不到租约(退避) -> 重启重拨
-		if [ "$_restart" = "0" ] && [ "$_has_ip" = "0" ] && [ "$_now" -gt 0 ] && [ "$_start" -gt 0 ]; then
-			[ $((_now - _start)) -ge 90 ] && _restart=1
-		fi
-		if [ "$_restart" = "1" ]; then
-			kill "$_up" 2>/dev/null
-			logger -t onu-tr069 "restart stale veip0.46 udhcpc (pid=$_up, j=$_uc_j, has_ip=$_has_ip)"
-		else
-			_have=1
-		fi
-	done
-	if [ "$_have" = "1" ]; then
-		echo "veip0.46 常驻 udhcpc 已在运行 (j=$_uc_j)"
-		return 0
-	fi
-	setsid chroot /vendorroot /bin/sh -c "export PATH=\"/fhrom/fhshell:/userfs/bin:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin\"; export LD_LIBRARY_PATH=\"/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0\"; exec /fhrom/bin/udhcpc -i veip0.46 -s /fhrom/fhshell/dhcp.script -j $_uc_j -R -f" >/dev/null 2>&1 </dev/null &
-	echo "$_now" > "$_stamp" 2>/dev/null
-	echo "veip0.46 常驻 udhcpc 已拉起 (j=$_uc_j)"
-}
+veip_udhcpc_ensure() (
+    dev=$(/usr/libexec/onu-tr069-iface) || return 1
+    lock=/tmp/.onu-dhcp-lock.$dev
+    mkdir "$lock" 2>/dev/null || return 0
+    trap 'rmdir "$lock"' EXIT
+    stack=$(awk -v d="$dev" '/\/fhrom\/bin\/udhcpc / {
+        iface=id=""
+        for(i=1;i<NF;i++) {
+            if($i=="-i") iface=$(i+1)
+            if($i=="-j") id=$(i+1)
+        }
+        if(iface==d && id ~ /^[0-9]+$/) print id
+    }' /var/wancc/udhcpc_daemon/*_udhcpc_daemon_file 2>/dev/null | sort -u)
+    case "$stack" in ''|*[!0-9]*) return 1 ;; esac
+    for pid in $(pidof udhcpc); do
+        cmd=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)
+        case "$cmd" in "/fhrom/bin/udhcpc "*) ;; *) continue ;; esac
+        case " $cmd " in *" -i $dev "*) ;; *) continue ;; esac
+        ip -4 addr show dev "$dev" | grep -q 'inet ' && return 0
+        case " $cmd " in *" -n "*) ;; *" -j $stack "*) return 0 ;; esac
+        kill "$pid" || return 1
+        for i in 1 2 3; do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+        done
+        kill -0 "$pid" 2>/dev/null && return 1
+    done
+    setsid chroot /vendorroot /bin/sh -c '
+        export PATH="/fhrom/fhshell:/userfs/bin:/usr/bin:/usr/sbin:/bin:/sbin:/fhrom/bin"
+        export LD_LIBRARY_PATH="/lib:/usr/lib:/fhrom/lib:/usr/lib/glib-2.0"
+        exec /fhrom/bin/udhcpc -i "$1" -s /fhrom/fhshell/dhcp.script -j "$2" -R -f
+    ' sh "$dev" "$stack" </dev/null >/dev/null 2>&1 &
+    logger -t onu-tr069 "started DHCP on $dev (stack $stack)"
+)
 
 case "$1" in
 status)

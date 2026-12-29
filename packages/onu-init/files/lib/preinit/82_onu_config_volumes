@@ -20,13 +20,23 @@ onu_mount_config_volumes() (
     for name in fhconf fhbak; do
         target=/vendorroot/$name
         [ -d "$target" ] || exit 1
+        if [ -f /overlay/.onu-reset-fh-volumes ]; then
+            # The reset seed is on squashfs, so mount the destination once.
+            seed=/rom/vendorroot/$name
+            [ -d "$seed" ] || { echo "$name: missing reset template $seed" >&2; exit 1; }
+            mount -t ubifs -o noatime "$ubi:$name" "$target" || exit 1
+            awk -v src="$ubi:$name" -v dst="$target" '
+                $1==src && $2==dst && $3=="ubifs" && $4 ~ /^rw(,|$)/ {ok=1}
+                END {exit !ok}' /proc/mounts || exit 1
+            rm -rf "$target"/* "$target"/.[!.]* "$target"/..?* || exit 1
+            cp -a "$seed/." "$target/" || exit 1
+            sync || exit 1
+            touch "$target/.onu-config-ready" || exit 1
+            sync || exit 1
+            continue
+        fi
         mount -t ubifs -o noatime "$ubi:$name" "$stage" || exit 1
         seed=$target
-        if [ -f /overlay/.onu-reset-fh-volumes ]; then
-            seed=/rom/vendorroot/$name
-            [ -d "$seed" ] || exit 1
-            rm -rf "$stage"/* "$stage"/.[!.]* "$stage"/..?* || exit 1
-        fi
         if [ ! -e "$stage/.onu-config-ready" ]; then
             if [ -e "$stage/.onu-seeding" ] || [ -z "$(ls -A "$stage")" ]; then
                 touch "$stage/.onu-seeding" || exit 1
@@ -47,7 +57,8 @@ onu_mount_config_volumes() (
     fi
 )
 onu_prepare_config_volumes() {
-    if ! onu_mount_config_volumes; then
+    if ! onu_mount_config_volumes 2>/tmp/onu-config-volume.err; then
+        cat /tmp/onu-config-volume.err >/dev/console
         touch /tmp/.onu-config-mount-failed
         echo "ONU configuration volume setup failed; vendor startup suspended" >/dev/console
     fi
