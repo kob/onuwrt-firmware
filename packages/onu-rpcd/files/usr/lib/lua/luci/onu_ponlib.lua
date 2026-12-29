@@ -627,7 +627,7 @@ local function onu_state_name(state_id)
 		["O7"] = "O7 去激活 Deactivated",
 		["O9"] = "O9 紧急停止 Emergency-Stop（NGPON2）",
 	}
-	return names[state_id] or (state_id and ("O" .. state_id)) or ""
+	return names["O" .. (state_id or "")] or (state_id and ("O" .. state_id)) or ""
 end
 
 ------------------------------------------------------------------------
@@ -721,7 +721,7 @@ local function optical_diag()
 		notes[#notes + 1] = "（诊断：/proc/lddla/debug 不存在，BOB 驱动未加载；当前相关模块：" ..
 			(ko ~= "" and ko or "无 en7572/phy_10g") .. "）"
 	end
-	local tt = vsh("xponblapicmd", "get transTemp 2>&1")
+	local tt = vsh("xponblapicmd", "get transTemp 2>&1"):gsub("\161\227C", "°C")
 	if tt ~= "" then out[#out + 1] = "==== xponblapicmd get transTemp ====\n" .. tt end
 	local pt = sh("cat /proc/pon_phy/temperature 2>/dev/null")
 	if pt ~= "" then out[#out + 1] = "==== /proc/pon_phy/temperature ====\n" .. pt end
@@ -1372,14 +1372,14 @@ local function collect_status(include_details)
 			else
 				al, alv = "未认证（authStat=0）", "err"
 			end
-		elseif not find_bin("omcicfgCmd") and state_id == "5" and gem_ok then
+		elseif auth_raw == "" and state_id == "5" and gem_ok then
 			-- ★ 本平台没有 omcicfgCmd（TF 栈件）→ auth_raw 恒空，报"获取失败"是误导。
 			--   O5 + GEM 只证明"OLT 已激活本 ONU"，不校验任何凭据 ⇒ 不叫「已认证」。
 			if state_inf then
 				al = "已注册（推断：O5 且 GEM 已下发；ponmgr/dmesg 不可读，非确证）"
 				alv = "warn"
 			else
-				al = "已注册（O5 且 GEM 已下发" .. (loid_configured and ("；LOID " .. tostring(loid_now)) or "；未配置 LOID，本 OLT 可能按 SN 认 ONU") .. "）"
+				al = "已注册（O5，GEM 已下发；OMCI 认证结果未报告）"
 				alv = "ok"
 			end
 		else

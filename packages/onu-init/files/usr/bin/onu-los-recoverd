@@ -59,28 +59,12 @@ los_state() {
 # TR069 管理通道自愈: veip0.46 必须有一条不带 -n 的常驻 udhcpc。
 # [2026-12-28] 该客户端由 onu-ctl 在 vendorroot chroot 内 setsid 拉起，不归 netifd/procd 管，
 #   被杀后无人补（曾因 wan_redial 误杀导致 TR069 挂 9 小时）。此处在守护循环里兜底拉起。
-tr069_has_persistent() {
-    for _tp in $(pidof udhcpc 2>/dev/null); do
-        _tc=$(tr '\0' ' ' < /proc/$_tp/cmdline 2>/dev/null)
-        case "$_tc" in
-            *veip0.46*)
-                case "$_tc" in
-                    *" -n "*) ;;
-                    *) return 0 ;;
-                esac ;;
-        esac
-    done
-    return 1
-}
 tr069_selfheal() {
-    [ -d /sys/class/net/veip0.46 ] || return 0
-    tr069_has_persistent && return 0
     _now=$(date +%s)
     _last=$(cat /tmp/onu_los_recover.tr069_lastact 2>/dev/null || echo 0)
     case "$_last" in ''|*[!0-9]*) _last=0 ;; esac
     [ $((_now - _last)) -ge 60 ] || return 0
     echo "$_now" > /tmp/onu_los_recover.tr069_lastact
-    log "TR069 通道 (veip0.46) 无常驻 udhcpc, 尝试拉起"
     /usr/bin/onu-ctl tr069_dhcp_ensure >> "$LOG" 2>&1
 }
 
