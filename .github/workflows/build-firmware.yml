@@ -154,6 +154,7 @@ jobs:
           files: |
             out/release-assets/*.sqfs
             out/release-assets/*.bin
+            out/release-assets/*.img
             out/release-assets/*.ubi
             out/release-assets/*.zip
             out/release-assets/MD5SUMS.txt
