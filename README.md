@@ -1,5 +1,23 @@
 # onuwrt-firmware（XG-040G & TF 固件装配仓库）
 
+## Fork 后用 GitHub Actions 编译固件
+
+> [!IMPORTANT]
+> 首次构建可直接使用分支锁定的底座和内核模块。需要编译 24.10 时，创建 Fork 前请取消勾选 **Copy the 25.12 branch only**，把两个固件分支一起复制。
+
+1. **创建 Fork 并启用 Actions。** 在本仓库右上角点击 **Fork → Create fork**。进入自己仓库的 **Actions**，按页面提示启用工作流。
+2. **确认依赖可以下载。** 构建会读取目标分支的 [base.lock](base.lock) 和 [kbuild.lock](kbuild.lock)，下载对应 Release。公开依赖可使用工作流自带的 `GITHUB_TOKEN`。若依赖位于私有仓库，在自己 Fork 的 **Settings → Secrets and variables → Actions → New repository secret** 添加 `BASE_REPO_TOKEN`，其值为对相应依赖仓库具有 **Contents: Read** 权限的令牌。Fork 不会继承上游的 Secret。
+3. **选择版本并开始构建。** 打开 **Actions → Build XG040 Firmware → Run workflow**。在 **Use workflow from** 选择 `25.12` 或 `24.10`，按下表填写参数，再点击绿色 **Run workflow**。
+
+   | 参数 | 如何选择 |
+   | --- | --- |
+   | `pon_variant` | 按设备线路选 `xgpon` 或 `xepon`。默认 `both` 会分别生成两种镜像。 |
+   | `base_version` | 留空使用该分支锁定的 rootfs。临时更换时填写底座仓库的 **Release 标签**。 |
+   | `kbuild_version` | 留空使用锁定的内核模块。临时更换时填写 kbuild 仓库的 **Release 标签**。 |
+   | `publish_release` | 默认 `true`，构建成功后在自己的 Fork 发布 Release。只想试编选 `false`，仍可下载 Artifacts。 |
+
+4. **下载固件。** 打开成功的运行记录，从 **Artifacts** 下载 `onuwrt-firmware-<分支>` 并解压。启用了发布时，也可从自己 Fork 的 **Releases** 直接下载。网页升级选与设备现有分区布局、PON 制式匹配的 `onu-mainimg-<分支>-74m5-<制式>.bin`。
+
 本仓库只负责**固件层装配**：把上游底座 rootfs、外编内核模块与原厂闭源 `vendorroot` 组合，
 叠加自研 OpenWrt 包与配置补丁，产出 XG-PON / EPON 两种最终固件 mainimg（网页升级），
 以及 data 分区的三卷（overlay + 配置 + 备份）镜像与整套恢复工具。
