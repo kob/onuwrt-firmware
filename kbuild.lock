@@ -1,5 +1,5 @@
 # 外编内核模块来源：onuwrt-kbuild Release（与底座源联动）
 KBUILD_REPO=https://github.com/kob/onuwrt-kbuild
-KBUILD_RELEASE=kbuild-6.6.23-9
+KBUILD_RELEASE=kbuild-6.6.23-10
 KBUILD_MODULE=netlink_diag.ko
-KBUILD_MODULE_SHA256=fd4d8554e3ff5b6f638002c770abc867fa78185d83cdf6db7d47af4ed329988d
+KBUILD_MODULE_SHA256=be2821dd405a0eaa42117a5ad90fda35df5500563d6b265dcb8537270c1a01d9
