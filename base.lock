@@ -1,6 +1,6 @@
 # 整合源依赖的底座版本（与 onuwrt-baserootfs 的 Release 对应）
 # 本地构建可直接指向已有 base rootfs；云端按 BASE_VERSION 从 onuwrt-baserootfs Release 拉取并校验
-BASE_VERSION=base-20261229-2512
+BASE_VERSION=base-20261230-2512-v4
 BASE_REPO=https://github.com/kob/onuwrt-baserootfs
-BASE_ROOTFS_NAME=base-rootfs-base-20261229-2512.tar.gz
-BASE_ROOTFS_SHA256=e5aaa99951172e2ab48fb5a89e6bc0da64cc034fc7662bb4733553cce77f4646
+BASE_ROOTFS_NAME=base-rootfs-base-20261230-2512-v4.tar.gz
+BASE_ROOTFS_SHA256=bd9f983934ac95b7f0009df10d3e4266331c1ba40c3ca2a4953381d7f358314c
