@@ -235,7 +235,7 @@ D:kernel
 p:kmod-nft-nat-any
 f:S
 
-C:UTGM7qEHWJh6A/6oTEEyblEDuz5FoA==
+C:Q1jO6hB1iYegP+qExBMm5RA7s+RaA=
 P:kmod-netlink-diag
 V:6.6.23-r1
 A:aarch64_generic
@@ -253,4 +253,4 @@ F:lib/modules
 F:lib/modules/6.6.23
 R:netlink_diag.ko
 a:0:0:644
-Z:UTH9TYVU4/9bb2OAAsdwq8hn+ngYXQ==
+Z:Q1/U2FVOP/W29jgALHcKvIZ/p4GF0=
