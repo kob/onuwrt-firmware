@@ -82,6 +82,10 @@ APK_FRAG="$FW/kmods/apk/installed.fragment"
 APK_WORLD_FRAG="$FW/kmods/apk/world.fragment"
 if [ -f "$R/lib/apk/db/installed" ] && [ -f "$APK_FRAG" ]; then
     APK_DB="$R/lib/apk/db/installed"
+    # apk v2 DB 字段值不得有前导空格：D:/p:/i: 后多一个空格会产生空依赖 token，
+    # 使 apk_blob_pull_deps 失败并把整包标 uninstallable（求解器报 (no such package)）。
+    # 上游 clean-kmod.py 曾写出 'D: '，此处兜底归一化，避免坏底座流入固件。
+    sed -i 's/^\([Dpi]:\) /\1/' "$APK_DB"
     APK_WORLD="$R/etc/apk/world"
     if grep -q '^P:kmod-inet-diag$' "$APK_DB"; then
         echo "=== apk 安装记录已存在，跳过注入 ==="
