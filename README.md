@@ -134,7 +134,7 @@
 1. **软链**：squashfs 内 `/fhconf`、`/fhbak`、`/fhdata` 均是指向 `/vendorroot/*` 的软链。厂商程序（宿主机与 chroot 内）看到的 `/fhconf` 就是 `/vendorroot/fhconf`，所以配置卷挂载在 `/vendorroot/fhconf` 上即可，两侧语义一致。
 2. **挂载**：`/lib/preinit/82_onu_config_volumes` 在 `mount_root` 之后、厂商服务启动之前，把 `ubi:fhconf`、`ubi:fhbak` 挂到 `/vendorroot/fhconf`、`/vendorroot/fhbak`。
 3. **首次播种**：卷内没有 `.onu-config-ready` 且为空（或残留 `.onu-seeding`）时，从 squashfs 模板 `/vendorroot/<vol>` 完整拷入，然后写 `.onu-config-ready`。中断可重入，不会半播。
-4. **恢复出厂**：`/sbin/firstboot` 在清 `/overlay` 时写下 `/overlay/.onu-reset-fh-volumes`；下次启动先清空配置卷，再从只读 `/rom/vendorroot/<vol>` 重新播种，完成后删除标记。
+4. **恢复出厂**：清理 OpenWrt overlay，保留 fhconf 和 fhbak。旧固件遗留重置标记时，仅补齐缺失的模板文件。
 5. **降级保护**：卷表只有一个卷（旧单卷布局）时 `82_onu_config_volumes` 直接退出，不碰 `/overlay`；两个卷只存在其一时写 `/tmp/.onu-config-mount-failed`，`onu-chroot-boot` 检测到该标记（或 `/dev/.onu-attach-failed`）就暂停厂商启动链，保留现场。
 6. **镜像必须补齐整分区**：旧 UBI 头部若残留在镜像尾部之后，attach 会报 `bad image sequence number`。`build-data-image.sh` 因此把 `ubinize` 输出用 `0xFF` 补到 `0xbae0000`（必须是 `0xFF`，补 `0` 会被判定为坏 EC 头）。
 

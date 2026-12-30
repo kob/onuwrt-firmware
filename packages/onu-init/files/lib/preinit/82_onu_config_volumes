@@ -1,4 +1,19 @@
 # Runs after mount_root and config restore, before vendor services start.
+# Complete interrupted legacy resets without replacing surviving entries.
+restore_missing() (
+    for entry in "$1"/* "$1"/.[!.]* "$1"/..?*; do
+        [ -e "$entry" ] || [ -L "$entry" ] || continue
+        dst=$2/${entry##*/}
+        if [ -L "$dst" ]; then
+            continue
+        elif [ ! -e "$dst" ]; then
+            cp -a "$entry" "$dst" || exit 1
+        elif [ -d "$entry" ] && [ ! -L "$entry" ] && [ -d "$dst" ]; then
+            restore_missing "$entry" "$dst" || exit 1
+        fi
+    done
+    exit 0
+)
 onu_mount_config_volumes() (
     src=$(awk '$2=="/overlay" && $3=="ubifs" {print $1;exit}' /proc/mounts)
     case "$src" in
@@ -21,15 +36,14 @@ onu_mount_config_volumes() (
         target=/vendorroot/$name
         [ -d "$target" ] || exit 1
         if [ -f /overlay/.onu-reset-fh-volumes ]; then
-            # The reset seed is on squashfs, so mount the destination once.
+            # Older firstboot may have partially cleared this volume.
             seed=/rom/vendorroot/$name
             [ -d "$seed" ] || { echo "$name: missing reset template $seed" >&2; exit 1; }
             mount -t ubifs -o noatime "$ubi:$name" "$target" || exit 1
             awk -v src="$ubi:$name" -v dst="$target" '
                 $1==src && $2==dst && $3=="ubifs" && $4 ~ /^rw(,|$)/ {ok=1}
                 END {exit !ok}' /proc/mounts || exit 1
-            rm -rf "$target"/* "$target"/.[!.]* "$target"/..?* || exit 1
-            cp -a "$seed/." "$target/" || exit 1
+            restore_missing "$seed" "$target" || exit 1
             sync || exit 1
             touch "$target/.onu-config-ready" || exit 1
             sync || exit 1
