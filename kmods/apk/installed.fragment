@@ -234,3 +234,23 @@ o:local
 D:kernel
 p:kmod-nft-nat-any
 f:S
+
+C:UTGM7qEHWJh6A/6oTEEyblEDuz5FoA==
+P:kmod-netlink-diag
+V:6.6.23-r1
+A:aarch64_generic
+S:10240
+I:10240
+T:Kernel netlink socket monitoring diag module (NETLINK_DIAG, Linux 6.6.23 out-of-tree)
+U:
+L:GPL-2.0-only
+o:local
+D:kernel
+p:kmod-netlink-diag-any
+f:S
+F:lib
+F:lib/modules
+F:lib/modules/6.6.23
+R:netlink_diag.ko
+a:0:0:644
+Z:UTH9TYVU4/9bb2OAAsdwq8hn+ngYXQ==
