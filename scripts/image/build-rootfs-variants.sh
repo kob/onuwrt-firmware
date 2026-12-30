@@ -44,6 +44,8 @@ build() {
     rm -f "$out"
     mksquashfs "$R" "$out" -comp xz -b 131072 -all-root -noappend -mkfs-time 0 -quiet
     echo "$out size=$(stat -c%s "$out") md5=$(md5sum "$out" | cut -d' ' -f1)"
+    cp -p "$BAK_BOARD" "$R/vendorroot/lib/fhdrv_kdrv_board_impl.ko"
+    cp -p "$BAK_LED" "$R/vendorroot/userfs/led.conf"
 }
 for m in $MODES; do
     [ "$m" = "xgpon" ] && build xgpon 4 || build xepon 2
