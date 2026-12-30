@@ -192,3 +192,45 @@ o:local
 D:kernel
 p:kmod-tun-any
 f:S
+
+C:Q1kz1lZRWVMdJz2RHOqSgZFZS/Yb4=
+P:kmod-nf-reject
+V:6.6.23-r1
+A:aarch64_generic
+S:0
+I:1
+T:Vendor kernel 6.6.23 has nf_reject_ipv4 built-in (CONFIG=NF_REJECT_IPV4=y); apk name only, no files.
+U:
+L:GPL-2.0-only
+o:local
+D:kernel
+p:kmod-nf-reject-any
+f:S
+
+C:Q1GCMTgxrNZIBKc+3EwRzoSX/6Z/Y=
+P:kmod-nf-reject6
+V:6.6.23-r1
+A:aarch64_generic
+S:0
+I:1
+T:Vendor kernel 6.6.23 has nf_reject_ipv6 built-in (CONFIG=NF_REJECT_IPV6=y); apk name only, no files.
+U:
+L:GPL-2.0-only
+o:local
+D:kernel
+p:kmod-nf-reject6-any
+f:S
+
+C:Q1cRjIMBA8hPbWCOPDULBKWsy/fjg=
+P:kmod-nft-nat
+V:6.6.23-r1
+A:aarch64_generic
+S:0
+I:1
+T:Vendor kernel 6.6.23 has nft_nat built-in (CONFIG=NFT_NAT=y); apk name only, no files.
+U:
+L:GPL-2.0-only
+o:local
+D:kernel
+p:kmod-nft-nat-any
+f:S
