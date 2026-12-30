@@ -41,6 +41,7 @@ EOF
 }
 
 start() {
+    /usr/bin/onu-lan-ports-enable
 	sync_os_release
 
 	# ensure stateful DHCPv6 on LAN (RA-only leaves Active DHCPv6 Leases empty)
