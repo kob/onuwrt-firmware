@@ -72,6 +72,7 @@ inet_diag
 tcp_diag
 udp_diag
 raw_diag
+netlink_diag
 MODS
 echo "=== 内核模块已注入 $R/lib/modules/6.6.23（$(ls "$R/lib/modules/6.6.23"/*.ko | wc -l) 个 ko，depmod 索引 + 30-onu-6.6.23 已生成） ==="
 
