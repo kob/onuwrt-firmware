@@ -1,0 +1,23 @@
+#!/bin/sh
+# XG-040G: keep vendor LAN port 4 (eth3) enabled across reboots.
+# The vendor TR-069 model uses LANEthernetInterfaceConfig.4.Enable for eth3;
+# when it is 0 the PHY is admin-down even though br0 already includes eth3.
+# Note /usr/bin/onu-portctl binary is absent in our firmware, so enforce here.
+CFG="InternetGatewayDevice.LANDevice.1.LANEthernetInterfaceConfig.4.Enable"
+CFG_CMD=/fhrom/bin/cfg_cmd
+GLIBC_RUN=/usr/bin/glibc-run
+[ -x "$CFG_CMD" ] || exit 0
+[ -x "$GLIBC_RUN" ] || GLIBC_RUN=""
+run() { if [ -n "$GLIBC_RUN" ]; then "$GLIBC_RUN" "$@"; else "$@"; fi; }
+
+v=$(run "$CFG_CMD" get "$CFG" 2>/dev/null | sed -n "s/^get success!value=//p" | tr -d "\r\n")
+if [ "$v" != "1" ]; then
+    run "$CFG_CMD" set "$CFG" 1 >/dev/null 2>&1
+    v2=$(run "$CFG_CMD" get "$CFG" 2>/dev/null | sed -n "s/^get success!value=//p" | tr -d "\r\n")
+    logger -t onu-lan-ports "enabled $CFG (was ${v:-unset}, now ${v2:-unknown})"
+fi
+
+if [ -x /userfs/bin/switchmgr ]; then
+    s=$(run /userfs/bin/switchmgr phy admin 3 2>/dev/null | sed -n "s/.*admin *: *//p" | tr -d "\r\n")
+    [ "$s" = "up" ] || run /userfs/bin/switchmgr phy admin 3 1 >/dev/null 2>&1
+fi
