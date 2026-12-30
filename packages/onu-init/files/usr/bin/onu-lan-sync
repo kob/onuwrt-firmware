@@ -116,6 +116,8 @@ fi
 
 # DHCPv4/DNS：dnsmasq-owrt 按 UCI 网段重建 DHCP 池
 if [ "$changed" -eq 1 ]; then
+	# 网段变化后清空旧租约，避免继续续租旧网段地址
+	rm -f /tmp/dhcp.leases /var/lib/misc/dnsmasq.leases 2>/dev/null
 	[ -x /etc/init.d/dnsmasq ] && /etc/init.d/dnsmasq restart >/dev/null 2>&1
 elif ! pidof dnsmasq-owrt >/dev/null 2>&1 && ! pidof dnsmasq >/dev/null 2>&1; then
 	logger -t onu-lan-sync "dnsmasq 未运行，拉起"
@@ -124,7 +126,7 @@ fi
 
 # DHCPv6/RA：odhcpd 应始终保留 lan 接口；缺失时重启恢复（兼容未打 fad2c8b4 补丁的环境）
 if [ -x /usr/sbin/odhcpd ] && [ -x /etc/init.d/odhcpd ]; then
-	if ! ubus call dhcp ipv6ra 2>/dev/null | grep -q '"lan"'; then
+	if ! ubus call dhcp ipv6ra 2>/dev/null | grep -qE '"(lan|br0)"'; then
 		logger -t onu-lan-sync "odhcpd lan 接口缺失，重启 odhcpd"
 		/etc/init.d/odhcpd restart >/dev/null 2>&1
 	fi
