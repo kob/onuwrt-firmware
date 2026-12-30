@@ -245,7 +245,6 @@ T:Kernel netlink socket monitoring diag module (NETLINK_DIAG, Linux 6.6.23 out-o
 U:
 L:GPL-2.0-only
 o:local
-D:kernel
 p:kmod-netlink-diag-any
 f:S
 F:lib
