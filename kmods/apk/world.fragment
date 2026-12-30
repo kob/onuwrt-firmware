@@ -8,3 +8,6 @@ kmod-nft-core
 kmod-nft-socket
 kmod-nft-tproxy
 kmod-tun
+kmod-nf-reject
+kmod-nf-reject6
+kmod-nft-nat
