@@ -108,7 +108,7 @@ for _i in 1 2 3 4 5 6 7 8 9 10; do
     [ -w /proc/tc3162/en8811_speed_mode ] && break
     sleep 1
 done
-[ -w /proc/tc3162/en8811_speed_mode ] && echo "restartAN itf=eth1" > /proc/tc3162/en8811_speed_mode
+[ -w /proc/tc3162/en8811_speed_mode ] && echo "restartAN itf=eth0" > /proc/tc3162/en8811_speed_mode
 
 hwcfg=`cat /proc/driver/fh_hw_cfg | cut -d ' ' -f3`
 #DDR4 SSC
