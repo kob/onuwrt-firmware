@@ -1,0 +1,38 @@
+--- a/lib/upgrade/platform.sh
++++ b/lib/upgrade/platform.sh
+@@ -140,7 +140,26 @@
+ 	return 0
+ }
+ 
++# 不保留配置（sysupgrade -n / Web 取消“保留设置”）时，必须在切到 RAM 之前清
++# /overlay/upper：此时 /overlay 还是正常 rw 的 ubifs。stage2 切 RAM 后重新挂载
++# rootfs_data 时，本厂商内核只给只读挂载（busybox 两参数 mount 在 rw 失败后静默
++# 回退 ro），在那里清配置必然失败；曾导致刷机中止而配置已被清一半。
++# 清空成功后写 /tmp 标记（switch_to_ramfs 会把 /tmp 一起搬进 ramfs），
++# platform_do_upgrade 据此跳过重复清理；无标记时保留旧逻辑兜底，失败则不刷写。
+ platform_pre_upgrade() {
++	local image="$1"
++
++	if [ -n "${UPGRADE_BACKUP:-}" ]; then
++		return 0
++	fi
++	# 先校验镜像再动配置：镜像不合格时绝不清空 /overlay/upper。
++	platform_check_image "$image" || return 1
++	echo "firstboot: resetting configuration (clearing /overlay/upper)"
++	_xg040_reset_config || {
++		echo "sysupgrade: config reset failed before ramfs switch, aborting" >&2
++		return 1
++	}
++	: > /tmp/.xg040-config-reset-ok
+ 	return 0
+ }
+ 
+@@ -158,7 +177,7 @@
+ 		keep_config=0
+ 	fi
+ 
+-	if [ "$keep_config" -eq 0 ]; then
++	if [ "$keep_config" -eq 0 ] && [ ! -f /tmp/.xg040-config-reset-ok ]; then
+ 		echo "firstboot: resetting configuration (clearing /overlay/upper)"
+ 		_xg040_reset_config || return 1
+ 	fi

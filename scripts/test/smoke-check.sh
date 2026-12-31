@@ -131,6 +131,12 @@ if grepq lib/upgrade/platform.sh 'UPGRADE_BACKUP' && grepq lib/upgrade/platform.
 else
   ok "platform.sh 无 XG040 -n 清配置逻辑（非本平台实现）"
 fi
+if sed -n '/^platform_pre_upgrade()/,/^}/p' "$R/lib/upgrade/platform.sh" | grep -qF '_xg040_reset_config' \
+  && grep -qF 'if [ "$keep_config" -eq 0 ] && [ ! -f /tmp/.xg040-config-reset-ok ]' "$R/lib/upgrade/platform.sh"; then
+  ok "platform.sh 在切 RAM 前 platform_pre_upgrade 清 /overlay/upper 并写标记，stage2 仅在无标记时兜底"
+else
+  bad "platform.sh 未把无配置升级的 reset 提前到 platform_pre_upgrade（切 RAM 后 rootfs_data 只读会导致升级中止）"
+fi
 if grepq lib/upgrade/platform.sh 'mtd verify'; then
   ok "platform.sh 写入后回读校验"
 else
