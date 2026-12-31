@@ -70,9 +70,24 @@ onu_mount_config_volumes() (
         sync || exit 1
     fi
 )
+# Start the BSP with volatile factory templates if persistent config is unavailable.
+onu_prepare_volatile_config() (
+    for name in fhconf fhbak; do
+        target=/vendorroot/$name
+        seed=/rom/vendorroot/$name
+        [ -d "$seed" ] && [ -d "$target" ] || exit 1
+        mount -t tmpfs -o size=4m,mode=0755 tmpfs "$target" || exit 1
+        cp -a "$seed/." "$target/" || exit 1
+    done
+)
 onu_prepare_config_volumes() {
     if ! onu_mount_config_volumes 2>/tmp/onu-config-volume.err; then
         cat /tmp/onu-config-volume.err >/dev/console
+        if onu_prepare_volatile_config; then
+            touch /tmp/.onu-config-volatile
+            echo "ONU config unavailable: using volatile factory templates" >/dev/console
+            return 0
+        fi
         touch /tmp/.onu-config-mount-failed
         echo "ONU configuration volume setup failed; vendor startup suspended" >/dev/console
     fi

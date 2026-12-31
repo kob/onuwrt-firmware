@@ -27,8 +27,11 @@ start() {
     # 会被拒（ubus list: Operation not permitted）。开机自愈属主后 HUP 重载。
     for f in /usr/share/acl.d/*.json; do
         [ -f "$f" ] || continue
-        [ "$(stat -c %u:%g "$f")" = 0:0 ] || chown 0:0 "$f" 2>/dev/null
-        [ "$(stat -c %a "$f")" = 644 ] || chmod 644 "$f" 2>/dev/null
+        # Numeric ownership and mode are in the first four ls -ln fields.
+        attrs=$(LC_ALL=C ls -ldn "$f") || continue
+        set -- $attrs
+        [ "$3:$4" = 0:0 ] || chown 0:0 "$f" || return 1
+        [ "$1" = "-rw-r--r--" ] || chmod 644 "$f" || return 1
     done
     kill -HUP $(pidof ubusd) 2>/dev/null
 

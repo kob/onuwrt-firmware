@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-[ ! -e /tmp/.onu-config-mount-failed ] || exit 1
+# Reaching procd on this single-slot image confirms Linux boot independently of vendor config.
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
 for copy in primary backup; do
