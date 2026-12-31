@@ -1,5 +1,5 @@
 #!/bin/sh /etc/rc.common
-START=99
+START=12
 start() {
-    (sleep 60; /usr/bin/onu-asb-confirm || logger -t onu-asb 'startup confirmation failed') &
+    /usr/bin/onu-asb-confirm || logger -t onu-asb 'startup confirmation failed'
 }

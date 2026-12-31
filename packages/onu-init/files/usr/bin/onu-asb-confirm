@@ -14,7 +14,7 @@ for copy in primary backup; do
     echo "$dev" > "$d/$copy.dev"
     dd if="$dev" of="$d/$copy" bs=131072 count=1
     [ "$(wc -c < "$d/$copy")" -eq 131072 ] || exit 1
-    set -- $(od -An -tu4 -N16 "$d/$copy")
+    set -- $(hexdump -v -n 16 -e '4/4 "%u "' "$d/$copy")
     [ "$#" -eq 4 ] && [ "$1" -le 1 ] && [ "$1" = "$2" ] && [ "$3" -le 1 ] && [ "$4" -le 15 ] || exit 1
     cp "$d/$copy" "$d/$copy.new"
     printf '\001' | dd of="$d/$copy.new" bs=1 seek=8 conv=notrunc
