@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+[ ! -e /tmp/.onu-config-mount-failed ] || exit 1
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT
+for copy in primary backup; do
+    label="asb-$copy"
+    id=$(awk -v label="\"$label\"" '$4==label {sub(/:$/, "", $1); print $1}' /proc/mtd)
+    case "$id" in mtd[0-9]*) ;; *) exit 1;; esac
+    sys=/sys/class/mtd/$id
+    case "$copy" in primary) offset=86245376;; backup) offset=86507520;; esac
+    [ "$(cat "$sys/offset")" -eq "$offset" ] && [ "$(cat "$sys/size")" -eq 131072 ] && [ "$(cat "$sys/erasesize")" -eq 131072 ] || exit 1
+    dev=/dev/$id
+    echo "$dev" > "$d/$copy.dev"
+    dd if="$dev" of="$d/$copy" bs=131072 count=1
+    [ "$(wc -c < "$d/$copy")" -eq 131072 ] || exit 1
+    set -- $(od -An -tu4 -N16 "$d/$copy")
+    [ "$#" -eq 4 ] && [ "$1" -le 1 ] && [ "$1" = "$2" ] && [ "$3" -le 1 ] && [ "$4" -le 15 ] || exit 1
+    cp "$d/$copy" "$d/$copy.new"
+    printf '\001' | dd of="$d/$copy.new" bs=1 seek=8 conv=notrunc
+    dd if="$d/$copy.new" of="$d/$copy.record" bs=20 count=1
+done
+cmp "$d/primary.record" "$d/backup.record"
+for copy in backup primary; do
+    cmp -s "$d/$copy" "$d/$copy.new" && continue
+    dev=$(cat "$d/$copy.dev")
+    mtd write "$d/$copy.new" "$dev"
+    dd if="$dev" of="$d/check" bs=131072 count=1
+    cmp "$d/$copy.new" "$d/check"
+done
+logger -t onu-asb 'ASB startup confirmed'
