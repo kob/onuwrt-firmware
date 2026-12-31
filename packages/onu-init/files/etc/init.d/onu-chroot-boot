@@ -8,7 +8,7 @@ STOP=90
 VR=/vendorroot
 
 start() {
-    [ ! -e /dev/.onu-attach-failed ] || return 1
+    [ ! -e /dev/.onu-attach-failed ] || [ -f /tmp/.onu-config-volatile ] || return 1
     [ ! -e /tmp/.onu-config-mount-failed ] || return 1
     [ -d "$VR" ] || { logger -t onu-chroot "vendorroot missing"; return 1; }
     if [ ! -x "$VR/usr/etc/init.d/rcS_bsp" ]; then

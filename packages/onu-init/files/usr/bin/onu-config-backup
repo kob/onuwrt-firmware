@@ -1,0 +1,234 @@
+#!/bin/sh
+# Snapshot committed OpenWrt configuration onto the vendor backup volume.
+# Never print UCI or PPP values.
+set -eu
+umask 077
+bak=/vendorroot/fhbak
+store=$bak/.onu-config-backup
+configs='network dhcp firewall onu'
+optional='ddns zerotier'
+ppp='options pap-secrets chap-secrets'
+[ "$(id -u)" = 0 ] || exit 1
+
+on_fhbak() {
+    awk -v dst="$bak" '$2==dst && $3=="ubifs" && $1 ~ /^ubi[0-9]+:fhbak$/ {ok=1} END {exit !ok}' /proc/mounts
+}
+ram_overlay() {
+    [ "$(cat /dev/.overlay_tmpfs 2>/dev/null)" = tmpfs ] || return 1
+    awk '$2=="/" && $3=="overlay" && $4 ~ /(^|,)upperdir=\/overlay\/upper(,|$)/ {root=1}
+        $2=="/overlay" && $3=="tmpfs" {ram=1} END {exit !(root && ram)}' /proc/mounts
+}
+healthy() {
+    awk '$2=="/overlay" && $3=="ubifs" && $4 ~ /(^|,)rw(,|$)/ {ok=1} END {exit !ok}' /proc/mounts || return 1
+    [ ! -e /tmp/.onu-config-volatile ] && [ ! -e /tmp/.onu-config-mount-failed ] || return 1
+    [ ! -e /dev/.overlay_tmpfs ] || return 1
+    changes=$(uci -q changes) && [ -z "$changes" ] || return 1
+    [ ! -d /var/run/rpcd/snapshot-files ] && [ ! -d /var/run/rpcd/snapshot-delta ] || return 1
+    for interface in lan wan; do
+        status=$(ubus call network.interface.$interface status) || return 1
+        [ "$(jsonfilter -s "$status" -e '@.up')" = true ] &&
+        [ "$(jsonfilter -s "$status" -e '@.pending')" = false ] &&
+        [ "$(jsonfilter -s "$status" -e '@.proto')" = "$(uci -q get network.$interface.proto)" ] &&
+        [ -n "$(jsonfilter -s "$status" -e '@["ipv4-address"][0].address')" ] || return 1
+        if [ "$interface" = lan ] && [ "$(uci -q get network.lan.proto)" = static ]; then
+            addr=$(uci -q get network.lan.ipaddr) || return 1
+            addr=${addr%% *}
+            [ "$(jsonfilter -s "$status" -e '@["ipv4-address"][0].address')" = "${addr%/*}" ] || return 1
+        fi
+    done
+}
+src_of() {
+    case "$1" in
+        network|dhcp|firewall|onu|ddns|zerotier) echo "/etc/config/$1" ;;
+        *) echo "/etc/ppp/$1" ;;
+    esac
+}
+ppp_used() {
+    case "$1" in
+        options) [ -s "$2" ] && ! cmp -s "$2" "/rom/etc/ppp/options" ;;
+        *) [ -s "$2" ] && grep -qE '^[[:space:]]*[^#[:space:]]' "$2" ;;
+    esac
+}
+regular() { [ -f "$1" ] && [ ! -L "$1" ]; }
+present() { regular "$1" && [ -s "$1" ] && [ "$(wc -c < "$1")" -le 1048576 ]; }
+
+# ZeroTier keeps its identity and network list in a persistent directory.
+# Prefer the UCI configured path, fall back to the runtime default.
+zt_uci_dir() {
+    p=$(uci -q get zerotier.global.config_path) || p=
+    case "$p" in
+        /?*) case "$p" in */..|*/../*|*//*) return 1 ;; esac; echo "${p%/}"; return 0 ;;
+    esac
+    return 1
+}
+zt_src_dir() {
+    d=$(zt_uci_dir) || d=
+    if [ -n "$d" ] && [ -d "$d" ] && [ ! -L "$d" ]; then echo "$d"; return 0; fi
+    [ -d /var/lib/zerotier-one ] && [ ! -L /var/lib/zerotier-one ] || return 1
+    echo /var/lib/zerotier-one
+}
+zt_dst_dir() {
+    d=$(zt_uci_dir) || d=
+    [ -n "$d" ] || d=/var/lib/zerotier-one
+    echo "$d"
+}
+sums() ( cd "$1" && while IFS= read -r n; do sha256sum "$n" || exit 1; done < FILES )
+
+build() {
+    stage=$work/stage
+    mkdir "$stage" || exit 1
+    : > "$work/files"
+    for name in $configs; do
+        src=$(src_of "$name")
+        present "$src" || exit 1
+        cat "$src" > "$stage/$name" || exit 1
+        echo "$name" >> "$work/files"
+    done
+    for name in $optional; do
+        src=$(src_of "$name")
+        [ -e "$src" ] || continue
+        present "$src" || exit 1
+        cat "$src" > "$stage/$name" || exit 1
+        echo "$name" >> "$work/files"
+    done
+    for name in $ppp; do
+        src=$(src_of "$name")
+        [ -e "$src" ] || continue
+        present "$src" || exit 1
+        ppp_used "$name" "$src" || continue
+        cat "$src" > "$stage/$name" || exit 1
+        echo "$name" >> "$work/files"
+    done
+    d=$(zt_src_dir) || d=
+    if [ -n "$d" ]; then
+        mkdir -p "$stage/state/zerotier" || exit 1
+        ( cd "$d" && find . -type f | LC_ALL=C sort ) > "$work/zt" || exit 1
+        while IFS= read -r rel; do
+            rel=${rel#./}
+            case "$rel" in ''|*..*|/*) continue ;; esac
+            case "$rel" in *[!A-Za-z0-9._/-]*) continue ;; esac
+            present "$d/$rel" || continue
+            case "$rel" in */*) mkdir -p "$stage/state/zerotier/${rel%/*}" || exit 1 ;; esac
+            cat "$d/$rel" > "$stage/state/zerotier/$rel" || exit 1
+            echo "state/zerotier/$rel" >> "$work/files"
+        done < "$work/zt"
+    fi
+    LC_ALL=C sort -o "$work/files" "$work/files" || exit 1
+    cp "$work/files" "$stage/FILES" || exit 1
+    sums "$stage" > "$stage/SHA256SUMS" || exit 1
+}
+
+verify() {
+    d=$1
+    regular "$d/FILES" && regular "$d/SHA256SUMS" || return 1
+    while IFS= read -r n; do
+        case "$n" in ''|/*|*..*) return 1 ;; esac
+        regular "$d/$n" || return 1
+    done < "$d/FILES"
+    sums "$d" > "$work/hashes" || return 1
+    cmp -s "$work/hashes" "$d/SHA256SUMS" || return 1
+    for name in $configs; do
+        [ -f "$d/$name" ] || return 1
+        uci -s -c "$d" -P "$work/delta" -q export "$name" > "$work/export" || return 1
+        grep -q '^config ' "$work/export" || return 1
+    done
+    for interface in lan wan; do
+        [ "$(uci -s -c "$d" -P "$work/delta" -q get network.$interface)" = interface ] || return 1
+    done
+}
+
+case "${1:-}" in
+watch) while :; do sleep 60; "$0" save || :; done ;;
+save|restore) ;;
+*) echo 'usage: onu-config-backup save|restore|watch' >&2; exit 2 ;;
+esac
+on_fhbak || exit 1
+if [ "$1" = save ]; then
+    healthy || exit 1
+    [ -d "$store" ] || mkdir "$store"
+else
+    ram_overlay || exit 1
+fi
+[ ! -L "$store" ] && ls -ldn "$store" | awk '$1=="drwx------" && $3=="0" {ok=1} END {exit !ok}' || exit 1
+exec 9< "$store"
+flock -n 9 || exit 1
+work=$(mktemp -d /tmp/onu-config-backup.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+mkdir "$work/delta"
+current=
+if [ -e "$store/current" ]; then
+    regular "$store/current" || exit 1
+    current=$(cat "$store/current")
+    case "$current" in a|b) ;; *) exit 1 ;; esac
+fi
+if [ "$1" = restore ]; then
+    [ -n "$current" ] || exit 1
+    slot=$store/$current
+    [ ! -L "$slot" ] && verify "$slot" || exit 1
+    while IFS= read -r n; do
+        case "$n" in state/zerotier/*) continue ;; esac
+        dst=$(src_of "$n")
+        [ "$(readlink -f "${dst%/*}")" = "${dst%/*}" ] && [ ! -L "$dst" ] && [ ! -d "$dst" ] || exit 1
+        awk -v p="$dst" '$2!="/" && (p==$2 || index(p,$2 "/")==1) {bad=1} END {exit bad}' /proc/mounts || exit 1
+    done < "$slot/FILES"
+    if grep -q '^state/zerotier/' "$slot/FILES"; then
+        td=$(zt_dst_dir)
+        case "$td" in /rom|/rom/*|/overlay|/overlay/*) exit 1 ;; esac
+        [ ! -L "$td" ] && [ "$(readlink -f "$td")" = "$td" ] || exit 1
+    fi
+    staged=$(mktemp -d /etc/.onu-restore.XXXXXX)
+    trap 'rm -rf "$work" "$staged"' EXIT
+    for name in $configs $optional $ppp; do
+        [ -f "$slot/$name" ] || continue
+        cat "$slot/$name" > "$staged/$name" || exit 1
+        cmp -s "$slot/$name" "$staged/$name" || exit 1
+    done
+    if [ -n "${td:-}" ]; then
+        mkdir -p "$td" || exit 1
+        chmod 700 "$td" || exit 1
+        while IFS= read -r n; do
+            case "$n" in state/zerotier/?*) ;; *) continue ;; esac
+            rel=${n#state/zerotier/}
+            case "$rel" in ''|*..*|/*) exit 1 ;; esac
+            case "$rel" in */*) mkdir -p "$td/${rel%/*}" || exit 1 ;; esac
+            cat "$slot/$n" > "$staged/zt" || exit 1
+            cmp -s "$slot/$n" "$staged/zt" || exit 1
+            mv -f "$staged/zt" "$td/$rel" || exit 1
+        done < "$slot/FILES"
+    fi
+    for name in $configs $optional $ppp; do
+        [ -f "$staged/$name" ] || continue
+        mv -f "$staged/$name" "$(src_of "$name")" || exit 1
+    done
+    exit 0
+fi
+build
+verify "$stage"
+if [ -n "$current" ]; then
+    [ ! -L "$store/$current" ] && verify "$store/$current" || exit 1
+    cmp -s "$stage/SHA256SUMS" "$store/$current/SHA256SUMS" && exit 0
+fi
+need=$(du -sk "$stage" | awk '{print $1+128}')
+df -Pk "$bak" | awk -v need="$need" 'END {exit !(NF>=6 && $4+0>=need)}' || exit 1
+case "$current" in a) next=b ;; *) next=a ;; esac
+rm -rf "$store/$next"
+mkdir "$store/$next"
+cp -a "$stage/." "$store/$next/" || exit 1
+verify "$store/$next"
+while IFS= read -r n; do
+    case "$n" in state/zerotier/*) continue ;; esac
+    cmp -s "$stage/$n" "$(src_of "$n")" || exit 1
+done < "$stage/FILES"
+for name in $ppp; do
+    [ -f "$stage/$name" ] && continue
+    src=$(src_of "$name")
+    [ -e "$src" ] || continue
+    ! ppp_used "$name" "$src" || exit 1
+done
+healthy
+sync
+echo "$next" > "$store/current.new"
+sync
+mv -f "$store/current.new" "$store/current"
+sync

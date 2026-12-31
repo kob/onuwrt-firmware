@@ -14,82 +14,147 @@ restore_missing() (
     done
     exit 0
 )
-onu_mount_config_volumes() (
-    src=$(awk '$2=="/overlay" && $3=="ubifs" {print $1;exit}' /proc/mounts)
-    case "$src" in
-        ubi*:rootfs_data) ubi=${src%:rootfs_data} ;;
-        /dev/ubi*_*) vol=${src##*/}; ubi=${vol%_*} ;;
-        ubi*_*) ubi=${src%_*} ;;
-        *) exit 0 ;;
-    esac
-    conf=0; bak=0
-    for dir in /sys/class/ubi/"${ubi}"_*; do
-        [ -r "$dir/name" ] || continue
-        case "$(cat "$dir/name")" in fhconf) conf=1 ;; fhbak) bak=1 ;; esac
+onu_data_ubi() (
+    mtd=$(awk '$4=="\"data\"" {sub(/^mtd/,"",$1);sub(/:$/,"",$1);print $1;exit}' /proc/mtd)
+    [ -n "$mtd" ] || exit 1
+    for dev in /sys/class/ubi/ubi[0-9]*; do
+        [ -r "$dev/mtd_num" ] || continue
+        [ "$(cat "$dev/mtd_num")" = "$mtd" ] || continue
+        echo "${dev##*/}"
+        exit 0
     done
-    [ "$conf$bak" != 00 ] || exit 0
-    [ "$conf$bak" = 11 ] || exit 1
-    stage=/tmp/onu-config-volume
+    exit 1
+)
+
+onu_valid_usrconfig() (
+    path=$1
+    [ -f "$path" ] && [ ! -L "$path" ] && [ -s "$path" ] || exit 1
+    # Parse the entire package, including all sections after the vendor header.
+    uci -s -c "${path%/*}" export "${path##*/}" >/dev/null &&
+        [ "$(uci -s -c "${path%/*}" get "${path##*/}.fiberhome")" = interface ]
+)
+
+onu_mount_volume() (
+    name=$1
+    target=/vendorroot/$name
+    stage=/tmp/onu-config-$name
     mkdir -p "$stage" || exit 1
-    trap 'umount "$stage" 2>/dev/null || :' EXIT
-    for name in fhconf fhbak; do
-        target=/vendorroot/$name
-        [ -d "$target" ] || exit 1
-        if [ -f /overlay/.onu-reset-fh-volumes ]; then
-            # Older firstboot may have partially cleared this volume.
-            seed=/rom/vendorroot/$name
-            [ -d "$seed" ] || { echo "$name: missing reset template $seed" >&2; exit 1; }
-            mount -t ubifs -o noatime "$ubi:$name" "$target" || exit 1
-            awk -v src="$ubi:$name" -v dst="$target" '
-                $1==src && $2==dst && $3=="ubifs" && $4 ~ /^rw(,|$)/ {ok=1}
-                END {exit !ok}' /proc/mounts || exit 1
-            restore_missing "$seed" "$target" || exit 1
-            sync || exit 1
-            touch "$target/.onu-config-ready" || exit 1
-            sync || exit 1
-            continue
+    if mount -t ubifs -o noatime "$ubi:$name" "$stage" 2>/dev/null; then
+        :
+    elif [ "$name" = fhbak ] &&
+        mount -t ubifs -o noatime,ro "$ubi:$name" "$stage" 2>/dev/null; then
+        # A read-only backup volume can still supply configuration.
+        : > "/tmp/.onu-vol-ro-$name" || exit 1
+    else
+        exit 1
+    fi
+    trap 'umount "$stage" || :' EXIT
+    awk -v dst="$stage" -v src="$ubi:$name" '$1==src && $2==dst && $3=="ubifs" && $4 ~ /^(rw|ro)(,|$)/ {ok=1} END{exit !ok}' /proc/mounts || exit 1
+    if [ -e "/tmp/.onu-vol-ro-$name" ]; then
+        [ "$name" = fhbak ] && [ "$reset" = 0 ] || exit 1
+        [ -e "$stage/.onu-config-ready" ] || exit 1
+    elif [ "$reset" = 1 ]; then
+        seed=/rom/vendorroot/$name
+        [ -d "$seed" ] && restore_missing "$seed" "$stage" &&
+            touch "$stage/.onu-config-ready" && sync || exit 1
+    elif [ ! -e "$stage/.onu-config-ready" ]; then
+        entries=$(ls -A "$stage") || exit 1
+        if [ -e "$stage/.onu-seeding" ] || [ -z "$entries" ]; then
+            touch "$stage/.onu-seeding" && sync || exit 1
+            if [ -z "$entries" ]; then
+                cp -a "$target/." "$stage/"
+            else
+                restore_missing "$target" "$stage"
+            fi || exit 1
+            sync
+            touch "$stage/.onu-config-ready" &&
+                rm -f "$stage/.onu-seeding" && sync || exit 1
         fi
-        mount -t ubifs -o noatime "$ubi:$name" "$stage" || exit 1
-        seed=$target
-        if [ ! -e "$stage/.onu-config-ready" ]; then
-            if [ -e "$stage/.onu-seeding" ] || [ -z "$(ls -A "$stage")" ]; then
-                touch "$stage/.onu-seeding" || exit 1
-                sync || exit 1
-                cp -a "$seed/." "$stage/" || exit 1
-                sync || exit 1
-                touch "$stage/.onu-config-ready" || exit 1
-                rm -f "$stage/.onu-seeding" || exit 1
-                sync || exit 1
-            fi
+    fi
+    if [ "$name" = fhconf ]; then
+        onu_valid_usrconfig "$stage/usrconfig_conf" || exit 1
+    fi
+    mount -o move "$stage" "$target" || exit 1
+    trap - EXIT
+)
+
+onu_volatile_volume() (
+    target=/vendorroot/$1
+    seed=/rom/vendorroot/$1
+    [ -d "$seed" ] && [ -d "$target" ] || exit 1
+    mount -t tmpfs -o size=4m,mode=0755 tmpfs "$target" &&
+        cp -a "$seed/." "$target/" || exit 1
+    if [ "$1" = fhconf ] && [ "$bak_readable" = 1 ] && [ "$reset" = 0 ]; then
+        backup=/vendorroot/fhbak/usrconfig_conf_bak
+        if onu_valid_usrconfig "$backup"; then
+            cp "$backup" "$target/usrconfig_conf" || exit 1
         fi
-        umount "$stage" || exit 1
-        mount -t ubifs -o noatime "$ubi:$name" "$target" || exit 1
-    done
-    if [ -f /overlay/.onu-reset-fh-volumes ]; then
-        rm /overlay/.onu-reset-fh-volumes || exit 1
-        sync || exit 1
     fi
 )
-# Start the BSP with volatile factory templates if persistent config is unavailable.
-onu_prepare_volatile_config() (
-    for name in fhconf fhbak; do
-        target=/vendorroot/$name
-        seed=/rom/vendorroot/$name
-        [ -d "$seed" ] && [ -d "$target" ] || exit 1
-        mount -t tmpfs -o size=4m,mode=0755 tmpfs "$target" || exit 1
-        cp -a "$seed/." "$target/" || exit 1
+
+onu_mount_config_volumes() (
+    overlay=$(awk '$2=="/overlay" {print $3;exit}' /proc/mounts)
+    ubi=$(onu_data_ubi) || ubi=
+    reset=0
+    [ ! -f /overlay/.onu-reset-fh-volumes ] || reset=1
+    if [ "$overlay" = ubifs ] && [ -n "$ubi" ] && [ ! -e /dev/.onu-attach-failed ]; then
+        # Preserve the original single-volume layout on a healthy overlay.
+        set -- /sys/class/ubi/"${ubi}"_*/name
+        if [ "$#" = 1 ] && [ "$(cat "$1")" = rootfs_data ]; then
+            exit 0
+        fi
+    fi
+
+    bak_ro=0
+    bak_readable=0
+    volatile=0
+    rm -f /tmp/.onu-vol-ro-fhbak
+    for name in fhbak fhconf; do
+        if [ -n "$ubi" ] && onu_mount_volume "$name"; then
+            [ "$name" != fhbak ] || bak_readable=1
+            if [ -e /tmp/.onu-vol-ro-fhbak ]; then bak_ro=1; fi
+        else
+            if [ "$name" = fhbak ] && [ -n "$ubi" ] &&
+                mount -t ubifs -o ro,noatime "$ubi:fhbak" /vendorroot/fhbak; then
+                awk -v src="$ubi:fhbak" '$1==src && $2=="/vendorroot/fhbak" && $3=="ubifs" && $4 ~ /^ro(,|$)/ {ok=1} END{exit !ok}' /proc/mounts || exit 1
+                bak_readable=1
+                bak_ro=1
+            else
+                onu_volatile_volume "$name" || exit 1
+            fi
+            volatile=1
+        fi
     done
+    if [ "$volatile" = 1 ]; then
+        touch /tmp/.onu-config-volatile || exit 1
+    fi
+    if [ "$reset" = 1 ]; then
+        if [ "$volatile" = 0 ]; then
+            rm /overlay/.onu-reset-fh-volumes && sync || exit 1
+        fi
+    elif [ "$overlay" = tmpfs ] && [ -f /dev/.overlay_tmpfs ] && [ "$bak_readable" = 1 ]; then
+        /usr/bin/onu-config-backup restore ||
+            echo "ONU snapshot unavailable; continuing RAM-overlay boot" >&2
+    fi
+    if [ "$bak_ro" = 1 ]; then
+        # Keep the read-only backup readable for the configuration restore while
+        # giving vendor scripts the writable mount they expect.
+        rocopy=/tmp/onu-fhbak-ro
+        mkdir -p "$rocopy" || exit 1
+        mount -o move /vendorroot/fhbak "$rocopy" || exit 1
+        onu_volatile_volume fhbak || exit 1
+        cp -a "$rocopy/." /vendorroot/fhbak/ || exit 1
+        sync
+        echo "ONU backup volume is read-only; serving a RAM copy" >&2
+    fi
+    exit 0
 )
+
 onu_prepare_config_volumes() {
     if ! onu_mount_config_volumes 2>/tmp/onu-config-volume.err; then
-        cat /tmp/onu-config-volume.err >/dev/console
-        if onu_prepare_volatile_config; then
-            touch /tmp/.onu-config-volatile
-            echo "ONU config unavailable: using volatile factory templates" >/dev/console
-            return 0
-        fi
         touch /tmp/.onu-config-mount-failed
         echo "ONU configuration volume setup failed; vendor startup suspended" >/dev/console
     fi
+    [ ! -s /tmp/onu-config-volume.err ] || cat /tmp/onu-config-volume.err >/dev/console
 }
 [ "$INITRAMFS" = 1 ] || boot_hook_add preinit_main onu_prepare_config_volumes
