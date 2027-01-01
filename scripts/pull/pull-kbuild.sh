@@ -114,4 +114,28 @@ PYEOF
             grep -q "^${_kp}\([=@ ]\|$\)" "$APK_WORLD" || printf '%s\n' "$_kp" >> "$APK_WORLD"
         done < "$APK_WORLD_FRAG"
     fi
+    # 生成 apk 文件清单 /lib/apk/packages/<pkg>.list：passwall 等脚本用 `[ -s <pkg>.list ]`
+    # 判断 kmod 依赖是否安装（不读 /lib/apk/db/installed）。按 stanza 的 F:/R: 还原绝对路径；
+    # 无文件的内置占位包（内核 built-in）写一个空行，保证清单存在且非空。
+    mkdir -p "$R/lib/apk/packages"
+    python3 - "$APK_FRAG" "$R/lib/apk/packages" <<'PYEOF'
+import os, sys
+frag, outdir = sys.argv[1], sys.argv[2]
+written = 0
+for stanza in open(frag, encoding='utf-8').read().split('\n\n'):
+    lines = [l for l in stanza.splitlines() if l.strip()]
+    pkg = next((l[2:] for l in lines if l.startswith('P:')), None)
+    if not pkg:
+        continue
+    paths, cur = [], ''
+    for l in lines:
+        if l.startswith('F:'):
+            cur = l[2:].strip('/')
+        elif l.startswith('R:'):
+            paths.append('/' + '/'.join(x for x in (cur, l[2:].split()[0]) if x))
+    with open(os.path.join(outdir, pkg + '.list'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('\n'.join(paths) + '\n' if paths else '\n')
+    written += 1
+print('=== apk 文件清单已生成: %d 个 kmod-*.list ===' % written)
+PYEOF
 fi
