@@ -1,0 +1,8 @@
+--- a/package/onu-vendor-root/files/etc/rc.d/rcS
++++ b/package/onu-vendor-root/files/etc/rc.d/rcS
+@@ -188,3 +188,5 @@
+ # init fiberhome app
+ sysmgr >/dev/null 2>&1 &
+ 
++# xg040: EN8811H(eth0) 2.5G 开机修复: 冷启动若停在 100M, GPIO31 硬复位 + 驱动 rebind
++sh /etc/rc.d/en8811_fix_2g.sh
