@@ -103,13 +103,6 @@ insmod /lib/modules/air_en8811h.ko
 insmod /lib/modules/8811_bbu_api.ko
 insmod /lib/modules/hsgmii_lan.ko 
 echo change mode 5 >/proc/tc3162/hsgmii_eth_mac_dbg
-# trigger EN8811H re-autonegotiation after MAC SerDes ready
-for _i in 1 2 3 4 5 6 7 8 9 10; do
-    [ -w /proc/tc3162/en8811_speed_mode ] && break
-    sleep 1
-done
-[ -w /proc/tc3162/en8811_speed_mode ] && echo "restartAN itf=eth0" > /proc/tc3162/en8811_speed_mode
-
 hwcfg=`cat /proc/driver/fh_hw_cfg | cut -d ' ' -f3`
 #DDR4 SSC
 #2133 -2%
