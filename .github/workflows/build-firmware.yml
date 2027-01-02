@@ -36,6 +36,8 @@ jobs:
     steps:
       - name: Checkout firmware repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install build dependencies
         timeout-minutes: 10
@@ -125,6 +127,17 @@ jobs:
             echo "- **固件版本号**：\`$FW_VER\`"
             echo "- **源码提交**：\`${{ github.sha }}\`（分支 \`$BR\`）"
             echo "- **Actions 构建**：https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo ""
+            echo "### 本次更新"
+            echo ""
+            previous=$(git tag --merged HEAD --list "fw-${BR}-r*" --sort=-version:refname | awk -v current="fw-${BR}-r${GITHUB_RUN_NUMBER}" '$0 != current && !found {print; found=1}')
+            if [ -z "$previous" ]; then
+              echo "本分支首次发布。"
+            elif [ "$(git rev-list --count "$previous..HEAD")" = 0 ]; then
+              echo "沿用 $previous 的源码重新构建。"
+            else
+              git log --format='- %s (%h)' "$previous..HEAD"
+            fi
             echo ""
             echo "### 镜像文件（文件名均含分支号 \`$BR\`）"
             echo "- XGPON 整包（内核+rootfs，刷机用）：\`onu-mainimg-${BR}-74m5-xgpon.bin\`"
