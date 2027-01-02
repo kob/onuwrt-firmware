@@ -3616,6 +3616,10 @@ auth_reregister)
       # [2026-09-26] ★ 但光补 VLAN 口不够 —— 上行口可能还 DOWN 着, 此时建口必然失败
       #   (正是"注册显示成功但接口没起来")。改由 _uplink_bringup 统一串行处理:
       #   上行口 admin up → 等载波 → 补建业务口 → WAN 重拨。
+      # MPCP can finish after the early deregistration cleanup.
+      if [ -w /proc/epon/debug ]; then
+        echo "epon set_llid 0 0 0" > /proc/epon/debug || logger -t onu-ctl "post-register LLID restore failed"
+      fi
       _uplink_bringup
       _brc=$?
       # [2026-12-22] 已注册但业务面未就绪: 不再隐藏自动重启, 交给末尾终态日志如实报告.
