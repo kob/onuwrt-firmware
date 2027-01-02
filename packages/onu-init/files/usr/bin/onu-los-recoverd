@@ -93,6 +93,7 @@ mark_action() {
 
 log "守护启动 (INTERVAL=${INTERVAL}s FAIL_TRIGGER=${FAIL_TRIGGER} COOLDOWN=${RETRY_COOLDOWN}s)"
 
+llid_restored=0
 fail=0
 prev_los=""
 while true; do
@@ -113,6 +114,7 @@ while true; do
 
     # ---- 正常态: WAN up -> 只更新状态, 不碰注册链 ----
     if wan_state; then
+        llid_restored=0
         if [ "$fail" -gt 0 ]; then
             log "WAN 已恢复在线, 清零失败计数 (之前连续 $fail 次 down)"
         fi
@@ -141,6 +143,18 @@ while true; do
             # 注册 OK 但 WAN down: 通知 netifd 兜底重启 wan 接口 (wan_redial 已不再 kill pppd/udhcpc)
             log "WAN down 但注册正常, 触发 wan_redial (netifd 兜底重启 wan)"
             mark_action
+            # Restore forwarding once per WAN outage after MPCP re-registration.
+            if [ "$llid_restored" = 0 ] && [ "$los" = 1 ] && [ -w /proc/epon/debug ]; then
+                if dmesg | awk '/status:MPCP_/ {
+                    if ($0 ~ /status:MPCP_(WAITE_REGISTER|DISCOVER)/) pending=1
+                    online=($0 ~ /status:MPCP_INSERVICE/)
+                } END {exit !(pending && online)}'; then
+                    if echo 'epon set_llid 0 0 0' > /proc/epon/debug; then
+                        llid_restored=1
+                        log "Restored EPON LLID 0 forwarding before WAN redial"
+                    fi
+                fi
+            fi
             /usr/bin/onu-ctl wan_redial >> "$LOG" 2>&1
             log "wan_redial 已执行, 等待下一轮确认"
             ;;
