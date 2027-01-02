@@ -3636,10 +3636,13 @@ auth_reregister)
       _brc=0
     fi
     if [ "${_brc:-0}" -eq 0 ]; then
-      if [ "$_rereg_fast" = 1 ]; then
-        echo "$(_ts) == 重新注册完成: 已注册 (无重启生效) 且 上行口/业务口已就绪 ==" >> "$_log"
+      _ws=$(ifstatus wan 2>/dev/null)
+      _l3=$(echo "$_ws" | jsonfilter -e '@.l3_device')
+      if [ "$(echo "$_ws" | jsonfilter -e '@.up')" = true ] && [ -n "$_l3" ] &&
+         ip -4 route show default dev "$_l3" | grep -q '^default'; then
+        echo "$(_ts) == 重新注册完成: 已注册, WAN 在线且 IPv4 默认路由已就绪 ==" >> "$_log"
       else
-        echo "$(_ts) == 重新注册完成: 已注册 且 上行口/业务口已就绪 ==" >> "$_log"
+        echo "$(_ts) == 重新注册完成: 已注册, WAN 或 IPv4 默认路由仍待确认 ==" >> "$_log"
       fi
     else
       echo "$(_ts) == 重新注册完成: 业务未就绪 == MPCP/LOID 已注册但上行口或业务接口未起来 (见 [起接口] 日志)" >> "$_log"

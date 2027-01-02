@@ -29,20 +29,12 @@ log() {
     echo "$(date '+%m-%d %H:%M:%S') $*" >> "$LOG" 2>/dev/null
 }
 
-# 注册态: 0=已注册, 1=未注册, 2=未知(不动作)
-# [xg040 2026-11-30 修复 O2<->O5 自激] 弃用 dmesg 末行单判据：
-#   chain_restart 杀 vendor 进程使末行停在 reg_status:NO，但物理层(PON MAC+xpon_daemon)
-#   实际在 O5<->O2 正常反复测距；末行 NO 误判"注册卡死" -> auth_reregister -> 再
-#   chain_restart -> 又制造 O5->O2 掉线 -> 自激(实测每3分钟一轮)。
-#   新判据：本次开机 dmesg 出现过 reg_status:YES / ponTime:O5 / MPCP_INSERVICE =>
-#   物理层能注册 => 返回0(WAN down 走 wan_redial，绝不 chain_restart)。
-#   从未 YES 只有 NO 才算真没注册上。
+# Require repeated negative reports before attempting re-registration.
 reg_state() {
-    _o5=$(dmesg 2>/dev/null | grep -cE 'reg_status:YES|ponTime:O5|MPCP_INSERVICE')
-    [ "$_o5" -gt 0 ] && return 0
-    _no=$(dmesg 2>/dev/null | grep -cE 'reg_status:NO|MPCP_WAITE_REGISTER|MPCP_DISCOVER')
-    [ "$_no" -gt 0 ] && return 1
-    return 2
+    dmesg 2>/dev/null | awk 'BEGIN {state=2; misses=0}
+/status:MPCP_INSERVICE|reg_status:YES|ponTime:O5/ {state=0; misses=0; next}
+/status:MPCP_(WAITE_REGISTER|DISCOVER)|reg_status:NO/ {misses++; state=(misses>=3 ? 1 : 2)}
+END {exit state}'
 }
 
 # WAN 态: 0=up, 1=down
