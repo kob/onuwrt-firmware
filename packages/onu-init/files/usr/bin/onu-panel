@@ -1,7 +1,5 @@
 #!/bin/sh
-# XG040GMC2P5G RI BoardID; other boards have different pin assignments.
-board=$(dd if=/fhdata/ri.bin bs=1 skip=298 count=12 2>/dev/null)
-[ "$board" = XG040GMC2P5G ] || exit 0
+# This image targets XG040GMC2P5G; its panel pins are fixed at build time.
 owned=""
 release() {
     for pin in $owned; do echo "$pin" > /sys/class/gpio/unexport; done
