@@ -85,6 +85,11 @@ ifeq ($(CONFIG_L3_ROOT_SYMLINKS),y)
 else
 	@echo "  root symlinks: disabled (CONFIG_L3_ROOT_SYMLINKS=n)"
 endif
+	@# SSR Plus checks the APK manifest for the built-in nft_nat provider.
+	@if grep -qx 'P:kmod-nft-nat' "$(R)/lib/apk/db/installed"; then \
+	    list="$(R)/lib/apk/packages/kmod-nft-nat.list"; \
+	    mkdir -p "$(R)/lib/apk/packages" && { [ -s "$$list" ] || echo /lib/apk/packages/kmod-nft-nat.list > "$$list"; }; \
+	fi
 	@# tproxy/socket 的 ko 依赖 nf_tproxy_shim 先导出 udp4/6_lib_l00kup（需 kallsyms 参数），
 	@# kmodloader 不能传参：移除这几个 modules.d 条目，改由 init.d/onu-nft-extra 早期加载。
 	@for m in nf-socket nf-tproxy nft-socket nft-tproxy; do rm -f "$(R)/etc/modules.d/$$m"; done
