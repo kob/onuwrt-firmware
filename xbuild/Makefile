@@ -104,6 +104,7 @@ endif
 	    echo "  packages: overlay packages/$$p/files -> $(R)"; \
 	    cp -a "$(SDK)/packages/$$p/files/." "$(R)/"; \
 	done
+	@if [ -f "$(R)/etc/init.d/onu-panel" ]; then chmod 755 "$(R)/etc/init.d/onu-panel"; ln -sfn ../init.d/onu-panel "$(R)/etc/rc.d/S97onu-panel"; fi
 	@echo "  harden: telnetadmin cleanup, device guard baseline & network hook"
 	@ROOTFS_DIR="$(R)" bash $(SROOT)/harden-system-config.sh
 	@echo "  upgrade: fix stage2 ramfs sysupgrade (size without tr, RAMFS_COPY_BIN +tr, fail-fast do_stage2)"

@@ -1,0 +1,57 @@
+#!/bin/sh
+# XG040GMC2P5G RI BoardID; other boards have different pin assignments.
+board=$(dd if=/fhdata/ri.bin bs=1 skip=298 count=12 2>/dev/null)
+[ "$board" = XG040GMC2P5G ] || exit 0
+owned=""
+release() {
+    for pin in $owned; do echo "$pin" > /sys/class/gpio/unexport; done
+}
+trap release EXIT
+trap 'exit 0' TERM INT
+
+# Claim only known panel outputs. Leave existing consumers alone.
+for pin in 17 18 19 20 34 35; do
+    dir=/sys/class/gpio/gpio$pin
+    [ ! -e "$dir" ] || continue
+    echo "$pin" > /sys/class/gpio/export || continue
+    owned="$owned $pin"
+    echo high > "$dir/direction"
+done
+
+lamp() {
+    case " $owned " in *" $1 "*) ;; *) return ;; esac
+    level=1
+    [ "$enabled" != 0 ] && [ "$2" = 1 ] && level=0
+    node=/sys/class/gpio/gpio$1/value
+    [ "$(cat "$node")" = "$level" ] || echo "$level" > "$node"
+}
+
+while :; do
+    enabled=$(uci -q get onumgmt.main.led)
+    lamp 17 1
+    signal=$(cat /proc/tc3162/los_status 2>/dev/null)
+    case "$signal" in 0) lamp 19 1 ;; 1) lamp 19 0 ;; *) lamp 19 0 ;; esac
+    registered=0
+    if [ "$signal" = 1 ] && [ "$(cat /sys/class/net/pon/carrier 2>/dev/null)" != 0 ]; then
+        if [ -d /proc/epon ] && grep -Eq 'state=8([^0-9]|$)|已注册' /tmp/epon_reg_auth_status 2>/dev/null; then
+            registered=1
+        elif [ -d /proc/gpon ] || [ -d /proc/xgpon ]; then
+            chroot /vendorroot ponmgr gpon get info 2>/dev/null | grep -Eq '(^|[^[:alnum:]])O5([^[:alnum:]]|$)' && registered=1
+        fi
+    fi
+    lamp 18 "$registered"
+    wan=$(ifstatus wan 2>/dev/null | jsonfilter -e '@.up')
+    if [ "$wan" = true ]; then lamp 20 1; else lamp 20 0; fi
+    usb1=0
+    usb2=0
+    for device in /sys/bus/usb/devices/*-*; do
+        [ -f "$device/idVendor" ] || continue
+        case "$(readlink -f "$device")" in
+            */1fab0000.xhci/*) usb1=1 ;;
+            */1fad0000.xhci/*) usb2=1 ;;
+        esac
+    done
+    lamp 34 "$usb1"
+    lamp 35 "$usb2"
+    sleep 3
+done
